@@ -65,9 +65,9 @@ CENTRE_FRAME = (12.303, 12.3655, 45.4215, 45.4505)
 CENTRE_W = 1000
 CENTRE_H = 660
 
-# Finestra della laguna con Centro Storico + Murano, Burano, Mazzorbo, Torcello, Sant'Erasmo, Vignole, Lido, Pellestrina
-LAGOON_W = 640
-LAGOON_H = 760
+# Finestra della laguna con le stesse dimensioni fisse 1000x660 (proporzione Mercatore esatta, nessuno schiacciamento)
+LAGOON_W = 1000
+LAGOON_H = 660
 LAGOON_LAT_MIN = 45.226
 LAGOON_LAT_MAX = 45.508
 _LAGOON_KM_H = (LAGOON_LAT_MAX - LAGOON_LAT_MIN) * 111.139

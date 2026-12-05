@@ -2757,7 +2757,12 @@ export const itUi = {
     downloadLocalities: "File ODS località (2001–{year})",
     modeLineChart: "Grafico a linee",
     modeDotMap: "Mappa abitanti",
-    mapPeopleCount: "{people} omini (1 = {unit} residenti)",
+    scaleIcon1to10: "Icone persona (1:10)",
+    scaleIcon1to100: "Icone persona (1:100)",
+    mapIcons100Count: "{count} icone (1 = {unit} residenti)",
+    mapZoomIn: "Ingrandisci",
+    mapZoomOut: "Riduci",
+    mapZoomReset: "Ripristina vista",
     mapPlay: "Anima {from}–{to}",
     mapPause: "Pausa",
     mapMotion: "Movimento",
@@ -2766,8 +2771,8 @@ export const itUi = {
     mapPre2001Note: "Anno {year}: fino al 2000 il Comune pubblica il totale di zona (Centro Storico ed Estuario). Il dettaglio per singolo sestiere e singola isola parte dal 2001.",
     mapLoading: "Caricamento mappa di Venezia…",
     mapError: "Mappa non disponibile in questo momento.",
-    mapAriaLabel: "Mappa dei residenti di Venezia nell'anno {year} ({dots} omini stilizzati)",
-    mapMethodNote: "Ogni omino rappresenta {unit} residenti distribuiti in modo indicativo sugli edifici residenziali del sestiere o dell'isola (OpenStreetMap). Non rappresenta indirizzi individuali: rende visibili densità, arrivi e spopolamento dal 1871 al 2025."
+    mapAriaLabel: "Mappa dei residenti di Venezia nell'anno {year} ({dots} icone)",
+    mapMethodNote: "Ogni icona rappresenta {unit} residenti distribuiti in modo indicativo sugli edifici residenziali del sestiere o dell'isola (OpenStreetMap). Usa + e − per ingrandire; non rappresenta indirizzi individuali."
   }
 };
 

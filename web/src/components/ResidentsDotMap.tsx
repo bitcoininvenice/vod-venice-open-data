@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Pause, Play, Sparkles } from 'lucide-react';
+import { Minus, Pause, Play, Plus, RotateCcw, Sparkles, User } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import {
   RESIDENTS_HISTORY,
@@ -25,6 +25,8 @@ export interface ResidentsMapPayload {
   lagoon: ResidentsMapViewData;
 }
 
+type DensityMode = '1to10' | '1to100';
+
 interface Traveler {
   fromX: number;
   fromY: number;
@@ -36,13 +38,18 @@ interface Traveler {
   zoneId: string;
 }
 
-const MAP_URL = '/data/residenti-map.json';
+const MAP_URL = '/data/residenti-map.json?v=3';
+const CANVAS_W = 1000;
+const CANVAS_H = 660;
 const UNIFIED_CENTRE_COLOR = '#38bdf8';
 const UNIFIED_ESTUARY_COLOR = '#2dd4bf';
 const LEAVE_COLOR = '#fb7185';
 const ARRIVE_COLOR = '#34d399';
-const MAX_TRAVELERS_PER_STEP = 140;
+const MAX_TRAVELERS_PER_STEP = 160;
 const TRANSITION_MS = 780;
+const UNIT_DOTS = 10;
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 5;
 
 let cachedPayload: ResidentsMapPayload | null = null;
 let inflightPromise: Promise<ResidentsMapPayload> | null = null;
@@ -82,7 +89,57 @@ function getServerReducedMotion(): boolean {
   return false;
 }
 
-/** Prerenderizza uno sprite nitido di persona stilizzata (testa + spalle) per 60 fps su mobile. */
+/**
+ * Genera in memoria (una sola volta per zona) il pool 1:10 deterministico
+ * espandendo gli edifici reali con micro-dispersione e ordine già mescolato.
+ */
+const oneToTenCache = new Map<string, Float32Array>();
+
+function getOneToTenPool(
+  scope: ResidentsMapScope,
+  zoneId: string,
+  anchors: number[],
+  neededCount: number,
+  width: number,
+  height: number,
+): Float32Array {
+  const key = `${scope}:${zoneId}`;
+  const existing = oneToTenCache.get(key);
+  if (existing && existing.length >= neededCount * 2) return existing;
+
+  const anchorCount = Math.floor(anchors.length / 2);
+  if (anchorCount === 0) return new Float32Array(0);
+
+  const count = Math.max(neededCount, existing ? existing.length / 2 : 0);
+  const out = new Float32Array(count * 2);
+  const spread = scope === 'centre' ? 4.8 : 2.1;
+
+  let seed = 2166136261;
+  for (let c = 0; c < key.length; c++) {
+    seed = Math.imul(seed ^ key.charCodeAt(c), 16777619);
+  }
+  const nextRand = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  for (let i = 0; i < count; i++) {
+    const aIdx = (Math.imul(i + 1, 2654435761) >>> 0) % anchorCount;
+    const ax = anchors[aIdx * 2];
+    const ay = anchors[aIdx * 2 + 1];
+    const jx = (nextRand() + nextRand() - 1) * spread;
+    const jy = (nextRand() + nextRand() - 1) * spread;
+    out[i * 2] = Math.max(3, Math.min(width - 3, ax + jx));
+    out[i * 2 + 1] = Math.max(3, Math.min(height - 3, ay + jy));
+  }
+
+  oneToTenCache.set(key, out);
+  return out;
+}
+
+/** Prerenderizza uno sprite nitido di figura stilizzata (testa + spalle) per la modalità 1:100. */
 const spriteCache = new Map<string, HTMLCanvasElement>();
 
 function getPersonSprite(color: string, outline: string, scalePx: number, dpr: number): HTMLCanvasElement {
@@ -110,7 +167,6 @@ function getPersonSprite(color: string, outline: string, scalePx: number, dpr: n
     g.lineWidth = 1.1;
     g.lineJoin = 'round';
 
-    // Busto/spalle arrotondate
     g.beginPath();
     g.moveTo(cx - bodyW, bodyBottom);
     g.lineTo(cx - bodyW, bodyTop + bodyW * 0.65);
@@ -121,7 +177,6 @@ function getPersonSprite(color: string, outline: string, scalePx: number, dpr: n
     g.stroke();
     g.fill();
 
-    // Testa
     g.beginPath();
     g.arc(cx, headY, headR, 0, Math.PI * 2);
     g.stroke();
@@ -149,7 +204,8 @@ interface ZoneDrawPlan {
   id: string;
   name: string;
   residents: number;
-  count: number;
+  count10: number;
+  count100: number;
   color: string;
 }
 
@@ -171,16 +227,36 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
 
   const [payload, setPayload] = useState<ResidentsMapPayload | null>(() => cachedPayload);
   const [loadError, setLoadError] = useState(false);
+  const [densityMode, setDensityMode] = useState<DensityMode>('1to10');
   const [isPlaying, setIsPlaying] = useState(false);
   const prefersReducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getServerReducedMotion);
   const [motionOverride, setMotionOverride] = useState<boolean | null>(null);
   const motionEnabled = motionOverride ?? !prefersReducedMotion;
+
+  const [viewCamera, setViewCamera] = useState<{ scope: ResidentsMapScope; zoom: number; panX: number; panY: number }>({
+    scope,
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+  });
+
+  const zoom = viewCamera.scope === scope ? viewCamera.zoom : 1;
+  const panX = viewCamera.scope === scope ? viewCamera.panX : 0;
+  const panY = viewCamera.scope === scope ? viewCamera.panY : 0;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const baseCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const baseKeyRef = useRef<string>('');
   const prevCountsRef = useRef<{ scope: ResidentsMapScope; year: number; counts: Record<string, number> } | null>(null);
   const travelersRef = useRef<Traveler[]>([]);
+  const dragRef = useRef<{ active: boolean; startX: number; startY: number; origPanX: number; origPanY: number; moved: boolean }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+    origPanX: 0,
+    origPanY: 0,
+    moved: false,
+  });
 
   useEffect(() => {
     if (payload) return;
@@ -221,13 +297,33 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
   const activeYear = activePoint.year;
   const localityIdx = localityYears.indexOf(activeYear);
   const hasDetailedZones = localityIdx >= 0;
-  const unit = payload?.residentsPerPerson ?? 100;
+  const unit100 = payload?.residentsPerPerson ?? 100;
 
   const viewData = payload ? (scope === 'centre' ? payload.centre : payload.lagoon) : null;
   const zoneCentreLabel = r('zoneCentre');
   const zoneLagoonAllLabel = r('scopeLagoon');
 
-  // Calcola il numero esatto di omini per ciascuna zona nell'anno attivo (1871-2025)
+  const clampPan = (nx: number, ny: number, z: number, W: number, H: number): [number, number] => {
+    if (z <= 1) return [0, 0];
+    const maxPanX = (W * (z - 1)) / (2 * z);
+    const maxPanY = (H * (z - 1)) / (2 * z);
+    return [
+      Math.max(-maxPanX, Math.min(maxPanX, nx)),
+      Math.max(-maxPanY, Math.min(maxPanY, ny)),
+    ];
+  };
+
+  const adjustZoom = (deltaFactor: number) => {
+    if (!viewData) return;
+    const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number((zoom * deltaFactor).toFixed(2))));
+    const [cx, cy] = clampPan(panX, panY, nextZoom, viewData.width, viewData.height);
+    setViewCamera({ scope, zoom: nextZoom, panX: cx, panY: cy });
+  };
+
+  const resetZoom = () => {
+    setViewCamera({ scope, zoom: 1, panX: 0, panY: 0 });
+  };
+
   const zonePlans = useMemo<ZoneDrawPlan[]>(() => {
     if (scope === 'centre') {
       if (hasDetailedZones) {
@@ -237,68 +333,77 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
             id: s.id,
             name: s.name,
             residents: pop,
-            count: Math.max(0, Math.round(pop / unit)),
+            count10: Math.max(0, Math.round(pop / UNIT_DOTS)),
+            count100: Math.max(0, Math.round(pop / unit100)),
             color: colorForSestiere(s.id),
           };
         });
       }
-      // 1871-2000: totale ufficiale del Centro Storico ripartito proporzionalmente sugli isolati (colore unitario)
       const base2001 = sestieri.reduce((sum, s) => sum + (s.series[0] || 0), 0) || 1;
-      return sestieri.map((s) => {
+      let allocated = 0;
+      return sestieri.map((s, idx) => {
         const share = (s.series[0] || 0) / base2001;
-        const pop = Math.round(activePoint.historicCentre * share);
+        const pop =
+          idx === sestieri.length - 1
+            ? Math.max(0, activePoint.historicCentre - allocated)
+            : Math.round(activePoint.historicCentre * share);
+        allocated += pop;
         return {
           id: s.id,
           name: s.name,
           residents: pop,
-          count: Math.max(0, Math.round(pop / unit)),
+          count10: Math.max(0, Math.round(pop / UNIT_DOTS)),
+          count100: Math.max(0, Math.round(pop / unit100)),
           color: UNIFIED_CENTRE_COLOR,
         };
       });
     }
 
-    // Vista Laguna e Isole: Centro Storico + 8 isole dell'Estuario
     const plans: ZoneDrawPlan[] = [
       {
         id: 'centro-storico',
         name: zoneCentreLabel,
         residents: activePoint.historicCentre,
-        count: Math.max(0, Math.round(activePoint.historicCentre / unit)),
+        count10: Math.max(0, Math.round(activePoint.historicCentre / UNIT_DOTS)),
+        count100: Math.max(0, Math.round(activePoint.historicCentre / unit100)),
         color: colorForSestiere('centro-storico'),
       },
     ];
     if (hasDetailedZones) {
       for (const isl of estuaryIslands) {
         const pop = isl.series[localityIdx] ?? isl.latest;
-        // Anche isole piccole come Torcello/Vignole mostrano almeno 1 omino se hanno residenti
-        const cnt = pop > 0 ? Math.max(1, Math.round(pop / unit)) : 0;
         plans.push({
           id: isl.id,
           name: isl.name,
           residents: pop,
-          count: cnt,
+          count10: pop > 0 ? Math.max(1, Math.round(pop / UNIT_DOTS)) : 0,
+          count100: pop > 0 ? Math.max(1, Math.round(pop / unit100)) : 0,
           color: colorForSestiere(isl.id),
         });
       }
     } else {
       const base2001Est = estuaryIslands.reduce((sum, isl) => sum + (isl.series[0] || 0), 0) || 1;
-      for (const isl of estuaryIslands) {
+      let allocated = 0;
+      estuaryIslands.forEach((isl, idx) => {
         const share = (isl.series[0] || 0) / base2001Est;
-        const pop = Math.round(activePoint.estuary * share);
-        const cnt = pop > 0 ? Math.max(1, Math.round(pop / unit)) : 0;
+        const pop =
+          idx === estuaryIslands.length - 1
+            ? Math.max(0, activePoint.estuary - allocated)
+            : Math.round(activePoint.estuary * share);
+        allocated += pop;
         plans.push({
           id: isl.id,
           name: isl.name,
           residents: pop,
-          count: cnt,
+          count10: pop > 0 ? Math.max(1, Math.round(pop / UNIT_DOTS)) : 0,
+          count100: pop > 0 ? Math.max(1, Math.round(pop / unit100)) : 0,
           color: UNIFIED_ESTUARY_COLOR,
         });
-      }
+      });
     }
     return plans;
-  }, [scope, hasDetailedZones, localityIdx, sestieri, estuaryIslands, activePoint, unit, zoneCentreLabel]);
+  }, [scope, hasDetailedZones, localityIdx, sestieri, estuaryIslands, activePoint, unit100, zoneCentreLabel]);
 
-  // Calcola il delta rispetto all'anno precedente della serie per mostrare il flusso in uscita/entrata
   const prevYearPoint = selectedHistoryIdx > 0 ? history[selectedHistoryIdx - 1] : null;
   const flowDelta = useMemo(() => {
     if (!prevYearPoint) return null;
@@ -315,7 +420,8 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
         return {
           label: found.name,
           residents: found.residents,
-          people: found.count,
+          dots10: found.count10,
+          icons100: found.count100,
         };
       }
     }
@@ -326,22 +432,23 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
     return {
       label: scope === 'centre' ? zoneCentreLabel : zoneLagoonAllLabel,
       residents: totalResidents,
-      people: Math.round(totalResidents / unit),
+      dots10: Math.round(totalResidents / UNIT_DOTS),
+      icons100: Math.round(totalResidents / unit100),
     };
-  }, [selectedZoneId, hasDetailedZones, zonePlans, scope, activePoint, unit, zoneCentreLabel, zoneLagoonAllLabel]);
+  }, [selectedZoneId, hasDetailedZones, zonePlans, scope, activePoint, unit100, zoneCentreLabel, zoneLagoonAllLabel]);
 
-  // Genera le animazioni delle persone in partenza o in arrivo quando cambia l'anno
+  // Genera le animazioni di arrivo/partenza quando cambia l'anno
   useEffect(() => {
     if (!viewData) return;
     const nextCounts: Record<string, number> = {};
     for (const p of zonePlans) {
-      nextCounts[p.id] = p.count;
+      nextCounts[p.id] = p.residents;
     }
 
     const prev = prevCountsRef.current;
     prevCountsRef.current = { scope, year: activeYear, counts: nextCounts };
 
-    if (!prev || prev.scope !== scope || prev.year === activeYear) {
+    if (!prev || prev.scope !== scope || prev.year === activeYear || prefersReducedMotion) {
       travelersRef.current = [];
       return;
     }
@@ -353,35 +460,32 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
     for (const p of zonePlans) {
       const zone = viewData.zones[p.id];
       if (!zone) continue;
-      const oldC = prev.counts[p.id] ?? p.count;
-      const newC = p.count;
-      if (oldC === newC) continue;
+      const oldRes = prev.counts[p.id] ?? p.residents;
+      const newRes = p.residents;
+      const diffRes = Math.abs(newRes - oldRes);
+      if (diffRes < 15) continue;
 
-      const maxAvail = Math.floor(zone.dots.length / 2);
-      const low = Math.min(oldC, newC);
-      const high = Math.min(maxAvail, Math.max(oldC, newC));
-      const diff = high - low;
-      if (diff <= 0) continue;
+      const kind: 'leave' | 'arrive' = newRes < oldRes ? 'leave' : 'arrive';
+      const anchorCount = Math.floor(zone.dots.length / 2);
+      if (anchorCount === 0) continue;
 
-      const kind: 'leave' | 'arrive' = newC < oldC ? 'leave' : 'arrive';
-      const step = Math.max(1, Math.ceil(diff / 35));
-
-      for (let i = low; i < high; i += step) {
-        const hx = zone.dots[i * 2];
-        const hy = zone.dots[i * 2 + 1];
-        // Leggera dispersione sul punto di ingresso/uscita (Ponte della Libertà / terraferma)
-        const jitterX = (((i * 37) % 29) - 14) * 1.4;
-        const jitterY = (((i * 53) % 29) - 14) * 1.4;
+      const numToSpawn = Math.min(34, Math.max(2, Math.round(diffRes / 70)));
+      for (let k = 0; k < numToSpawn; k++) {
+        const aIdx = (Math.imul(k + activeYear, 2654435761) >>> 0) % anchorCount;
+        const hx = zone.dots[aIdx * 2];
+        const hy = zone.dots[aIdx * 2 + 1];
+        const jitterX = (((k * 37 + activeYear) % 29) - 14) * 1.4;
+        const jitterY = (((k * 53 + activeYear) % 29) - 14) * 1.4;
         const ex = exitX + jitterX;
         const ey = exitY + jitterY;
-        const stagger = ((i * 19) % 10) * 18;
+        const stagger = (k % 10) * 18;
         spawned.push({
           fromX: kind === 'leave' ? hx : ex,
           fromY: kind === 'leave' ? hy : ey,
           toX: kind === 'leave' ? ex : hx,
           toY: kind === 'leave' ? ey : hy,
           startMs: nowMs + stagger,
-          durationMs: TRANSITION_MS + ((i * 23) % 240),
+          durationMs: TRANSITION_MS + ((k * 23) % 240),
           kind,
           zoneId: p.id,
         });
@@ -393,16 +497,20 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
       const merged = [...kept, ...spawned.slice(0, MAX_TRAVELERS_PER_STEP)];
       travelersRef.current = merged.slice(-MAX_TRAVELERS_PER_STEP * 2);
     }
-  }, [viewData, zonePlans, scope, activeYear]);
+  }, [viewData, zonePlans, scope, activeYear, prefersReducedMotion]);
 
-  // Rendering canvas 60fps: sfondo isole in cache + omini stilizzati + persone in entrata/uscita
+  // Rendering canvas principale (1:10 pallini nitidi default + 1:100 icone persona + zoom/pan)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !viewData) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const W = viewData.width;
-    const H = viewData.height;
+    // Il canvas ha sempre dimensioni 1000x660 identiche al contenitore aspect-[1000/660]:
+    // usiamo una scala uniforme (fit) così nessuna deformazione/schiacciamento è mai possibile.
+    const W = CANVAS_W;
+    const H = CANVAS_H;
+    const fit = Math.min(W / viewData.width, H / viewData.height);
+    const effZoom = zoom * fit;
     const targetW = Math.round(W * dpr);
     const targetH = Math.round(H * dpr);
 
@@ -419,7 +527,12 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
     const groundColor = styles.getPropertyValue('--ground').trim() || (theme === 'carta' ? '#ebe3c9' : '#0c1114');
     const isDark = theme !== 'carta';
 
-    const baseKey = `${scope}:${targetW}x${targetH}:${theme}:${waterColor}:${landColor}:${coastColor}`;
+    const cxView = viewData.width / 2 + panX;
+    const cyView = viewData.height / 2 + panY;
+    const toScreenX = (mx: number) => (mx - cxView) * effZoom + W / 2;
+    const toScreenY = (my: number) => (my - cyView) * effZoom + H / 2;
+
+    const baseKey = `${scope}:${viewData.width}x${viewData.height}:${targetW}x${targetH}:${theme}:${zoom.toFixed(2)}:${panX.toFixed(1)}:${panY.toFixed(1)}:${waterColor}:${landColor}:${coastColor}`;
     if (!baseCanvasRef.current) {
       baseCanvasRef.current = document.createElement('canvas');
     }
@@ -448,22 +561,25 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
           bctx.stroke();
         }
 
-        // Linea discreta del Ponte della Libertà (verso terraferma)
+        bctx.save();
+        bctx.translate(W / 2, H / 2);
+        bctx.scale(effZoom, effZoom);
+        bctx.translate(-cxView, -cyView);
+
         const [ex, ey] = viewData.exit;
         bctx.save();
         bctx.strokeStyle = isDark ? 'rgba(255,255,255,0.16)' : 'rgba(43,33,24,0.22)';
-        bctx.lineWidth = 2;
-        bctx.setLineDash([4, 4]);
+        bctx.lineWidth = 2 / effZoom;
+        bctx.setLineDash([4 / effZoom, 4 / effZoom]);
         bctx.beginPath();
         bctx.moveTo(0, Math.max(0, ey - 70));
         bctx.lineTo(ex + 22, ey + 18);
         bctx.stroke();
         bctx.restore();
 
-        // Disegna le isole reali
         bctx.fillStyle = landColor;
         bctx.strokeStyle = coastColor;
-        bctx.lineWidth = scope === 'centre' ? 1.15 : 0.9;
+        bctx.lineWidth = (scope === 'centre' ? 1.15 : 0.9) / Math.sqrt(effZoom);
         bctx.lineJoin = 'round';
         for (const poly of viewData.islands) {
           bctx.beginPath();
@@ -478,6 +594,7 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
           bctx.fill('evenodd');
           bctx.stroke();
         }
+        bctx.restore();
       }
       baseKeyRef.current = baseKey;
     }
@@ -485,10 +602,25 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const effectiveFocus = hasDetailedZones ? selectedZoneId : null;
+    const ordered = effectiveFocus
+      ? [...zonePlans].sort((a, b) => (a.id === effectiveFocus ? 1 : b.id === effectiveFocus ? -1 : 0))
+      : zonePlans;
+
     const outlineColor = isDark ? 'rgba(10, 14, 18, 0.82)' : 'rgba(244, 238, 224, 0.88)';
-    const basePersonPx = scope === 'centre' ? 9.5 : 7.5;
-    const focusPersonPx = scope === 'centre' ? 11.5 : 9.2;
-    const travelerPx = scope === 'centre' ? 11 : 8.8;
+    const zoomScale = Math.min(1.8, Math.sqrt(zoom));
+    const basePersonPx =
+      densityMode === '1to10'
+        ? (scope === 'centre' ? 5.8 : 4.6) * zoomScale
+        : (scope === 'centre' ? 9.5 : 7.8) * zoomScale;
+    const focusPersonPx =
+      densityMode === '1to10'
+        ? (scope === 'centre' ? 7.2 : 5.8) * zoomScale
+        : (scope === 'centre' ? 11.5 : 9.4) * zoomScale;
+    const travelerPx =
+      densityMode === '1to10'
+        ? (scope === 'centre' ? 7.5 : 6.2)
+        : (scope === 'centre' ? 10.5 : 8.5);
 
     let rafId = 0;
 
@@ -498,17 +630,25 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const tSec = motionEnabled ? nowMs * 0.001 : 0;
-      const effectiveFocus = hasDetailedZones ? selectedZoneId : null;
-
-      const ordered = effectiveFocus
-        ? [...zonePlans].sort((a, b) => (a.id === effectiveFocus ? 1 : b.id === effectiveFocus ? -1 : 0))
-        : zonePlans;
+      const driftAmp =
+        densityMode === '1to10'
+          ? (scope === 'centre' ? 1.6 : 1.0)
+          : (scope === 'centre' ? 2.4 : 1.5);
 
       for (const p of ordered) {
         const zone = viewData.zones[p.id];
         if (!zone) continue;
-        const maxAvail = Math.floor(zone.dots.length / 2);
-        const count = Math.min(maxAvail, p.count);
+
+        const targetCount = densityMode === '1to10' ? p.count10 : p.count100;
+        if (targetCount <= 0) continue;
+
+        const coords =
+          densityMode === '1to10'
+            ? getOneToTenPool(scope, p.id, zone.dots, p.count10, viewData.width, viewData.height)
+            : zone.dots;
+        const maxAvail = Math.floor(coords.length / 2);
+        const count = Math.min(maxAvail, targetCount);
+
         const isFocused = effectiveFocus === p.id;
         const isDimmed = effectiveFocus !== null && !isFocused;
 
@@ -519,24 +659,25 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
         const halfW = sw / 2;
         const halfH = sh / 2;
 
-        ctx.globalAlpha = isDimmed ? 0.14 : isFocused ? 0.98 : 0.9;
-        const dots = zone.dots;
-        const driftAmp = scope === 'centre' ? 2.4 : 1.5;
+        ctx.globalAlpha = isDimmed ? 0.14 : isFocused ? 0.98 : densityMode === '1to10' ? 0.86 : 0.92;
 
         for (let i = 0; i < count; i++) {
-          let x = dots[i * 2];
-          let y = dots[i * 2 + 1];
+          let mx = coords[i * 2];
+          let my = coords[i * 2 + 1];
           if (motionEnabled) {
             const phase = (i * 1.6180339) % (Math.PI * 2);
-            const speed = 0.55 + ((i * 7) % 11) * 0.06;
-            x += Math.sin(tSec * speed + phase) * driftAmp;
-            y += Math.cos(tSec * speed * 0.82 + phase * 1.25) * driftAmp;
+            const speed = 0.55 + ((i * 7) % 11) * 0.05;
+            mx += Math.sin(tSec * speed + phase) * driftAmp;
+            my += Math.cos(tSec * speed * 0.82 + phase * 1.25) * driftAmp;
           }
-          ctx.drawImage(sprite, x - halfW, y - halfH, sw, sh);
+          const sx = toScreenX(mx);
+          const sy = toScreenY(my);
+          if (sx < -18 || sy < -18 || sx > W + 18 || sy > H + 18) continue;
+          ctx.drawImage(sprite, sx - halfW, sy - halfH, sw, sh);
         }
       }
 
-      // Disegna le persone in arrivo (verde) o in partenza verso la terraferma (corallo)
+      // Persone in entrata (verde) o in uscita verso terraferma (corallo) — sempre icone persona
       let activeTravelers = 0;
       const nextTravelers: Traveler[] = [];
       for (const tr of travelersRef.current) {
@@ -550,30 +691,30 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
         nextTravelers.push(tr);
         activeTravelers++;
 
-        // Easing cubico morbido
         const ease = tr.kind === 'leave' ? rawT * rawT * (3 - 2 * rawT) : 1 - Math.pow(1 - rawT, 3);
-        const x = tr.fromX + (tr.toX - tr.fromX) * ease;
-        const y = tr.fromY + (tr.toY - tr.fromY) * ease;
+        const mx = tr.fromX + (tr.toX - tr.fromX) * ease;
+        const my = tr.fromY + (tr.toY - tr.fromY) * ease;
+        const sx = toScreenX(mx);
+        const sy = toScreenY(my);
         const alpha = tr.kind === 'leave' ? Math.max(0, 1 - rawT * 1.05) : Math.min(1, rawT * 2.2) * (1 - rawT * 0.15);
         const color = tr.kind === 'leave' ? LEAVE_COLOR : ARRIVE_COLOR;
 
-        // Scia leggera del movimento
         const trailT = Math.max(0, ease - 0.14);
-        const tx = tr.fromX + (tr.toX - tr.fromX) * trailT;
-        const ty = tr.fromY + (tr.toY - tr.fromY) * trailT;
+        const tx = toScreenX(tr.fromX + (tr.toX - tr.fromX) * trailT);
+        const ty = toScreenY(tr.fromY + (tr.toY - tr.fromY) * trailT);
         ctx.globalAlpha = alpha * 0.45;
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(tx, ty);
-        ctx.lineTo(x, y);
+        ctx.lineTo(sx, sy);
         ctx.stroke();
 
         const sprite = getPersonSprite(color, outlineColor, travelerPx, dpr);
         const sw = sprite.width / dpr;
         const sh = sprite.height / dpr;
         ctx.globalAlpha = alpha;
-        ctx.drawImage(sprite, x - sw / 2, y - sh / 2, sw, sh);
+        ctx.drawImage(sprite, sx - sw / 2, sy - sh / 2, sw, sh);
       }
       travelersRef.current = nextTravelers;
 
@@ -586,9 +727,11 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
       for (const p of zonePlans) {
         const zone = viewData.zones[p.id];
         if (!zone) continue;
-        // Evita sovrapposizioni tra Burano/Mazzorbo nella vista laguna mostrando Mazzorbo solo se selezionata
-        if (scope === 'lagoon' && (p.id === 'mazzorbo' || p.id === 'vignole') && effectiveFocus !== p.id) continue;
-        const [lx, ly] = zone.label;
+        if (scope === 'lagoon' && (p.id === 'mazzorbo' || p.id === 'vignole') && effectiveFocus !== p.id && zoom < 2) continue;
+        const lx = toScreenX(zone.label[0]);
+        const ly = toScreenY(zone.label[1]);
+        if (lx < -40 || ly < -20 || lx > W + 40 || ly > H + 20) continue;
+
         const isFocused = effectiveFocus === p.id;
         const isDimmed = effectiveFocus !== null && !isFocused;
         ctx.globalAlpha = isDimmed ? 0.32 : 0.96;
@@ -621,17 +764,47 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [viewData, scope, zonePlans, selectedZoneId, hasDetailedZones, theme, motionEnabled, activeYear]);
+  }, [viewData, scope, zonePlans, selectedZoneId, hasDetailedZones, theme, motionEnabled, activeYear, densityMode, zoom, panX, panY]);
 
-  const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (zoom <= 1) {
+      dragRef.current = { active: false, startX: e.clientX, startY: e.clientY, origPanX: panX, origPanY: panY, moved: false };
+      return;
+    }
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    dragRef.current = { active: true, startX: e.clientX, startY: e.clientY, origPanX: panX, origPanY: panY, moved: false };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const d = dragRef.current;
+    if (!d.active || !canvasRef.current || !viewData) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const dxCss = e.clientX - d.startX;
+    const dyCss = e.clientY - d.startY;
+    if (Math.abs(dxCss) > 4 || Math.abs(dyCss) > 4) d.moved = true;
+    const dxMap = (dxCss / rect.width) * (viewData.width / zoom);
+    const dyMap = (dyCss / rect.height) * (viewData.height / zoom);
+    const [cx, cy] = clampPan(d.origPanX - dxMap, d.origPanY - dyMap, zoom, viewData.width, viewData.height);
+    setViewCamera({ scope, zoom, panX: cx, panY: cy });
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const wasDragged = dragRef.current.moved;
+    dragRef.current.active = false;
+    if (wasDragged) return;
+
     const canvas = canvasRef.current;
     if (!canvas || !viewData || !hasDetailedZones) return;
     const rect = canvas.getBoundingClientRect();
-    const mx = ((e.clientX - rect.left) / rect.width) * viewData.width;
-    const my = ((e.clientY - rect.top) / rect.height) * viewData.height;
+    const fit = Math.min(CANVAS_W / viewData.width, CANVAS_H / viewData.height);
+    const effZoom = zoom * fit;
+    const sx = ((e.clientX - rect.left) / rect.width) * CANVAS_W;
+    const sy = ((e.clientY - rect.top) / rect.height) * CANVAS_H;
+    const mx = (sx - CANVAS_W / 2) / effZoom + (viewData.width / 2 + panX);
+    const my = (sy - CANVAS_H / 2) / effZoom + (viewData.height / 2 + panY);
 
     let bestId: string | null = null;
-    let bestDistSq = 78 * 78;
+    let bestDistSq = (78 / zoom) * (78 / zoom);
     for (const p of zonePlans) {
       const z = viewData.zones[p.id];
       if (!z) continue;
@@ -652,71 +825,108 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Barra stato e controlli Play 1871-2025 / Movimento */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-[var(--ground)]/70 border border-[var(--rule)]">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs font-mono">
-          <span className="text-[var(--ink)] font-bold text-sm tabular-nums">
-            {summary.label}: {summary.residents.toLocaleString(locale)}
-          </span>
-          <span className="text-[var(--c-vaporetto)] tabular-nums">
-            {r('mapPeopleCount', { people: summary.people.toLocaleString(locale), unit })}
-          </span>
-          {flowDelta !== null && flowDelta !== 0 && (
-            <span className={`tabular-nums font-semibold ${flowDelta < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
-              {flowDelta > 0
-                ? `+${flowDelta.toLocaleString(locale)}`
-                : `−${Math.abs(flowDelta).toLocaleString(locale)}`}
+      {/* Barra stato + selettore scala 1:10 / icona 1:100 + Play + Movimento */}
+      <div className="flex flex-col gap-2.5 p-3 rounded-xl bg-[var(--ground)]/70 border border-[var(--rule)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs font-mono">
+            <span className="text-[var(--ink)] font-bold text-sm tabular-nums">
+              {summary.label}: {summary.residents.toLocaleString(locale)}
             </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleTogglePlay}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer ${
-              isPlaying
-                ? 'bg-rose-500/15 text-rose-400 border-rose-500/40 font-semibold'
-                : 'bg-[var(--c-vaporetto)]/15 text-[var(--c-vaporetto)] border-[var(--c-vaporetto)]/40 font-semibold hover:bg-[var(--c-vaporetto)]/25'
-            }`}
-          >
-            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span>
-              {isPlaying
-                ? r('mapPause')
-                : r('mapPlay', { from: history[0]?.year ?? 1871, to: history[history.length - 1]?.year ?? 2025 })}
+            <span className="text-[var(--c-vaporetto)] tabular-nums inline-flex items-center gap-1">
+              <User className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {densityMode === '1to10'
+                  ? r('mapIcons100Count', { count: summary.dots10.toLocaleString(locale), unit: UNIT_DOTS })
+                  : r('mapIcons100Count', { count: summary.icons100.toLocaleString(locale), unit: unit100 })}
+              </span>
             </span>
-          </button>
+            {flowDelta !== null && flowDelta !== 0 && (
+              <span className={`tabular-nums font-semibold ${flowDelta < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
+                {flowDelta > 0
+                  ? `+${flowDelta.toLocaleString(locale)}`
+                  : `−${Math.abs(flowDelta).toLocaleString(locale)}`}
+              </span>
+            )}
+          </div>
 
-          <button
-            type="button"
-            aria-pressed={motionEnabled}
-            onClick={() => setMotionOverride(!motionEnabled)}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer ${
-              motionEnabled
-                ? 'bg-[var(--surface)] text-[var(--ink)] border-[var(--c-motoscafo)]/50'
-                : 'bg-[var(--surface)] text-[var(--ink-3)] border-[var(--rule)]'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[var(--c-motoscafo)]" />
-            <span>{r('mapMotion')}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            {/* Switch scala: solo icone persona (1:10 default vs 1:100) */}
+            <div className="inline-flex rounded-lg border border-[var(--rule)] bg-[var(--surface)] p-0.5">
+              <button
+                type="button"
+                aria-pressed={densityMode === '1to10'}
+                onClick={() => setDensityMode('1to10')}
+                aria-label={r('scaleIcon1to10')}
+                title={r('scaleIcon1to10')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono transition-colors cursor-pointer ${
+                  densityMode === '1to10'
+                    ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] font-semibold'
+                    : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <User className="w-3 h-3" />
+                <span>1:10</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={densityMode === '1to100'}
+                onClick={() => setDensityMode('1to100')}
+                aria-label={r('scaleIcon1to100')}
+                title={r('scaleIcon1to100')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono transition-colors cursor-pointer ${
+                  densityMode === '1to100'
+                    ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] font-semibold'
+                    : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>1:100</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleTogglePlay}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer ${
+                isPlaying
+                  ? 'bg-rose-500/15 text-rose-400 border-rose-500/40 font-semibold'
+                  : 'bg-[var(--c-vaporetto)]/15 text-[var(--c-vaporetto)] border-[var(--c-vaporetto)]/40 font-semibold hover:bg-[var(--c-vaporetto)]/25'
+              }`}
+            >
+              {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+              <span>
+                {isPlaying
+                  ? r('mapPause')
+                  : r('mapPlay', { from: history[0]?.year ?? 1871, to: history[history.length - 1]?.year ?? 2025 })}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={motionEnabled}
+              onClick={() => setMotionOverride(!motionEnabled)}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer ${
+                motionEnabled
+                  ? 'bg-[var(--surface)] text-[var(--ink)] border-[var(--c-motoscafo)]/50'
+                  : 'bg-[var(--surface)] text-[var(--ink-3)] border-[var(--rule)]'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[var(--c-motoscafo)]" />
+              <span>{r('mapMotion')}</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Avviso trasparente sugli anni 1871-2000 (quando il dettaglio per singolo sestiere/isola non è disponibile) */}
+      {/* Avviso trasparente anni 1871-2000 */}
       {!hasDetailedZones && (
         <div className="px-3 py-2 rounded-lg bg-[var(--ground)]/60 border border-[var(--rule)] text-[11px] font-mono text-[var(--ink-3)]">
           {r('mapPre2001Note', { year: activeYear })}
         </div>
       )}
 
-      {/* Canvas mappa */}
-      <div
-        className={`relative w-full rounded-xl overflow-hidden border border-[var(--rule)] bg-[var(--water)] ${
-          scope === 'centre' ? 'aspect-[1000/660]' : 'aspect-[640/760] max-h-[600px] mx-auto'
-        }`}
-      >
+      {/* Canvas mappa a larghezza fissa e proporzioni 1000x660 identiche per entrambe le viste */}
+      <div className="relative w-full rounded-xl overflow-hidden border border-[var(--rule)] bg-[var(--water)] aspect-[1000/660]">
         {!viewData && !loadError && (
           <div className="absolute inset-0 flex items-center justify-center text-xs font-mono text-[var(--ink-3)]">
             {r('mapLoading')}
@@ -727,32 +937,82 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
             {r('mapError')}
           </div>
         )}
+
+        {/* Controlli Zoom (+ / - / Reset) */}
+        {viewData && (
+          <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => adjustZoom(1.5)}
+              disabled={zoom >= MAX_ZOOM}
+              aria-label={r('mapZoomIn')}
+              title={r('mapZoomIn')}
+              className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--ground)]/85 backdrop-blur-sm border border-[var(--rule)] text-[var(--ink)] hover:border-[var(--c-vaporetto)] disabled:opacity-40 transition-colors cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => adjustZoom(1 / 1.5)}
+              disabled={zoom <= MIN_ZOOM}
+              aria-label={r('mapZoomOut')}
+              title={r('mapZoomOut')}
+              className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--ground)]/85 backdrop-blur-sm border border-[var(--rule)] text-[var(--ink)] hover:border-[var(--c-vaporetto)] disabled:opacity-40 transition-colors cursor-pointer"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            {zoom > 1 && (
+              <button
+                type="button"
+                onClick={resetZoom}
+                aria-label={r('mapZoomReset')}
+                title={r('mapZoomReset')}
+                className="h-8 px-2 rounded-lg flex items-center gap-1 bg-[var(--ground)]/85 backdrop-blur-sm border border-[var(--rule)] text-[11px] font-mono text-[var(--ink-2)] hover:text-[var(--ink)] hover:border-[var(--c-vaporetto)] transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>{zoom.toFixed(1)}×</span>
+              </button>
+            )}
+          </div>
+        )}
+
         <canvas
           ref={canvasRef}
-          onClick={handleCanvasClick}
-          className="w-full h-full block cursor-pointer"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => {
+            dragRef.current.active = false;
+          }}
+          className={`w-full h-full block ${zoom > 1 ? 'cursor-grab active:cursor-grabbing touch-none' : 'cursor-pointer touch-pan-y'}`}
           role="img"
-          aria-label={r('mapAriaLabel', { year: activeYear, dots: summary.people.toLocaleString(locale) })}
+          aria-label={r('mapAriaLabel', {
+            year: activeYear,
+            dots: (densityMode === '1to10' ? summary.dots10 : summary.icons100).toLocaleString(locale),
+          })}
         />
       </div>
 
       {/* Legenda flusso arrivi / partenze */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--ink-3)]">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block" />
+          <span className="inline-flex items-center gap-1">
+            <User className="w-3.5 h-3.5 text-emerald-400" />
             {r('mapLegendArrive')}
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block" />
+          <span className="inline-flex items-center gap-1">
+            <User className="w-3.5 h-3.5 text-rose-400" />
             {r('mapLegendLeave')}
           </span>
         </div>
-        <span>1 = {unit}</span>
+        <span className="inline-flex items-center gap-1">
+          <User className="w-3 h-3" />
+          <span>{densityMode === '1to10' ? `1:${UNIT_DOTS}` : `1:${unit100}`}</span>
+        </span>
       </div>
 
       <p className="text-[11px] font-mono text-[var(--ink-3)] leading-relaxed">
-        {r('mapMethodNote', { unit })}
+        {r('mapMethodNote', { unit: densityMode === '1to10' ? UNIT_DOTS : unit100 })}
       </p>
     </div>
   );

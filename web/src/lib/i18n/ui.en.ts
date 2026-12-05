@@ -2759,7 +2759,12 @@ export const enUi: UiTranslations = {
     downloadLocalities: "Localities ODS file (2001–{year})",
     modeLineChart: "Line chart",
     modeDotMap: "People map",
-    mapPeopleCount: "{people} figures (1 = {unit} residents)",
+    scaleIcon1to10: "Person icons (1:10)",
+    scaleIcon1to100: "Person icons (1:100)",
+    mapIcons100Count: "{count} icons (1 = {unit} residents)",
+    mapZoomIn: "Zoom in",
+    mapZoomOut: "Zoom out",
+    mapZoomReset: "Reset view",
     mapPlay: "Play {from}–{to}",
     mapPause: "Pause",
     mapMotion: "Motion",
@@ -2768,8 +2773,8 @@ export const enUi: UiTranslations = {
     mapPre2001Note: "Year {year}: up to 2000 the City publishes zone totals (Historic Centre and Estuary). Per-sestiere and per-island figures begin in 2001.",
     mapLoading: "Loading Venice map…",
     mapError: "Map currently unavailable.",
-    mapAriaLabel: "Venice residents people map in {year} ({dots} stylized figures)",
-    mapMethodNote: "Each figure represents {unit} residents distributed indicatively across residential buildings in each sestiere or island (OpenStreetMap). Positions do not represent individual addresses; they visualize density, arrivals and depopulation from 1871 to 2025."
+    mapAriaLabel: "Venice residents map in {year} ({dots} icons)",
+    mapMethodNote: "Each icon represents {unit} residents distributed indicatively across residential buildings in each sestiere or island (OpenStreetMap). Use + and − to zoom; positions do not represent individual addresses."
   }
 };
 
