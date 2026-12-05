@@ -8,10 +8,13 @@ import {
   ChevronDown,
   ExternalLink,
   Globe,
+  LineChart,
+  Map as MapIcon,
   Moon,
   Sun,
   TrendingDown,
 } from 'lucide-react';
+import { ResidentsDotMap } from './ResidentsDotMap';
 import { useTranslation } from '@/lib/i18n';
 import {
   RESIDENTS_HISTORY,
@@ -19,6 +22,8 @@ import {
   colorForSestiere,
   filterHistoryByRange,
   type HistoryRange,
+  type ResidentsMapScope,
+  type ResidentsSestiereSeries,
   type ResidentsYearPoint,
 } from '@/lib/residentsHistory';
 
@@ -40,7 +45,7 @@ function signedPct(n: number, locale: string, maxDecimals = 1): string {
 }
 
 function subscribeTheme(onStoreChange: () => void): () => void {
-  if (typeof MutationObserver === 'undefined') return () => {};
+  if (typeof MutationObserver === 'undefined') return () => { };
   const observer = new MutationObserver(onStoreChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   return () => observer.disconnect();
@@ -65,6 +70,9 @@ export const ResidentsCounterView: React.FC = () => {
   const [selectedHistoryIdx, setSelectedHistoryIdx] = useState<number | null>(null);
   const [selectedSestiereId, setSelectedSestiereId] = useState<string | null>(null);
   const [selectedLocalityIdx, setSelectedLocalityIdx] = useState<number>(DATA.localityYears.length - 1);
+  const [mapHistoryIdx, setMapHistoryIdx] = useState<number>(DATA.history.length - 1);
+  const [mapScope, setMapScope] = useState<ResidentsMapScope>('centre');
+  const [sestieriViewMode, setSestieriViewMode] = useState<'lines' | 'map'>('map');
 
   const toggleTheme = () => {
     const next = theme === 'carta' ? 'notte' : 'carta';
@@ -85,8 +93,17 @@ export const ResidentsCounterView: React.FC = () => {
       : filteredHistory.length - 1;
   const activePoint: ResidentsYearPoint = filteredHistory[activeHistoryIdx] ?? DATA.latest;
 
-  const activeLocalityYear = DATA.localityYears[selectedLocalityIdx] ?? DATA.referenceYear;
-  const maxSestiereLatest = DATA.sestieri[0]?.latest || 1;
+  const activeMapYear = DATA.history[mapHistoryIdx]?.year ?? DATA.referenceYear;
+  const syncedLocalityIdx = useMemo(() => {
+    if (sestieriViewMode === 'lines') return selectedLocalityIdx;
+    const found = DATA.localityYears.indexOf(activeMapYear);
+    return found >= 0 ? found : 0;
+  }, [sestieriViewMode, selectedLocalityIdx, activeMapYear]);
+
+  const activeLocalityYear = DATA.localityYears[syncedLocalityIdx] ?? DATA.referenceYear;
+  const activeAreas: ResidentsSestiereSeries[] = mapScope === 'centre' ? DATA.sestieri : DATA.estuaryIslands;
+  const maxAreaLatest = activeAreas[0]?.latest || 1;
+  const isMapPre2001 = sestieriViewMode === 'map' && activeMapYear < DATA.localityYears[0];
 
   const formatInt = (n: number) => n.toLocaleString(locale);
 
@@ -204,113 +221,7 @@ export const ResidentsCounterView: React.FC = () => {
 
       {/* Contenuto analitico: storico 1871-2025 e andamento per sestiere */}
       <main id="storico" className="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-16 flex flex-col gap-10 sm:gap-14">
-        {/* Sezione 1: Serie storica 1871–2025 */}
-        <section className="p-4 sm:p-6 rounded-2xl bg-[var(--surface)] border border-[var(--rule)] flex flex-col gap-5">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div>
-              <h2 className="text-lg sm:text-xl font-bold text-[var(--ink)] tracking-tight">
-                {r('historyTitle')}
-              </h2>
-              <p className="text-xs sm:text-sm text-[var(--ink-3)] mt-1">
-                {r('historySubtitle', { year: DATA.referenceYear })}
-              </p>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(
-                [
-                  ['all', r('rangeAll', { year: DATA.referenceYear })],
-                  ['since1951', r('range1951')],
-                  ['since2001', r('range2001')],
-                ] as [HistoryRange, string][]
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={range === key}
-                  onClick={() => {
-                    setRange(key);
-                    setSelectedHistoryIdx(null);
-                  }}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer ${
-                    range === key
-                      ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] border-[var(--c-vaporetto)]/50 font-semibold'
-                      : 'bg-[var(--ground)]/60 text-[var(--ink-2)] border-[var(--rule)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Lettura dell'anno selezionato + toggle confronto zone */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-[var(--ground)]/70 border border-[var(--rule)]">
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
-              <span className="text-xs font-mono uppercase tracking-wider text-[var(--ink-3)]">
-                {r('selectedYearLabel', { year: activePoint.year })}
-              </span>
-              <span className="text-sm sm:text-base font-mono font-bold text-[var(--c-vaporetto)] tabular-nums">
-                {r('zoneCentre')}: {formatInt(activePoint.historicCentre)}
-              </span>
-              {compareZones && (
-                <>
-                  <span className="text-xs sm:text-sm font-mono text-[var(--c-motoscafo)] tabular-nums">
-                    {r('zoneEstuary')}: {formatInt(activePoint.estuary)}
-                  </span>
-                  <span className="text-xs sm:text-sm font-mono text-[var(--c-ferry)] tabular-nums">
-                    {r('zoneMainland')}: {formatInt(activePoint.mainland)}
-                  </span>
-                  <span className="text-xs font-mono text-[var(--ink-3)] tabular-nums">
-                    {r('zoneTotal')}: {formatInt(activePoint.municipality)}
-                  </span>
-                </>
-              )}
-            </div>
-
-            <button
-              type="button"
-              aria-pressed={compareZones}
-              onClick={() => setCompareZones((v) => !v)}
-              className={`self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer shrink-0 ${
-                compareZones
-                  ? 'bg-[var(--c-motoscafo)]/15 text-[var(--c-motoscafo)] border-[var(--c-motoscafo)]/50 font-semibold'
-                  : 'bg-[var(--surface)] text-[var(--ink-2)] border-[var(--rule)] hover:text-[var(--ink)]'
-              }`}
-            >
-              {r('compareZones')}
-            </button>
-          </div>
-
-          {/* Grafico SVG interattivo serie storica */}
-          <HistoryLineChart
-            points={filteredHistory}
-            activeIdx={activeHistoryIdx}
-            onSelectIdx={setSelectedHistoryIdx}
-            compareZones={compareZones}
-            peakYear={DATA.peak.year}
-            peakLabel={r('peakBadge', { year: DATA.peak.year, n: formatInt(DATA.peak.historicCentre) })}
-            locale={locale}
-          />
-
-          {/* Slider touch-friendly per ispezionare ogni anno comodamente da smartphone */}
-          <div className="flex flex-col gap-1.5">
-            <input
-              type="range"
-              min={0}
-              max={Math.max(0, filteredHistory.length - 1)}
-              value={activeHistoryIdx}
-              onChange={(e) => setSelectedHistoryIdx(Number(e.target.value))}
-              aria-label={r('sliderHint')}
-              className="w-full h-2 rounded-full bg-[var(--track-bg)]"
-            />
-            <div className="flex items-center justify-between text-[11px] font-mono text-[var(--ink-3)]">
-              <span>{filteredHistory[0]?.year}</span>
-              <span>{r('sliderHint')}</span>
-              <span>{filteredHistory[filteredHistory.length - 1]?.year}</span>
-            </div>
-          </div>
-        </section>
 
         {/* Sezione 2: Grafico e dettaglio per sestiere (2001–2025) */}
         <section className="p-4 sm:p-6 rounded-2xl bg-[var(--surface)] border border-[var(--rule)] flex flex-col gap-5">
@@ -324,76 +235,180 @@ export const ResidentsCounterView: React.FC = () => {
               </p>
             </div>
 
-            {selectedSestiereId && (
-              <button
-                type="button"
-                onClick={() => setSelectedSestiereId(null)}
-                className="self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-mono bg-[var(--ground)] text-[var(--ink)] border border-[var(--rule)] hover:border-[var(--c-vaporetto)] transition-colors cursor-pointer shrink-0"
-              >
-                {r('showAllSestieri')}
-              </button>
-            )}
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              {/* Selettore ambito: Centro Storico vs Venezia e Isole */}
+              <div className="inline-flex rounded-lg border border-[var(--rule)] bg-[var(--ground)]/70 p-0.5">
+                <button
+                  type="button"
+                  aria-pressed={mapScope === 'centre'}
+                  onClick={() => {
+                    setMapScope('centre');
+                    setSelectedSestiereId(null);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-md text-xs font-mono transition-colors cursor-pointer ${mapScope === 'centre'
+                      ? 'bg-[var(--c-motoscafo)]/20 text-[var(--c-motoscafo)] font-semibold'
+                      : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                    }`}
+                >
+                  {r('scopeCentre')}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mapScope === 'lagoon'}
+                  onClick={() => {
+                    setMapScope('lagoon');
+                    setSelectedSestiereId(null);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-md text-xs font-mono transition-colors cursor-pointer ${mapScope === 'lagoon'
+                      ? 'bg-[var(--c-motoscafo)]/20 text-[var(--c-motoscafo)] font-semibold'
+                      : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                    }`}
+                >
+                  {r('scopeLagoon')}
+                </button>
+              </div>
+
+              {/* Selettore modalità: Mappa abitanti vs Grafico a linee */}
+              <div className="inline-flex rounded-lg border border-[var(--rule)] bg-[var(--ground)]/70 p-0.5">
+                <button
+                  type="button"
+                  aria-pressed={sestieriViewMode === 'map'}
+                  onClick={() => setSestieriViewMode('map')}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono transition-colors cursor-pointer ${sestieriViewMode === 'map'
+                      ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] font-semibold'
+                      : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                    }`}
+                >
+                  <MapIcon className="w-3.5 h-3.5" />
+                  <span>{r('modeDotMap')}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={sestieriViewMode === 'lines'}
+                  onClick={() => setSestieriViewMode('lines')}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono transition-colors cursor-pointer ${sestieriViewMode === 'lines'
+                      ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] font-semibold'
+                      : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                    }`}
+                >
+                  <LineChart className="w-3.5 h-3.5" />
+                  <span>{r('modeLineChart')}</span>
+                </button>
+              </div>
+
+              {selectedSestiereId && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedSestiereId(null)}
+                  className="px-3 py-1.5 rounded-lg text-xs font-mono bg-[var(--ground)] text-[var(--ink)] border border-[var(--rule)] hover:border-[var(--c-vaporetto)] transition-colors cursor-pointer"
+                >
+                  {r('showAllSestieri')}
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* Chip interattive per isolare un sestiere */}
-          <div className="flex flex-wrap gap-1.5">
-            {DATA.sestieri.map((s) => {
+          {/* Chip interattive per isolare un sestiere o un'isola (attive dal 2001) */}
+          <div className={`flex flex-wrap gap-1.5 transition-opacity ${isMapPre2001 ? 'opacity-50' : 'opacity-100'}`}>
+            {activeAreas.map((s) => {
               const color = colorForSestiere(s.id);
-              const isSelected = selectedSestiereId === s.id;
-              const isDimmed = selectedSestiereId !== null && !isSelected;
+              const isSelected = !isMapPre2001 && selectedSestiereId === s.id;
+              const isDimmed = !isMapPre2001 && selectedSestiereId !== null && !isSelected;
               return (
                 <button
                   key={s.id}
                   type="button"
                   aria-pressed={isSelected}
-                  onClick={() => setSelectedSestiereId(isSelected ? null : s.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-all cursor-pointer ${
-                    isSelected
+                  onClick={() => {
+                    if (isMapPre2001) {
+                      setMapHistoryIdx(DATA.history.length - 1);
+                    }
+                    setSelectedSestiereId(isSelected ? null : s.id);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-all cursor-pointer ${isSelected
                       ? 'bg-[var(--ground)] text-[var(--ink)] font-semibold shadow-sm'
                       : 'bg-[var(--ground)]/50 text-[var(--ink-2)] border-[var(--rule)] hover:text-[var(--ink)]'
-                  } ${isDimmed ? 'opacity-50' : 'opacity-100'}`}
+                    } ${isDimmed ? 'opacity-50' : 'opacity-100'}`}
                   style={isSelected ? { borderColor: color } : undefined}
                 >
                   <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
                   <span>{s.name}</span>
                   <span className="text-[var(--ink-3)] tabular-nums">
-                    {formatInt(s.series[selectedLocalityIdx] ?? s.latest)}
+                    {formatInt(s.series[syncedLocalityIdx] ?? s.latest)}
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Grafico multi-linea per sestiere */}
-          <SestieriMultiLineChart
-            years={DATA.localityYears}
-            selectedYearIdx={selectedLocalityIdx}
-            onSelectYearIdx={setSelectedLocalityIdx}
-            selectedSestiereId={selectedSestiereId}
-            locale={locale}
-          />
-
-          {/* Slider anno sestieri */}
-          <div className="flex flex-col gap-1.5">
-            <input
-              type="range"
-              min={0}
-              max={Math.max(0, DATA.localityYears.length - 1)}
-              value={selectedLocalityIdx}
-              onChange={(e) => setSelectedLocalityIdx(Number(e.target.value))}
-              aria-label={r('selectedYearLabel', { year: activeLocalityYear })}
-              className="w-full h-2 rounded-full bg-[var(--track-bg)]"
+          {/* Visualizzazione selezionata: mappa a omini 1871–2025 o grafico a linee 2001–2025 */}
+          {sestieriViewMode === 'map' ? (
+            <ResidentsDotMap
+              scope={mapScope}
+              history={DATA.history}
+              localityYears={DATA.localityYears}
+              sestieri={DATA.sestieri}
+              estuaryIslands={DATA.estuaryIslands}
+              selectedHistoryIdx={mapHistoryIdx}
+              onSelectHistoryIdx={setMapHistoryIdx}
+              selectedZoneId={selectedSestiereId}
+              onSelectZoneId={setSelectedSestiereId}
+              theme={theme}
+              locale={locale}
             />
-            <div className="flex items-center justify-between text-[11px] font-mono text-[var(--ink-3)]">
-              <span>{DATA.localityYears[0]}</span>
-              <span className="text-[var(--ink)] font-semibold">
-                {r('selectedYearLabel', { year: activeLocalityYear })}
-              </span>
-              <span>{DATA.localityYears[DATA.localityYears.length - 1]}</span>
-            </div>
-          </div>
+          ) : (
+            <SestieriMultiLineChart
+              items={activeAreas}
+              years={DATA.localityYears}
+              selectedYearIdx={selectedLocalityIdx}
+              onSelectYearIdx={setSelectedLocalityIdx}
+              selectedSestiereId={selectedSestiereId}
+              locale={locale}
+            />
+          )}
 
-          {/* Classifica e variazione per sestiere (responsive senza overflow su mobile) */}
+          {/* Slider anno: 1871–2025 in modalità mappa, 2001–2025 in modalità linee */}
+          {sestieriViewMode === 'map' ? (
+            <div className="flex flex-col gap-1.5">
+              <input
+                type="range"
+                min={0}
+                max={Math.max(0, DATA.history.length - 1)}
+                value={mapHistoryIdx}
+                onChange={(e) => setMapHistoryIdx(Number(e.target.value))}
+                aria-label={r('selectedYearLabel', { year: activeMapYear })}
+                className="w-full h-2 rounded-full bg-[var(--track-bg)]"
+              />
+              <div className="flex items-center justify-between text-[11px] font-mono text-[var(--ink-3)]">
+                <span>{DATA.history[0]?.year}</span>
+                <span className="text-[var(--ink)] font-semibold">
+                  {r('selectedYearLabel', { year: activeMapYear })}
+                </span>
+                <span>{DATA.history[DATA.history.length - 1]?.year}</span>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              <input
+                type="range"
+                min={0}
+                max={Math.max(0, DATA.localityYears.length - 1)}
+                value={selectedLocalityIdx}
+                onChange={(e) => setSelectedLocalityIdx(Number(e.target.value))}
+                aria-label={r('selectedYearLabel', { year: activeLocalityYear })}
+                className="w-full h-2 rounded-full bg-[var(--track-bg)]"
+              />
+              <div className="flex items-center justify-between text-[11px] font-mono text-[var(--ink-3)]">
+                <span>{DATA.localityYears[0]}</span>
+                <span className="text-[var(--ink)] font-semibold">
+                  {r('selectedYearLabel', { year: activeLocalityYear })}
+                </span>
+                <span>{DATA.localityYears[DATA.localityYears.length - 1]}</span>
+              </div>
+            </div>
+          )}
+
+          {/* Classifica e variazione per sestiere o isola (responsive senza overflow su mobile) */}
           <div className="flex flex-col divide-y divide-[var(--rule)] rounded-xl border border-[var(--rule)] bg-[var(--ground)]/50 overflow-hidden">
             <div className="hidden sm:grid sm:grid-cols-[1.5fr_1.4fr_0.9fr_0.8fr_0.9fr] gap-2 px-3.5 py-2.5 text-[10px] font-mono uppercase text-[var(--ink-3)] bg-[var(--rule)]/30">
               <span>{r('colLocality')}</span>
@@ -403,19 +418,23 @@ export const ResidentsCounterView: React.FC = () => {
               <span className="text-right">{r('colDelta2001')}</span>
             </div>
 
-            {DATA.sestieri.map((s) => {
+            {activeAreas.map((s) => {
               const color = colorForSestiere(s.id);
-              const valAtYear = s.series[selectedLocalityIdx] ?? s.latest;
-              const barPct = Math.max(4, Math.round((valAtYear / maxSestiereLatest) * 100));
-              const isSelected = selectedSestiereId === s.id;
+              const valAtYear = s.series[syncedLocalityIdx] ?? s.latest;
+              const barPct = Math.max(4, Math.round((valAtYear / maxAreaLatest) * 100));
+              const isSelected = !isMapPre2001 && selectedSestiereId === s.id;
               return (
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => setSelectedSestiereId(isSelected ? null : s.id)}
-                  className={`w-full text-left px-3.5 py-3 transition-colors cursor-pointer ${
-                    isSelected ? 'bg-[var(--rule)]/45' : 'hover:bg-[var(--rule)]/25'
-                  }`}
+                  onClick={() => {
+                    if (isMapPre2001) {
+                      setMapHistoryIdx(DATA.history.length - 1);
+                    }
+                    setSelectedSestiereId(isSelected ? null : s.id);
+                  }}
+                  className={`w-full text-left px-3.5 py-3 transition-colors cursor-pointer ${isSelected ? 'bg-[var(--rule)]/45' : 'hover:bg-[var(--rule)]/25'
+                    }`}
                 >
                   {/* Layout desktop tabellare */}
                   <div className="hidden sm:grid sm:grid-cols-[1.5fr_1.4fr_0.9fr_0.8fr_0.9fr] items-center gap-2 text-xs font-mono">
@@ -464,12 +483,123 @@ export const ResidentsCounterView: React.FC = () => {
           </div>
 
           <p className="text-xs text-[var(--ink-3)] leading-relaxed">
-            {r('minorIslandsNote', {
-              total: formatInt(DATA.latest.historicCentre),
-              n: formatInt(DATA.minorIslands.latest),
-              names: DATA.minorIslands.names.join(', '),
-            })}
+            {mapScope === 'centre'
+              ? r('minorIslandsNote', {
+                  total: formatInt(DATA.latest.historicCentre),
+                  n: formatInt(DATA.minorIslands.latest),
+                  names: DATA.minorIslands.names.join(', '),
+                })
+              : r('estuaryIslandsNote', {
+                  total: formatInt(DATA.latest.estuary),
+                  year: DATA.referenceYear,
+                })}
           </p>
+        </section>
+
+        {/* Sezione 1: Serie storica 1871–2025 */}
+        <section className="p-4 sm:p-6 rounded-2xl bg-[var(--surface)] border border-[var(--rule)] flex flex-col gap-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold text-[var(--ink)] tracking-tight">
+                {r('historyTitle')}
+              </h2>
+              <p className="text-xs sm:text-sm text-[var(--ink-3)] mt-1">
+                {r('historySubtitle', { year: DATA.referenceYear })}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  ['all', r('rangeAll', { year: DATA.referenceYear })],
+                  ['since1951', r('range1951')],
+                  ['since2001', r('range2001')],
+                ] as [HistoryRange, string][]
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={range === key}
+                  onClick={() => {
+                    setRange(key);
+                    setSelectedHistoryIdx(null);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer ${range === key
+                      ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] border-[var(--c-vaporetto)]/50 font-semibold'
+                      : 'bg-[var(--ground)]/60 text-[var(--ink-2)] border-[var(--rule)] hover:text-[var(--ink)]'
+                    }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Lettura dell'anno selezionato + toggle confronto zone */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-[var(--ground)]/70 border border-[var(--rule)]">
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
+              <span className="text-xs font-mono uppercase tracking-wider text-[var(--ink-3)]">
+                {r('selectedYearLabel', { year: activePoint.year })}
+              </span>
+              <span className="text-sm sm:text-base font-mono font-bold text-[var(--c-vaporetto)] tabular-nums">
+                {r('zoneCentre')}: {formatInt(activePoint.historicCentre)}
+              </span>
+              {compareZones && (
+                <>
+                  <span className="text-xs sm:text-sm font-mono text-[var(--c-motoscafo)] tabular-nums">
+                    {r('zoneEstuary')}: {formatInt(activePoint.estuary)}
+                  </span>
+                  <span className="text-xs sm:text-sm font-mono text-[var(--c-ferry)] tabular-nums">
+                    {r('zoneMainland')}: {formatInt(activePoint.mainland)}
+                  </span>
+                  <span className="text-xs font-mono text-[var(--ink-3)] tabular-nums">
+                    {r('zoneTotal')}: {formatInt(activePoint.municipality)}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              aria-pressed={compareZones}
+              onClick={() => setCompareZones((v) => !v)}
+              className={`self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer shrink-0 ${compareZones
+                  ? 'bg-[var(--c-motoscafo)]/15 text-[var(--c-motoscafo)] border-[var(--c-motoscafo)]/50 font-semibold'
+                  : 'bg-[var(--surface)] text-[var(--ink-2)] border-[var(--rule)] hover:text-[var(--ink)]'
+                }`}
+            >
+              {r('compareZones')}
+            </button>
+          </div>
+
+          {/* Grafico SVG interattivo serie storica */}
+          <HistoryLineChart
+            points={filteredHistory}
+            activeIdx={activeHistoryIdx}
+            onSelectIdx={setSelectedHistoryIdx}
+            compareZones={compareZones}
+            peakYear={DATA.peak.year}
+            peakLabel={r('peakBadge', { year: DATA.peak.year, n: formatInt(DATA.peak.historicCentre) })}
+            locale={locale}
+          />
+
+          {/* Slider touch-friendly per ispezionare ogni anno comodamente da smartphone */}
+          <div className="flex flex-col gap-1.5">
+            <input
+              type="range"
+              min={0}
+              max={Math.max(0, filteredHistory.length - 1)}
+              value={activeHistoryIdx}
+              onChange={(e) => setSelectedHistoryIdx(Number(e.target.value))}
+              aria-label={r('sliderHint')}
+              className="w-full h-2 rounded-full bg-[var(--track-bg)]"
+            />
+            <div className="flex items-center justify-between text-[11px] font-mono text-[var(--ink-3)]">
+              <span>{filteredHistory[0]?.year}</span>
+              <span>{r('sliderHint')}</span>
+              <span>{filteredHistory[filteredHistory.length - 1]?.year}</span>
+            </div>
+          </div>
         </section>
 
         {/* Nota metodologica e fonti ufficiali */}
@@ -714,6 +844,7 @@ const HistoryLineChart: React.FC<HistoryLineChartProps> = ({
 };
 
 interface SestieriMultiLineChartProps {
+  items: ResidentsSestiereSeries[];
   years: number[];
   selectedYearIdx: number;
   onSelectYearIdx: (idx: number) => void;
@@ -722,6 +853,7 @@ interface SestieriMultiLineChartProps {
 }
 
 const SestieriMultiLineChart: React.FC<SestieriMultiLineChartProps> = ({
+  items,
   years,
   selectedYearIdx,
   onSelectYearIdx,
@@ -735,15 +867,15 @@ const SestieriMultiLineChart: React.FC<SestieriMultiLineChartProps> = ({
   const plotW = W - PAD.left - PAD.right;
   const plotH = H - PAD.top - PAD.bottom;
 
-  if (years.length === 0) return null;
+  if (years.length === 0 || items.length === 0) return null;
 
   const focusedSeries = selectedSestiereId
-    ? DATA.sestieri.find((s) => s.id === selectedSestiereId) ?? null
+    ? items.find((s) => s.id === selectedSestiereId) ?? null
     : null;
 
   const maxRaw = focusedSeries
     ? Math.max(...focusedSeries.series)
-    : Math.max(...DATA.sestieri.flatMap((s) => s.series));
+    : Math.max(...items.flatMap((s) => s.series));
   const step = maxRaw > 10000 ? 5000 : maxRaw > 4000 ? 2000 : 1000;
   const maxVal = Math.ceil(maxRaw / step) * step;
 
@@ -830,8 +962,8 @@ const SestieriMultiLineChart: React.FC<SestieriMultiLineChartProps> = ({
           strokeWidth="1.2"
         />
 
-        {/* Linee per ogni sestiere */}
-        {DATA.sestieri.map((s) => {
+        {/* Linee per ogni sestiere o isola */}
+        {items.map((s) => {
           const color = colorForSestiere(s.id);
           const isFocused = selectedSestiereId === s.id;
           const isDimmed = selectedSestiereId !== null && !isFocused;

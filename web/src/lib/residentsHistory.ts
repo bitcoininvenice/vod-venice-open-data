@@ -51,6 +51,7 @@ export interface ResidentsHistoryDataset {
   history: ResidentsYearPoint[];
   localityYears: number[];
   sestieri: ResidentsSestiereSeries[];
+  estuaryIslands: ResidentsSestiereSeries[];
   minorIslands: ResidentsMinorIslands;
 }
 
@@ -62,8 +63,9 @@ export const RESIDENTS_HISTORY: ResidentsHistoryDataset = {
 };
 
 export type HistoryRange = 'all' | 'since1951' | 'since2001';
+export type ResidentsMapScope = 'centre' | 'lagoon';
 
-/** Colori distinti per ciascuna zona del Centro Storico (leggibili su tema scuro e tema chiaro). */
+/** Colori distinti per ciascun sestiere del Centro Storico e isola dell'Estuario. */
 export const SESTIERE_COLORS: Record<string, string> = {
   cannaregio: '#38bdf8',
   castello: '#2dd4bf',
@@ -74,6 +76,16 @@ export const SESTIERE_COLORS: Record<string, string> = {
   'san-marco': '#f97316',
   'sant-elena': '#60a5fa',
   'sacca-fisola': '#e879f9',
+  // Isole dell'Estuario e blocco Centro Storico nella vista laguna
+  'centro-storico': '#38bdf8',
+  lido: '#fbbf24',
+  murano: '#fb7185',
+  pellestrina: '#2dd4bf',
+  burano: '#a78bfa',
+  'sant-erasmo': '#34d399',
+  mazzorbo: '#f97316',
+  vignole: '#60a5fa',
+  torcello: '#e879f9',
 };
 
 export function colorForSestiere(id: string): string {

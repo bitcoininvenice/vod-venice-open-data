@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   RESIDENTS_HISTORY,
@@ -8,13 +10,20 @@ import {
 } from './residentsHistory';
 
 describe('residentsHistory', () => {
-  it('espone il totale ufficiale del Centro Storico coerente con la somma di sestieri e isole minori Q1+Q2', () => {
+  it('espone totali ufficiali coerenti con la somma di sestieri, isole minori e isole dell’Estuario', () => {
     expect(RESIDENTS_HISTORY.referenceYear).toBeGreaterThanOrEqual(2025);
     expect(RESIDENTS_HISTORY.latest.historicCentre).toBe(47625);
+    expect(RESIDENTS_HISTORY.latest.estuary).toBe(25538);
     expect(RESIDENTS_HISTORY.latest.municipality).toBe(251294);
 
     const sestieriSum = RESIDENTS_HISTORY.sestieri.reduce((sum, s) => sum + s.latest, 0);
     expect(sestieriSum + RESIDENTS_HISTORY.minorIslands.latest).toBe(RESIDENTS_HISTORY.latest.historicCentre);
+
+    const estuarySum = RESIDENTS_HISTORY.estuaryIslands.reduce((sum, e) => sum + e.latest, 0);
+    expect(estuarySum).toBe(RESIDENTS_HISTORY.latest.estuary);
+    expect(RESIDENTS_HISTORY.estuaryIslands.map((e) => e.id)).toEqual(
+      expect.arrayContaining(['lido', 'murano', 'pellestrina', 'burano', 'sant-erasmo']),
+    );
   });
 
   it('mantiene la serie storica ordinata dal 1871 con il picco nel 1951', () => {
@@ -35,13 +44,36 @@ describe('residentsHistory', () => {
     expect(pointForYear(RESIDENTS_HISTORY.history, 1951).historicCentre).toBe(174808);
   });
 
-  it('calcola la variazione media annua degli ultimi 10 anni e assegna colori ai sestieri', () => {
+  it('calcola la variazione media annua degli ultimi 10 anni e assegna colori a sestieri e isole', () => {
     const avg = averageAnnualChange(RESIDENTS_HISTORY.history, 10);
     expect(avg).not.toBeNull();
     expect(avg!).toBeLessThan(0);
-    for (const s of RESIDENTS_HISTORY.sestieri) {
+    for (const s of [...RESIDENTS_HISTORY.sestieri, ...RESIDENTS_HISTORY.estuaryIslands]) {
       expect(colorForSestiere(s.id)).toMatch(/^#[0-9a-f]{6}$/i);
       expect(s.series.length).toBe(RESIDENTS_HISTORY.localityYears.length);
+    }
+  });
+
+  it('fornisce una mappa a omini (1 = 100) valida per Centro Storico e Laguna con copertura 1871-2025', () => {
+    const mapPath = path.resolve(__dirname, '../../public/data/residenti-map.json');
+    const mapData = JSON.parse(readFileSync(mapPath, 'utf8')) as {
+      residentsPerPerson: number;
+      centre: { width: number; height: number; exit: [number, number]; islands: number[][][]; zones: Record<string, { label: [number, number]; dots: number[] }> };
+      lagoon: { width: number; height: number; exit: [number, number]; islands: number[][][]; zones: Record<string, { label: [number, number]; dots: number[] }> };
+    };
+    expect(mapData.residentsPerPerson).toBe(100);
+    expect(mapData.centre.islands.length).toBeGreaterThan(50);
+    expect(mapData.lagoon.islands.length).toBeGreaterThan(150);
+
+    const centrePoolTotal = Object.values(mapData.centre.zones).reduce((s, z) => s + z.dots.length / 2, 0);
+    expect(centrePoolTotal).toBeGreaterThanOrEqual(Math.round(RESIDENTS_HISTORY.peak.historicCentre / mapData.residentsPerPerson));
+
+    for (const s of RESIDENTS_HISTORY.sestieri) {
+      expect(mapData.centre.zones[s.id], s.id).toBeDefined();
+    }
+    expect(mapData.lagoon.zones['centro-storico']).toBeDefined();
+    for (const e of RESIDENTS_HISTORY.estuaryIslands) {
+      expect(mapData.lagoon.zones[e.id], e.id).toBeDefined();
     }
   });
 });
