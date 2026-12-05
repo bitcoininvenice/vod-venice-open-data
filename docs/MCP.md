@@ -21,7 +21,7 @@ VOD espone i propri dati agli assistenti AI con il [Model Context Protocol](http
 | Tool `find_place` | Come VOD riconosce un luogo e le fermate con nome simile. I nomi comuni dei pontili ACTV («San Zaccaria», «Fondamente Nove», «San Tomà», «Sant'Elena», «San Giorgio»…) diventano il pontile (`kind: "stop"`) e non una calle omonima: si ignorano «S.»/«San»/«Sant'», «F.te»/«Fondamente», apostrofi e accenti |
 | Resource `vod://datasets` | Copia JSON del catalogo |
 | Resource `vod://related-mcp-services` | Server MCP complementari (Cruscotto Italia di AgID), mai interrogati da VOD: niente proxy, niente fusione automatica dei dati |
-| Prompt | `marea_oggi`, `servizi_vicini`, `come_arrivare`, `ambiente_laguna` |
+| Prompt | `marea_oggi`, `servizi_vicini`, `come_arrivare`, `ambiente_laguna`, `residenti_venezia` |
 
 Ogni risposta riporta fonte, licenza, natura del dato, avvertenze, data di lettura e i totali (`total`, `matched`, `returned`). Le risposte oltre 120.000 caratteri vengono ridotte e segnalate con `truncatedForSize`.
 

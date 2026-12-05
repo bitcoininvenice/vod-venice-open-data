@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { ResidentsDotMap } from './ResidentsDotMap';
 import { useTranslation } from '@/lib/i18n';
+import { getResidentsFaq } from '@/lib/residentsFaq';
 import {
   RESIDENTS_HISTORY,
   averageAnnualChange,
@@ -159,8 +160,6 @@ export const ResidentsCounterView: React.FC = () => {
             {r('eyebrow')}
           </p>
 
-          <h1 className="sr-only">{r('heroLabel')}</h1>
-
           <div
             data-testid="residents-hero-number"
             className="font-bold tracking-tight text-[var(--ink)] tabular-nums leading-[0.94] text-[clamp(4.25rem,21vw,12.5rem)]"
@@ -168,9 +167,9 @@ export const ResidentsCounterView: React.FC = () => {
             {formatInt(DATA.latest.historicCentre)}
           </div>
 
-          <p className="mt-4 sm:mt-6 text-lg sm:text-2xl font-semibold text-[var(--ink)] tracking-tight">
+          <h1 className="mt-4 sm:mt-6 text-lg sm:text-2xl font-semibold text-[var(--ink)] tracking-tight">
             {r('heroLabel')}
-          </p>
+          </h1>
           <p className="mt-1 text-xs sm:text-sm font-mono text-[var(--ink-3)]">
             {r('heroDate', { year: DATA.referenceYear })}
           </p>
@@ -599,6 +598,35 @@ export const ResidentsCounterView: React.FC = () => {
               <span>{r('sliderHint')}</span>
               <span>{filteredHistory[filteredHistory.length - 1]?.year}</span>
             </div>
+          </div>
+        </section>
+
+        {/* Domande frequenti (allineate al JSON-LD FAQPage) */}
+        <section
+          aria-labelledby="residenti-faq"
+          className="p-4 sm:p-6 rounded-2xl bg-[var(--surface)] border border-[var(--rule)] flex flex-col gap-4"
+        >
+          <div>
+            <h2 id="residenti-faq" className="text-lg sm:text-xl font-bold text-[var(--ink)] tracking-tight">
+              {r('faqTitle')}
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--ink-3)] mt-1">
+              {r('faqSubtitle', { year: DATA.referenceYear })}
+            </p>
+          </div>
+
+          <div className="flex flex-col divide-y divide-[var(--rule)] rounded-xl border border-[var(--rule)] bg-[var(--ground)]/50 overflow-hidden">
+            {getResidentsFaq(language).map((item, idx) => (
+              <details key={item.question} open={idx === 0} className="group">
+                <summary className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm sm:text-base font-semibold text-[var(--ink)] cursor-pointer list-none hover:bg-[var(--rule)]/25 transition-colors [&::-webkit-details-marker]:hidden">
+                  <span>{item.question}</span>
+                  <ChevronDown className="w-4 h-4 shrink-0 text-[var(--ink-3)] transition-transform duration-200 group-open:rotate-180" />
+                </summary>
+                <div className="px-4 pb-4 text-xs sm:text-sm text-[var(--ink-2)] leading-relaxed">
+                  {item.answer}
+                </div>
+              </details>
+            ))}
           </div>
         </section>
 

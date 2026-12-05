@@ -2774,7 +2774,9 @@ export const enUi: UiTranslations = {
     mapLoading: "Loading Venice map…",
     mapError: "Map currently unavailable.",
     mapAriaLabel: "Venice residents map in {year} ({dots} icons)",
-    mapMethodNote: "Each icon represents {unit} residents distributed indicatively across residential buildings in each sestiere or island (OpenStreetMap). Use + and − to zoom; positions do not represent individual addresses."
+    mapMethodNote: "Each icon represents {unit} residents distributed indicatively across residential buildings in each sestiere or island (OpenStreetMap). Use + and − to zoom; positions do not represent individual addresses.",
+    faqTitle: "Frequently asked questions about Venice residents",
+    faqSubtitle: "Quick answers from official City of Venice Civil Registry data (1871–{year})."
   }
 };
 

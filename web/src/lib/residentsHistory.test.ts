@@ -8,6 +8,7 @@ import {
   filterHistoryByRange,
   pointForYear,
 } from './residentsHistory';
+import { getResidentsFaq } from './residentsFaq';
 
 describe('residentsHistory', () => {
   it('espone totali ufficiali coerenti con la somma di sestieri, isole minori e isole dell’Estuario', () => {
@@ -74,6 +75,19 @@ describe('residentsHistory', () => {
     expect(mapData.lagoon.zones['centro-storico']).toBeDefined();
     for (const e of RESIDENTS_HISTORY.estuaryIslands) {
       expect(mapData.lagoon.zones[e.id], e.id).toBeDefined();
+    }
+  });
+
+  it('genera FAQ coerenti in italiano e inglese con i numeri ufficiali', () => {
+    const itFaq = getResidentsFaq('it');
+    const enFaq = getResidentsFaq('en');
+    expect(itFaq.length).toBeGreaterThanOrEqual(6);
+    expect(enFaq.length).toBe(itFaq.length);
+    expect(itFaq[0].answer).toContain('47.625');
+    expect(enFaq[0].answer).toContain('47,625');
+    for (const item of [...itFaq, ...enFaq]) {
+      expect(item.question.length).toBeGreaterThan(10);
+      expect(item.answer.length).toBeGreaterThan(30);
     }
   });
 });

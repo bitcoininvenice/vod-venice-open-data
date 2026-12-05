@@ -8,7 +8,7 @@ import { departuresService, findPlaceService, floodService, planTripService, typ
 import { GET as airportGET } from '@/app/api/aeroporto/route';
 import { SITE_URL } from '@/lib/site';
 
-const INSTRUCTIONS = `VOD – Venice Open Data espone in sola lettura dati pubblici su Venezia e la laguna: marea, meteo, aria, pollini, laguna, trasporti, servizi e patrimonio.
+const INSTRUCTIONS = `VOD – Venice Open Data espone in sola lettura dati pubblici su Venezia e la laguna: marea, meteo, aria, pollini, laguna, trasporti, servizi, residenti (serie storica 1871–2025 e dettaglio sestieri/isole nel dataset residents_history) e patrimonio.
 Usa prima list_datasets per vedere cosa c'è, poi query_dataset con filtri piccoli (limit basso, near per una zona, text per un nome).
 Ogni risposta indica la natura del dato (live, forecast, simulated, dataset, osm, curated), la fonte, la licenza e le avvertenze: riportale all'utente.
 Non presentare previsioni come misure né elenchi curati come dati ufficiali. Coordinate WGS84; Piazza San Marco è circa lat 45.4341, lon 12.3388.
@@ -234,6 +234,11 @@ export function createVodMcpServer(): McpServer {
     'ambiente_laguna',
     { title: 'Stato dell’ambiente in laguna', description: 'Aria, pollini e acqua della laguna.' },
     prompt('Usa VOD (air_quality, pollen, lagoon_probes) per riassumere qualità dell’aria, pollini e condizioni dell’acqua della laguna. Separa misure, medie annue e previsioni di modello.'),
+  );
+  server.registerPrompt(
+    'residenti_venezia',
+    { title: 'Quanti residenti ha Venezia oggi e dal 1871?', description: 'Popolazione ufficiale del Centro Storico, isole dell’Estuario, sestieri e serie storica.' },
+    prompt('Usa VOD (dataset residents_history) per dirmi quanti residenti ufficiali vivono oggi a Venezia Centro Storico, nelle isole dell’Estuario (Lido, Murano, Burano, Pellestrina, Sant’Erasmo) e nell’intero Comune, confrontando con il picco del 1951 e citando fonte, data di riferimento e link a /residenti.'),
   );
 
   return server;

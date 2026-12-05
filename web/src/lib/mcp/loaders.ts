@@ -40,6 +40,8 @@ import { GET as healthGET } from '@/app/api/health/route';
 import tourism from '@/data/turismo-comuni.json';
 import cruscotto from '@/data/cruscotto-comuni.json';
 import bdsrData from '@/data/bdsr-cin-veneto.json';
+import { RESIDENTS_HISTORY } from '@/lib/residentsHistory';
+import { SITE_URL } from '@/lib/site';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { canalLengthMeters } from '@/lib/lagoonNetwork';
@@ -293,6 +295,68 @@ export const MCP_LOADERS: Record<string, () => Promise<LoadedDataset>> = {
       ...d.islands.map((r) => ({ level: 'isola', ...r })),
     ];
     return { items, meta: j.meta as Row };
+  },
+  residents_history: async () => {
+    const years = RESIDENTS_HISTORY.localityYears;
+    const toAnnualMap = (series: number[]) =>
+      Object.fromEntries(years.map((y, idx) => [String(y), series[idx] ?? 0]));
+
+    const items: Row[] = [
+      ...RESIDENTS_HISTORY.sestieri.map((s) => ({
+        recordType: 'sestiere',
+        zone: 'Centro Storico',
+        id: s.id,
+        name: s.name,
+        quarter: s.quarter,
+        year: RESIDENTS_HISTORY.referenceYear,
+        residents: s.latest,
+        previousYearResidents: s.previous,
+        residents2001: s.first,
+        delta1y: s.delta1y,
+        deltaSince2001: s.deltaSinceStart,
+        deltaSince2001Pct: s.deltaSinceStartPct,
+        annualSeries: toAnnualMap(s.series),
+      })),
+      ...RESIDENTS_HISTORY.estuaryIslands.map((e) => ({
+        recordType: 'isola',
+        zone: 'Estuario',
+        id: e.id,
+        name: e.name,
+        quarter: e.quarter,
+        year: RESIDENTS_HISTORY.referenceYear,
+        residents: e.latest,
+        previousYearResidents: e.previous,
+        residents2001: e.first,
+        delta1y: e.delta1y,
+        deltaSince2001: e.deltaSinceStart,
+        deltaSince2001Pct: e.deltaSinceStartPct,
+        annualSeries: toAnnualMap(e.series),
+      })),
+      ...RESIDENTS_HISTORY.history.map((h) => ({
+        recordType: 'serie_storica',
+        name: `Serie storica ${h.year}`,
+        year: h.year,
+        historicCentre: h.historicCentre,
+        estuary: h.estuary,
+        mainland: h.mainland,
+        municipality: h.municipality,
+      })),
+    ];
+
+    return {
+      items,
+      meta: {
+        referenceYear: RESIDENTS_HISTORY.referenceYear,
+        referenceDate: RESIDENTS_HISTORY.referenceDate,
+        latest: RESIDENTS_HISTORY.latest,
+        peak: RESIDENTS_HISTORY.peak,
+        minorIslandsQ1Q2: RESIDENTS_HISTORY.minorIslands,
+        source: RESIDENTS_HISTORY.source,
+        sourceUrl: RESIDENTS_HISTORY.sourceUrl,
+        license: RESIDENTS_HISTORY.license,
+        vodUrl: `${SITE_URL}/residenti`,
+      },
+    };
   },
   tourism: async () => ({ items: tourism.comuni as unknown as Row[], meta: { year: tourism.tourismYear, populationDate: tourism.populationDate, source: tourism.source } }),
   accommodations: async () => {

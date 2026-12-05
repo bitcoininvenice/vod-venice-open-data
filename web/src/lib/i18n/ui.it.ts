@@ -2772,7 +2772,9 @@ export const itUi = {
     mapLoading: "Caricamento mappa di Venezia…",
     mapError: "Mappa non disponibile in questo momento.",
     mapAriaLabel: "Mappa dei residenti di Venezia nell'anno {year} ({dots} icone)",
-    mapMethodNote: "Ogni icona rappresenta {unit} residenti distribuiti in modo indicativo sugli edifici residenziali del sestiere o dell'isola (OpenStreetMap). Usa + e − per ingrandire; non rappresenta indirizzi individuali."
+    mapMethodNote: "Ogni icona rappresenta {unit} residenti distribuiti in modo indicativo sugli edifici residenziali del sestiere o dell'isola (OpenStreetMap). Usa + e − per ingrandire; non rappresenta indirizzi individuali.",
+    faqTitle: "Domande frequenti sui residenti a Venezia",
+    faqSubtitle: "Risposte rapide dai dati ufficiali dell'Anagrafe del Comune di Venezia (1871–{year})."
   }
 };
 
