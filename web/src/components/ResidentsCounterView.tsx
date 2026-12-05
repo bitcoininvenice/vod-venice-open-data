@@ -110,7 +110,7 @@ export const ResidentsCounterView: React.FC = () => {
   return (
     <div className="min-h-screen bg-[var(--ground)] text-[var(--ink)] select-text flex flex-col">
       {/* Barra superiore minima */}
-      <header className="w-full px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-2 max-w-5xl mx-auto">
+      <header className="w-full px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-2 max-w-7xl mx-auto">
         <div className="flex items-center gap-2">
           <Link
             href="/"
@@ -152,7 +152,7 @@ export const ResidentsCounterView: React.FC = () => {
       {/* Primo schermo: contatore a tutto schermo, ottimizzato mobile-first */}
       <section
         aria-label={r('heroLabel')}
-        className="min-h-[calc(100svh-64px)] flex flex-col items-center justify-between px-4 sm:px-6 py-8 sm:py-12 max-w-5xl w-full mx-auto text-center"
+        className="min-h-[calc(100svh-64px)] flex flex-col items-center justify-between px-4 sm:px-6 py-8 sm:py-12 max-w-7xl w-full mx-auto text-center"
       >
         <div className="flex-1 flex flex-col items-center justify-center w-full py-4 sm:py-8">
           <p className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.18em] text-[var(--ink-3)] mb-3 sm:mb-5">
@@ -220,7 +220,7 @@ export const ResidentsCounterView: React.FC = () => {
       </section>
 
       {/* Contenuto analitico: storico 1871-2025 e andamento per sestiere */}
-      <main id="storico" className="w-full max-w-5xl mx-auto px-4 sm:px-6 pb-16 flex flex-col gap-10 sm:gap-14">
+      <main id="storico" className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-16 flex flex-col gap-10 sm:gap-14">
 
 
         {/* Sezione 2: Grafico e dettaglio per sestiere (2001–2025) */}

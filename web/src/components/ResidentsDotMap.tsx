@@ -244,9 +244,11 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
   const panX = viewCamera.scope === scope ? viewCamera.panX : 0;
   const panY = viewCamera.scope === scope ? viewCamera.panY : 0;
 
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const baseCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const baseKeyRef = useRef<string>('');
+  const [boxSize, setBoxSize] = useState<{ w: number; h: number }>({ w: CANVAS_W, h: CANVAS_H });
   const prevCountsRef = useRef<{ scope: ResidentsMapScope; year: number; counts: Record<string, number> } | null>(null);
   const travelersRef = useRef<Traveler[]>([]);
   const dragRef = useRef<{ active: boolean; startX: number; startY: number; origPanX: number; origPanY: number; moved: boolean }>({
@@ -257,6 +259,23 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
     origPanY: 0,
     moved: false,
   });
+
+  // Misura le dimensioni reali del contenitore per adattare il canvas senza deformazioni su mobile e desktop
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      const nw = Math.max(280, Math.round(rect.width));
+      const nh = Math.max(220, Math.round(rect.height));
+      setBoxSize((prev) => (prev.w === nw && prev.h === nh ? prev : { w: nw, h: nh }));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     if (payload) return;
@@ -505,11 +524,13 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
     if (!canvas || !viewData) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    // Il canvas ha sempre dimensioni 1000x660 identiche al contenitore aspect-[1000/660]:
-    // usiamo una scala uniforme (fit) così nessuna deformazione/schiacciamento è mai possibile.
-    const W = CANVAS_W;
-    const H = CANVAS_H;
-    const fit = Math.min(W / viewData.width, H / viewData.height);
+    // Il canvas adotta le dimensioni CSS reali del contenitore (100% larghezza su mobile):
+    // scala uniforme (fit) così nessuna deformazione/schiacciamento è mai possibile.
+    const W = boxSize.w;
+    const H = boxSize.h;
+    const fitW = scope === 'centre' ? 930 : 340;
+    const fitH = scope === 'centre' ? 610 : 655;
+    const fit = Math.min(W / fitW, H / fitH);
     const effZoom = zoom * fit;
     const targetW = Math.round(W * dpr);
     const targetH = Math.round(H * dpr);
@@ -527,8 +548,8 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
     const groundColor = styles.getPropertyValue('--ground').trim() || (theme === 'carta' ? '#ebe3c9' : '#0c1114');
     const isDark = theme !== 'carta';
 
-    const cxView = viewData.width / 2 + panX;
-    const cyView = viewData.height / 2 + panY;
+    const cxView = (scope === 'centre' ? 520 : 506) + panX;
+    const cyView = (scope === 'centre' ? 326 : 324) + panY;
     const toScreenX = (mx: number) => (mx - cxView) * effZoom + W / 2;
     const toScreenY = (my: number) => (my - cyView) * effZoom + H / 2;
 
@@ -608,19 +629,20 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
       : zonePlans;
 
     const outlineColor = isDark ? 'rgba(10, 14, 18, 0.82)' : 'rgba(244, 238, 224, 0.88)';
-    const zoomScale = Math.min(1.8, Math.sqrt(zoom));
+    const screenScale = Math.max(0.68, Math.min(1.18, W / 880));
+    const zoomScale = Math.min(1.8, Math.sqrt(zoom)) * screenScale;
     const basePersonPx =
       densityMode === '1to10'
-        ? (scope === 'centre' ? 5.8 : 4.6) * zoomScale
-        : (scope === 'centre' ? 9.5 : 7.8) * zoomScale;
+        ? (scope === 'centre' ? 6.0 : 5.0) * zoomScale
+        : (scope === 'centre' ? 10.0 : 8.2) * zoomScale;
     const focusPersonPx =
       densityMode === '1to10'
-        ? (scope === 'centre' ? 7.2 : 5.8) * zoomScale
-        : (scope === 'centre' ? 11.5 : 9.4) * zoomScale;
+        ? (scope === 'centre' ? 7.4 : 6.2) * zoomScale
+        : (scope === 'centre' ? 12.0 : 9.8) * zoomScale;
     const travelerPx =
       densityMode === '1to10'
-        ? (scope === 'centre' ? 7.5 : 6.2)
-        : (scope === 'centre' ? 10.5 : 8.5);
+        ? (scope === 'centre' ? 8.0 : 6.8) * screenScale
+        : (scope === 'centre' ? 11.0 : 9.0) * screenScale;
 
     let rafId = 0;
 
@@ -718,9 +740,10 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
       }
       travelersRef.current = nextTravelers;
 
-      // Etichette delle zone
+      // Etichette delle zone (proporzionate alla larghezza dello schermo)
       ctx.globalAlpha = 1;
-      ctx.font = scope === 'centre' ? '600 13px "DM Mono", ui-monospace, monospace' : '600 11px "DM Mono", ui-monospace, monospace';
+      const labelFontPx = Math.round((scope === 'centre' ? 12.5 : 11) * Math.max(0.82, Math.min(1.05, W / 780)));
+      ctx.font = `600 ${labelFontPx}px "DM Mono", ui-monospace, monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
@@ -737,7 +760,7 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
         ctx.globalAlpha = isDimmed ? 0.32 : 0.96;
 
         const labelText = p.id === 'torcello' ? 'Torcello' : p.name;
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3.5;
         ctx.strokeStyle = isDark ? 'rgba(12, 17, 20, 0.88)' : 'rgba(235, 227, 201, 0.94)';
         ctx.strokeText(labelText, lx, ly);
         ctx.fillStyle = isFocused ? p.color : inkColor;
@@ -745,15 +768,16 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
       }
 
       // Anno in grande nell'angolo in alto a destra
+      const yearFontPx = Math.round(30 * Math.max(0.75, Math.min(1.05, W / 760)));
       ctx.globalAlpha = 0.94;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
-      ctx.font = '700 32px "DM Mono", ui-monospace, monospace';
-      ctx.lineWidth = 5;
+      ctx.font = `700 ${yearFontPx}px "DM Mono", ui-monospace, monospace`;
+      ctx.lineWidth = 4.5;
       ctx.strokeStyle = groundColor;
-      ctx.strokeText(String(activeYear), W - 16, 12);
+      ctx.strokeText(String(activeYear), W - 12, 10);
       ctx.fillStyle = inkColor;
-      ctx.fillText(String(activeYear), W - 16, 12);
+      ctx.fillText(String(activeYear), W - 12, 10);
 
       if (motionEnabled || activeTravelers > 0) {
         rafId = window.requestAnimationFrame(drawFrame);
@@ -764,7 +788,7 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [viewData, scope, zonePlans, selectedZoneId, hasDetailedZones, theme, motionEnabled, activeYear, densityMode, zoom, panX, panY]);
+  }, [viewData, scope, zonePlans, selectedZoneId, hasDetailedZones, theme, motionEnabled, activeYear, densityMode, zoom, panX, panY, boxSize]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (zoom <= 1) {
@@ -778,13 +802,13 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const d = dragRef.current;
     if (!d.active || !canvasRef.current || !viewData) return;
-    const rect = canvasRef.current.getBoundingClientRect();
     const dxCss = e.clientX - d.startX;
     const dyCss = e.clientY - d.startY;
     if (Math.abs(dxCss) > 4 || Math.abs(dyCss) > 4) d.moved = true;
-    const dxMap = (dxCss / rect.width) * (viewData.width / zoom);
-    const dyMap = (dyCss / rect.height) * (viewData.height / zoom);
-    const [cx, cy] = clampPan(d.origPanX - dxMap, d.origPanY - dyMap, zoom, viewData.width, viewData.height);
+    const fitW = scope === 'centre' ? 930 : 340;
+    const fitH = scope === 'centre' ? 610 : 655;
+    const effZoom = zoom * Math.min(boxSize.w / fitW, boxSize.h / fitH);
+    const [cx, cy] = clampPan(d.origPanX - dxCss / effZoom, d.origPanY - dyCss / effZoom, zoom, viewData.width, viewData.height);
     setViewCamera({ scope, zoom, panX: cx, panY: cy });
   };
 
@@ -796,12 +820,15 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
     const canvas = canvasRef.current;
     if (!canvas || !viewData || !hasDetailedZones) return;
     const rect = canvas.getBoundingClientRect();
-    const fit = Math.min(CANVAS_W / viewData.width, CANVAS_H / viewData.height);
-    const effZoom = zoom * fit;
-    const sx = ((e.clientX - rect.left) / rect.width) * CANVAS_W;
-    const sy = ((e.clientY - rect.top) / rect.height) * CANVAS_H;
-    const mx = (sx - CANVAS_W / 2) / effZoom + (viewData.width / 2 + panX);
-    const my = (sy - CANVAS_H / 2) / effZoom + (viewData.height / 2 + panY);
+    const fitW = scope === 'centre' ? 930 : 340;
+    const fitH = scope === 'centre' ? 610 : 655;
+    const effZoom = zoom * Math.min(boxSize.w / fitW, boxSize.h / fitH);
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const cxView = (scope === 'centre' ? 520 : 506) + panX;
+    const cyView = (scope === 'centre' ? 326 : 324) + panY;
+    const mx = (sx - boxSize.w / 2) / effZoom + cxView;
+    const my = (sy - boxSize.h / 2) / effZoom + cyView;
 
     let bestId: string | null = null;
     let bestDistSq = (78 / zoom) * (78 / zoom);
@@ -925,8 +952,11 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
         </div>
       )}
 
-      {/* Canvas mappa a larghezza fissa e proporzioni 1000x660 identiche per entrambe le viste */}
-      <div className="relative w-full rounded-xl overflow-hidden border border-[var(--rule)] bg-[var(--water)] aspect-[1000/660]">
+      {/* Canvas mappa: da mobile a tutta larghezza (5:4); da desktop larga ma con altezza contenuta */}
+      <div
+        ref={wrapperRef}
+        className="relative w-[calc(100%+4rem+2px)] -mx-[calc(2rem+1px)] sm:w-full sm:mx-0 rounded-none sm:rounded-xl overflow-hidden border-y border-x-0 sm:border border-[var(--rule)] bg-[var(--water)] aspect-[5/4] sm:aspect-auto sm:h-[460px] lg:h-[520px]"
+      >
         {!viewData && !loadError && (
           <div className="absolute inset-0 flex items-center justify-center text-xs font-mono text-[var(--ink-3)]">
             {r('mapLoading')}
