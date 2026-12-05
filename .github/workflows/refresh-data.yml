@@ -60,6 +60,7 @@ jobs:
           python import_cruscotto_italia.py || echo "::warning::profilo dei comuni (Cruscotto Italia) non aggiornato"
           python import_bdap_opere.py || echo "::warning::opere pubbliche BDAP (Monitoraggio Opere Pubbliche) non aggiornate"
           python import_cciaa_turismo.py || echo "::warning::turismo e popolazione non aggiornati"
+          python import_comune_residenti.py || echo "::warning::serie storica residenti Comune non aggiornata"
           python import_inside_airbnb.py || echo "::warning::annunci Inside Airbnb non aggiornati"
           python import_alilaguna_gtfs.py || echo "::warning::orario Alilaguna non aggiornato"
           python import_agcom_fiber.py || echo "::warning::copertura fibra AGCOM non aggiornata"

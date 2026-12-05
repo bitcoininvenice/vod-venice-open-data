@@ -48,7 +48,7 @@ export async function GET() {
           providerCitation('atvo'),
           providerCitation('dolomitibus'),
         ],
-        note: 'Orari teorici dei collegamenti di terra e d\'acqua, senza ritardi né variazioni del giorno. Gli orari dei voli non sono pubblicati come dati aperti: vedi il sito dell\'aeroporto.',
+        note: 'Orari stimati dei collegamenti di terra e d\'acqua, senza ritardi né variazioni del giorno. Gli orari dei voli non sono pubblicati come dati aperti: vedi il sito dell\'aeroporto.',
       },
     },
     { headers: { 'Cache-Control': 'public, max-age=60' } },

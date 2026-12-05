@@ -9,6 +9,7 @@ const PAGES: Record<string, Entry> = {
   '/features': { changeFrequency: 'weekly', priority: 0.8 },
   '/layers': { changeFrequency: 'weekly', priority: 0.8 },
   '/metrics': { changeFrequency: 'daily', priority: 0.6 },
+  '/residenti': { changeFrequency: 'monthly', priority: 0.7 },
   '/sources': { changeFrequency: 'daily', priority: 0.5 },
   '/mcp': { changeFrequency: 'monthly', priority: 0.5 },
   '/privacy': { changeFrequency: 'yearly', priority: 0.2 },

@@ -100,34 +100,34 @@ function itineraryOut(it: Itinerary, profile: FareProfile = 'ordinary') {
     emissions,
     ...(it.via
       ? {
-          option:
-            it.via === 'alilaguna'
-              ? 'Alilaguna via acqua'
-              : it.via === 'actv'
-                ? 'ACTV con il bus da Piazzale Roma'
-                : it.via === 'atvo'
-                  ? 'ATVO Express'
-                  : it.via === 'dolomitibus'
-                    ? 'Dolomiti Bus Linea 72 Cortina Express'
-                    : it.via === 'flixbus'
-                      ? 'FlixBus'
-                      : it.via === 'treno_regionale'
-                        ? 'Regionale Trenitalia da Santa Lucia'
-                        : it.via === 'treno_av'
-                          ? 'Frecciarossa / Italo Alta Velocità'
-                          : it.via === 'bus_actv'
-                            ? 'Bus ACTV Linea 2 da Piazzale Roma'
-                            : it.via === 'busitalia'
-                              ? 'Busitalia Veneto da Piazzale Roma'
-                              : 'altri mezzi',
-        }
+        option:
+          it.via === 'alilaguna'
+            ? 'Alilaguna via acqua'
+            : it.via === 'actv'
+              ? 'ACTV con il bus da Piazzale Roma'
+              : it.via === 'atvo'
+                ? 'ATVO Express'
+                : it.via === 'dolomitibus'
+                  ? 'Dolomiti Bus Linea 72 Cortina Express'
+                  : it.via === 'flixbus'
+                    ? 'FlixBus'
+                    : it.via === 'treno_regionale'
+                      ? 'Regionale Trenitalia da Santa Lucia'
+                      : it.via === 'treno_av'
+                        ? 'Frecciarossa / Italo Alta Velocità'
+                        : it.via === 'bus_actv'
+                          ? 'Bus ACTV Linea 2 da Piazzale Roma'
+                          : it.via === 'busitalia'
+                            ? 'Busitalia Veneto da Piazzale Roma'
+                            : 'altri mezzi',
+      }
       : {}),
     ...(it.note ? { note: it.note } : {}),
     ...(it.wetMeters >= 10 ? { wetMeters: Math.round(it.wetMeters), maxDepthCm: it.maxDepthCm } : {}),
     ...(it.hurry
       ? {
-          hurry: `Sbrigati: ${it.hurry.line} parte da ${it.hurry.stop} alle ${hhmm(it.hurry.departs)}; a piedi al passo normale servono circa ${minutes(it.hurry.walkSeconds)} min.`,
-        }
+        hurry: `Sbrigati: ${it.hurry.line} parte da ${it.hurry.stop} alle ${hhmm(it.hurry.departs)}; a piedi al passo normale servono circa ${minutes(it.hurry.walkSeconds)} min.`,
+      }
       : {}),
     ...(it.ridesInHighWater ? { warning: 'Marea da +110 cm: ACTV può deviare o ridurre alcune linee rispetto all\'orario.' } : {}),
     ...(it.rides > 0 ? { cost: costOut(it, profile) } : { cost: { profile: FARE_PROFILE_NAMES[profile], estimatedEur: 0, tickets: [] } }),
@@ -255,7 +255,7 @@ export async function planTripService(input: PlanInput): Promise<ServiceResult> 
   const mode: PlanMode = input.mode === 'eco' ? 'eco' : input.mode === 'walk' ? 'walk' : input.mode === 'water' ? 'boat' : input.mode === 'private' ? 'private' : 'fastest';
 
   const caveat =
-    'Orari teorici degli orari ufficiali, senza ritardi, affollamento né variazioni del servizio; biglietti ACTV e Alilaguna separati. Verifica sempre sul posto.';
+    'Orari stimati degli orari ufficiali, senza ritardi, affollamento né variazioni del servizio; biglietti ACTV e Alilaguna separati. Verifica sempre sul posto.';
 
   if (mode === 'private') {
     const boat = await serverBoatGraph();

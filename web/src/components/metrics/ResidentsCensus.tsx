@@ -1,9 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Users } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, Users } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import { CENSUS, historicCentreShare, type CensusArea, type CensusPart } from '@/lib/census';
+import { RESIDENTS_HISTORY } from '@/lib/residentsHistory';
 import cruscotto from '@/data/cruscotto-comuni.json';
 
 /** Stima ISTAT più recente della popolazione del Comune (Cruscotto Italia), per confronto con il censimento. */
@@ -38,7 +40,16 @@ export const ResidentsCensus: React.FC<{ badge?: React.ReactNode }> = ({ badge }
           value={int(CENSUS.city.population)}
           note={LATEST ? c('kpiCityNote', { n: int(LATEST.popolazione), date: LATEST.riferimento }) : c('censusDate')}
         />
-        <Kpi label={c('kpiCentre')} value={int(centre.population)} note={c('kpiCentreNote', { pct: pct(historicCentreShare()) })} />
+        <Kpi
+          label={c('kpiCentre')}
+          value={int(centre.population)}
+          note={c('kpiCentreNote', { pct: pct(historicCentreShare()) })}
+          href="/residenti"
+          linkLabel={c('openResidentsPage', {
+            year: RESIDENTS_HISTORY.referenceYear,
+            n: int(RESIDENTS_HISTORY.latest.historicCentre),
+          })}
+        />
         <Kpi label={c('kpiOld')} value={pct(centre.pct65plus)} note={c('kpiOldNote', { city: pct(CENSUS.city.pct65plus) })} />
         <Kpi
           label={c('kpiEmpty')}
@@ -91,12 +102,35 @@ export const ResidentsCensus: React.FC<{ badge?: React.ReactNode }> = ({ badge }
   );
 };
 
-function Kpi({ label, value, note, accent = false }: { label: string; value: string; note: string; accent?: boolean }) {
+function Kpi({
+  label,
+  value,
+  note,
+  accent = false,
+  href,
+  linkLabel,
+}: {
+  label: string;
+  value: string;
+  note: string;
+  accent?: boolean;
+  href?: string;
+  linkLabel?: string;
+}) {
   return (
     <div className={`p-3 rounded-xl border flex flex-col gap-0.5 ${accent ? 'bg-rose-500/10 border-rose-500/30' : 'bg-[var(--ground)]/80 border-[var(--rule)]'}`}>
       <span className="text-[10px] font-mono uppercase text-[var(--ink-3)]">{label}</span>
       <strong className={`text-xl font-bold tabular ${accent ? 'text-rose-400' : 'text-[var(--ink)]'}`}>{value}</strong>
       <span className="text-[11px] text-[var(--ink-3)] leading-snug">{note}</span>
+      {href && linkLabel && (
+        <Link
+          href={href}
+          className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-mono text-cyan-400 hover:underline w-fit"
+        >
+          <span>{linkLabel}</span>
+          <ArrowUpRight className="w-3 h-3 shrink-0" />
+        </Link>
+      )}
     </div>
   );
 }

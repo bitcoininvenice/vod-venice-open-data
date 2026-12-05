@@ -231,7 +231,7 @@ def main() -> int:
         "licenseUrl": LICENSE_URL,
         "attribution": "© FlixMobility (FlixBus), ODbL",
         "timezone": "UTC",
-        "note": "Orari teorici; posizione dei bus simulata lungo il percorso del feed, non GPS. Solo le corse che toccano l'area della mappa, ritagliate su di essa.",
+        "note": "Orari stimati; posizione dei bus simulata lungo il percorso del feed, non GPS. Solo le corse che toccano l'area della mappa, ritagliate su di essa.",
         "trips": result["trips"],
         "shapes": result["shapes"],
     }

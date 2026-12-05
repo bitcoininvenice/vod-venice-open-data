@@ -44,6 +44,14 @@ export const PROVIDERS = {
   },
   comuneOpenData: { name: `${COMUNE} (dati.venezia.it)`, short: COMUNE, url: DATI_VENEZIA, portalName: 'dati.venezia.it', license: 'cc-by' },
   comune: { name: COMUNE, short: COMUNE, url: 'https://www.comune.venezia.it', portalName: 'comune.venezia.it', license: 'public-acts' },
+  comuneStatistica: {
+    name: `${COMUNE} – Servizio Statistica e Ricerca (Anagrafe Comunale)`,
+    short: `${COMUNE} (Anagrafe)`,
+    url: 'https://www.comune.venezia.it/it/content/serie-storiche',
+    portalName: 'comune.venezia.it/it/content/serie-storiche',
+    license: 'cad-art52',
+    attribution: `Fonte: ${COMUNE} – Servizio Statistica e Ricerca su dati di Anagrafe Comunale`,
+  },
   mapillary: {
     name: 'Mapillary – foto a livello strada',
     short: 'Mapillary',

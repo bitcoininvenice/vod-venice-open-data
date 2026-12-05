@@ -1,0 +1,1012 @@
+{
+  "generatedAt": "2026-12-05T18:07:07+00:00",
+  "source": "Comune di Venezia – Servizio Statistica e Ricerca (Anagrafe Comunale)",
+  "sourceUrl": "https://www.comune.venezia.it/it/content/serie-storiche",
+  "files": {
+    "zones": "https://www.comune.venezia.it/sites/comune.venezia.it/files/page/files/A01_T01_ST_Pop_zone_1871_2025.ods",
+    "localities": "https://www.comune.venezia.it/sites/comune.venezia.it/files/page/files/B02_T05_ST_L_Localit%C3%A0_2001-2025.ods"
+  },
+  "referenceYear": 2025,
+  "referenceDate": "2025-12-31",
+  "latest": {
+    "year": 2025,
+    "historicCentre": 47625,
+    "estuary": 25538,
+    "mainland": 178131,
+    "municipality": 251294,
+    "deltaHistoricCentre": -864,
+    "deltaHistoricCentrePct": -1.78,
+    "historicCentreSharePct": 19.0
+  },
+  "peak": {
+    "year": 1951,
+    "historicCentre": 174808,
+    "deltaFromPeak": -127183,
+    "deltaFromPeakPct": -72.8
+  },
+  "history": [
+    {
+      "year": 1871,
+      "historicCentre": 128787,
+      "estuary": 19457,
+      "mainland": 16356,
+      "municipality": 164600
+    },
+    {
+      "year": 1881,
+      "historicCentre": 129851,
+      "estuary": 18512,
+      "mainland": 17045,
+      "municipality": 165408
+    },
+    {
+      "year": 1901,
+      "historicCentre": 146682,
+      "estuary": 21064,
+      "mainland": 20597,
+      "municipality": 188343
+    },
+    {
+      "year": 1911,
+      "historicCentre": 154891,
+      "estuary": 23670,
+      "mainland": 28580,
+      "municipality": 207141
+    },
+    {
+      "year": 1921,
+      "historicCentre": 159262,
+      "estuary": 26769,
+      "mainland": 37419,
+      "municipality": 223450
+    },
+    {
+      "year": 1931,
+      "historicCentre": 163559,
+      "estuary": 32826,
+      "mainland": 53937,
+      "municipality": 250322
+    },
+    {
+      "year": 1936,
+      "historicCentre": 163849,
+      "estuary": 34520,
+      "mainland": 65658,
+      "municipality": 264027
+    },
+    {
+      "year": 1951,
+      "historicCentre": 174808,
+      "estuary": 44037,
+      "mainland": 96966,
+      "municipality": 315811
+    },
+    {
+      "year": 1952,
+      "historicCentre": 174448,
+      "estuary": 44543,
+      "mainland": 100124,
+      "municipality": 319115
+    },
+    {
+      "year": 1953,
+      "historicCentre": 172195,
+      "estuary": 45368,
+      "mainland": 105018,
+      "municipality": 322581
+    },
+    {
+      "year": 1954,
+      "historicCentre": 170446,
+      "estuary": 45875,
+      "mainland": 110232,
+      "municipality": 326553
+    },
+    {
+      "year": 1955,
+      "historicCentre": 167069,
+      "estuary": 46615,
+      "mainland": 115777,
+      "municipality": 329461
+    },
+    {
+      "year": 1956,
+      "historicCentre": 162834,
+      "estuary": 47126,
+      "mainland": 122015,
+      "municipality": 331975
+    },
+    {
+      "year": 1957,
+      "historicCentre": 158466,
+      "estuary": 47624,
+      "mainland": 129629,
+      "municipality": 335719
+    },
+    {
+      "year": 1958,
+      "historicCentre": 154268,
+      "estuary": 48120,
+      "mainland": 137469,
+      "municipality": 339857
+    },
+    {
+      "year": 1959,
+      "historicCentre": 150242,
+      "estuary": 48823,
+      "mainland": 145282,
+      "municipality": 344347
+    },
+    {
+      "year": 1960,
+      "historicCentre": 145402,
+      "estuary": 49025,
+      "mainland": 152575,
+      "municipality": 347002
+    },
+    {
+      "year": 1961,
+      "historicCentre": 137150,
+      "estuary": 49702,
+      "mainland": 161035,
+      "municipality": 347887
+    },
+    {
+      "year": 1962,
+      "historicCentre": 132148,
+      "estuary": 50026,
+      "mainland": 168201,
+      "municipality": 350375
+    },
+    {
+      "year": 1963,
+      "historicCentre": 129468,
+      "estuary": 50099,
+      "mainland": 176094,
+      "municipality": 355661
+    },
+    {
+      "year": 1964,
+      "historicCentre": 126808,
+      "estuary": 50388,
+      "mainland": 183045,
+      "municipality": 360241
+    },
+    {
+      "year": 1965,
+      "historicCentre": 123733,
+      "estuary": 51079,
+      "mainland": 188907,
+      "municipality": 363719
+    },
+    {
+      "year": 1966,
+      "historicCentre": 121309,
+      "estuary": 51125,
+      "mainland": 193314,
+      "municipality": 365748
+    },
+    {
+      "year": 1967,
+      "historicCentre": 118889,
+      "estuary": 51205,
+      "mainland": 196720,
+      "municipality": 366814
+    },
+    {
+      "year": 1968,
+      "historicCentre": 116270,
+      "estuary": 51117,
+      "mainland": 200445,
+      "municipality": 367832
+    },
+    {
+      "year": 1969,
+      "historicCentre": 113587,
+      "estuary": 51142,
+      "mainland": 202902,
+      "municipality": 367631
+    },
+    {
+      "year": 1970,
+      "historicCentre": 111550,
+      "estuary": 50729,
+      "mainland": 205249,
+      "municipality": 367528
+    },
+    {
+      "year": 1971,
+      "historicCentre": 108426,
+      "estuary": 48747,
+      "mainland": 205829,
+      "municipality": 363002
+    },
+    {
+      "year": 1972,
+      "historicCentre": 106516,
+      "estuary": 49339,
+      "mainland": 207685,
+      "municipality": 363540
+    },
+    {
+      "year": 1973,
+      "historicCentre": 106806,
+      "estuary": 49755,
+      "mainland": 209640,
+      "municipality": 366201
+    },
+    {
+      "year": 1974,
+      "historicCentre": 105656,
+      "estuary": 49864,
+      "mainland": 209911,
+      "municipality": 365431
+    },
+    {
+      "year": 1975,
+      "historicCentre": 104206,
+      "estuary": 49670,
+      "mainland": 210674,
+      "municipality": 364550
+    },
+    {
+      "year": 1976,
+      "historicCentre": 102269,
+      "estuary": 49713,
+      "mainland": 210512,
+      "municipality": 362494
+    },
+    {
+      "year": 1977,
+      "historicCentre": 100608,
+      "estuary": 49690,
+      "mainland": 209995,
+      "municipality": 360293
+    },
+    {
+      "year": 1978,
+      "historicCentre": 99189,
+      "estuary": 49642,
+      "mainland": 209435,
+      "municipality": 358266
+    },
+    {
+      "year": 1979,
+      "historicCentre": 97280,
+      "estuary": 49632,
+      "mainland": 208953,
+      "municipality": 355865
+    },
+    {
+      "year": 1980,
+      "historicCentre": 95222,
+      "estuary": 49420,
+      "mainland": 207811,
+      "municipality": 352453
+    },
+    {
+      "year": 1981,
+      "historicCentre": 93598,
+      "estuary": 49203,
+      "mainland": 206707,
+      "municipality": 349508
+    },
+    {
+      "year": 1982,
+      "historicCentre": 92118,
+      "estuary": 49295,
+      "mainland": 204817,
+      "municipality": 346230
+    },
+    {
+      "year": 1983,
+      "historicCentre": 90414,
+      "estuary": 49108,
+      "mainland": 203115,
+      "municipality": 342637
+    },
+    {
+      "year": 1984,
+      "historicCentre": 87936,
+      "estuary": 48885,
+      "mainland": 201429,
+      "municipality": 338250
+    },
+    {
+      "year": 1985,
+      "historicCentre": 86072,
+      "estuary": 48584,
+      "mainland": 200084,
+      "municipality": 334740
+    },
+    {
+      "year": 1986,
+      "historicCentre": 84355,
+      "estuary": 48317,
+      "mainland": 198577,
+      "municipality": 331249
+    },
+    {
+      "year": 1987,
+      "historicCentre": 82703,
+      "estuary": 47972,
+      "mainland": 196851,
+      "municipality": 327526
+    },
+    {
+      "year": 1988,
+      "historicCentre": 80988,
+      "estuary": 47676,
+      "mainland": 195498,
+      "municipality": 324162
+    },
+    {
+      "year": 1989,
+      "historicCentre": 79487,
+      "estuary": 47480,
+      "mainland": 193894,
+      "municipality": 320861
+    },
+    {
+      "year": 1990,
+      "historicCentre": 78165,
+      "estuary": 47271,
+      "mainland": 192270,
+      "municipality": 317706
+    },
+    {
+      "year": 1991,
+      "historicCentre": 76644,
+      "estuary": 47057,
+      "mainland": 190136,
+      "municipality": 313837
+    },
+    {
+      "year": 1992,
+      "historicCentre": 75159,
+      "estuary": 46911,
+      "mainland": 187783,
+      "municipality": 309853
+    },
+    {
+      "year": 1993,
+      "historicCentre": 73149,
+      "estuary": 46448,
+      "mainland": 184885,
+      "municipality": 304482
+    },
+    {
+      "year": 1994,
+      "historicCentre": 72037,
+      "estuary": 46186,
+      "mainland": 183294,
+      "municipality": 301517
+    },
+    {
+      "year": 1995,
+      "historicCentre": 71053,
+      "estuary": 45840,
+      "mainland": 182072,
+      "municipality": 298965
+    },
+    {
+      "year": 1996,
+      "historicCentre": 69906,
+      "estuary": 45651,
+      "mainland": 180899,
+      "municipality": 296456
+    },
+    {
+      "year": 1997,
+      "historicCentre": 68600,
+      "estuary": 45382,
+      "mainland": 179745,
+      "municipality": 293727
+    },
+    {
+      "year": 1998,
+      "historicCentre": 67838,
+      "estuary": 45063,
+      "mainland": 178630,
+      "municipality": 291531
+    },
+    {
+      "year": 1999,
+      "historicCentre": 66945,
+      "estuary": 32845,
+      "mainland": 177515,
+      "municipality": 277305
+    },
+    {
+      "year": 2000,
+      "historicCentre": 66386,
+      "estuary": 32451,
+      "mainland": 176531,
+      "municipality": 275368
+    },
+    {
+      "year": 2001,
+      "historicCentre": 65695,
+      "estuary": 32183,
+      "mainland": 176290,
+      "municipality": 274168
+    },
+    {
+      "year": 2002,
+      "historicCentre": 64076,
+      "estuary": 31767,
+      "mainland": 174915,
+      "municipality": 270758
+    },
+    {
+      "year": 2003,
+      "historicCentre": 63947,
+      "estuary": 31670,
+      "mainland": 176046,
+      "municipality": 271663
+    },
+    {
+      "year": 2004,
+      "historicCentre": 63353,
+      "estuary": 31393,
+      "mainland": 176505,
+      "municipality": 271251
+    },
+    {
+      "year": 2005,
+      "historicCentre": 62296,
+      "estuary": 31035,
+      "mainland": 176449,
+      "municipality": 269780
+    },
+    {
+      "year": 2006,
+      "historicCentre": 61611,
+      "estuary": 30702,
+      "mainland": 176621,
+      "municipality": 268934
+    },
+    {
+      "year": 2007,
+      "historicCentre": 60755,
+      "estuary": 30589,
+      "mainland": 177649,
+      "municipality": 268993
+    },
+    {
+      "year": 2008,
+      "historicCentre": 60311,
+      "estuary": 30415,
+      "mainland": 179372,
+      "municipality": 270098
+    },
+    {
+      "year": 2009,
+      "historicCentre": 59942,
+      "estuary": 30197,
+      "mainland": 180662,
+      "municipality": 270801
+    },
+    {
+      "year": 2010,
+      "historicCentre": 59621,
+      "estuary": 29933,
+      "mainland": 181330,
+      "municipality": 270884
+    },
+    {
+      "year": 2011,
+      "historicCentre": 58991,
+      "estuary": 29693,
+      "mainland": 181905,
+      "municipality": 270589
+    },
+    {
+      "year": 2012,
+      "historicCentre": 58215,
+      "estuary": 29418,
+      "mainland": 181494,
+      "municipality": 269127
+    },
+    {
+      "year": 2013,
+      "historicCentre": 56683,
+      "estuary": 29054,
+      "mainland": 179149,
+      "municipality": 264886
+    },
+    {
+      "year": 2014,
+      "historicCentre": 56311,
+      "estuary": 28792,
+      "mainland": 179476,
+      "municipality": 264579
+    },
+    {
+      "year": 2015,
+      "historicCentre": 55589,
+      "estuary": 28514,
+      "mainland": 179249,
+      "municipality": 263352
+    },
+    {
+      "year": 2016,
+      "historicCentre": 54705,
+      "estuary": 28197,
+      "mainland": 179003,
+      "municipality": 261905
+    },
+    {
+      "year": 2017,
+      "historicCentre": 53799,
+      "estuary": 27983,
+      "mainland": 179539,
+      "municipality": 261321
+    },
+    {
+      "year": 2018,
+      "historicCentre": 52996,
+      "estuary": 27730,
+      "mainland": 179794,
+      "municipality": 260520
+    },
+    {
+      "year": 2019,
+      "historicCentre": 52143,
+      "estuary": 27578,
+      "mainland": 179576,
+      "municipality": 259297
+    },
+    {
+      "year": 2020,
+      "historicCentre": 51208,
+      "estuary": 27179,
+      "mainland": 177759,
+      "municipality": 256146
+    },
+    {
+      "year": 2021,
+      "historicCentre": 50434,
+      "estuary": 26795,
+      "mainland": 177621,
+      "municipality": 254850
+    },
+    {
+      "year": 2022,
+      "historicCentre": 49665,
+      "estuary": 26530,
+      "mainland": 176979,
+      "municipality": 253174
+    },
+    {
+      "year": 2023,
+      "historicCentre": 49129,
+      "estuary": 26264,
+      "mainland": 176947,
+      "municipality": 252340
+    },
+    {
+      "year": 2024,
+      "historicCentre": 48489,
+      "estuary": 25947,
+      "mainland": 177365,
+      "municipality": 251801
+    },
+    {
+      "year": 2025,
+      "historicCentre": 47625,
+      "estuary": 25538,
+      "mainland": 178131,
+      "municipality": 251294
+    }
+  ],
+  "localityYears": [
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "sestieri": [
+    {
+      "id": "cannaregio",
+      "name": "Cannaregio",
+      "quarter": 1,
+      "latest": 13764,
+      "previous": 13936,
+      "first": 18367,
+      "delta1y": -172,
+      "deltaSinceStart": -4603,
+      "deltaSinceStartPct": -25.1,
+      "series": [
+        18367,
+        18001,
+        17944,
+        17861,
+        17360,
+        17201,
+        17025,
+        16993,
+        16902,
+        16876,
+        16747,
+        16461,
+        16096,
+        16101,
+        15825,
+        15604,
+        15322,
+        15146,
+        14947,
+        14704,
+        14531,
+        14328,
+        14087,
+        13936,
+        13764
+      ]
+    },
+    {
+      "id": "castello",
+      "name": "Castello",
+      "quarter": 1,
+      "latest": 9595,
+      "previous": 9824,
+      "first": 14616,
+      "delta1y": -229,
+      "deltaSinceStart": -5021,
+      "deltaSinceStartPct": -34.4,
+      "series": [
+        14616,
+        14239,
+        14211,
+        13936,
+        13836,
+        13586,
+        13182,
+        13116,
+        13025,
+        12883,
+        12701,
+        12533,
+        12164,
+        12023,
+        11829,
+        11572,
+        11337,
+        11053,
+        10805,
+        10604,
+        10286,
+        10134,
+        9971,
+        9824,
+        9595
+      ]
+    },
+    {
+      "id": "dorsoduro",
+      "name": "Dorsoduro",
+      "quarter": 2,
+      "latest": 5616,
+      "previous": 5714,
+      "first": 7759,
+      "delta1y": -98,
+      "deltaSinceStart": -2143,
+      "deltaSinceStartPct": -27.6,
+      "series": [
+        7759,
+        7573,
+        7571,
+        7504,
+        7404,
+        7337,
+        7282,
+        7225,
+        7133,
+        7096,
+        7054,
+        6961,
+        6734,
+        6619,
+        6530,
+        6430,
+        6349,
+        6237,
+        6157,
+        6033,
+        5984,
+        5895,
+        5852,
+        5714,
+        5616
+      ]
+    },
+    {
+      "id": "santa-croce",
+      "name": "Santa Croce",
+      "quarter": 2,
+      "latest": 4433,
+      "previous": 4523,
+      "first": 5953,
+      "delta1y": -90,
+      "deltaSinceStart": -1520,
+      "deltaSinceStartPct": -25.5,
+      "series": [
+        5953,
+        5794,
+        5787,
+        5757,
+        5621,
+        5538,
+        5510,
+        5445,
+        5385,
+        5327,
+        5302,
+        5266,
+        5136,
+        5045,
+        5038,
+        4939,
+        4868,
+        4813,
+        4763,
+        4672,
+        4588,
+        4539,
+        4541,
+        4523,
+        4433
+      ]
+    },
+    {
+      "id": "san-polo",
+      "name": "San Polo",
+      "quarter": 2,
+      "latest": 3947,
+      "previous": 4039,
+      "first": 5608,
+      "delta1y": -92,
+      "deltaSinceStart": -1661,
+      "deltaSinceStartPct": -29.6,
+      "series": [
+        5608,
+        5452,
+        5433,
+        5430,
+        5320,
+        5246,
+        5154,
+        5060,
+        5065,
+        5068,
+        4987,
+        4884,
+        4708,
+        4718,
+        4669,
+        4612,
+        4551,
+        4477,
+        4393,
+        4317,
+        4214,
+        4125,
+        4112,
+        4039,
+        3947
+      ]
+    },
+    {
+      "id": "giudecca",
+      "name": "Giudecca",
+      "quarter": 2,
+      "latest": 3906,
+      "previous": 3956,
+      "first": 4680,
+      "delta1y": -50,
+      "deltaSinceStart": -774,
+      "deltaSinceStartPct": -16.5,
+      "series": [
+        4680,
+        4564,
+        4629,
+        4625,
+        4635,
+        4763,
+        4758,
+        4736,
+        4812,
+        4804,
+        4771,
+        4720,
+        4576,
+        4561,
+        4548,
+        4459,
+        4387,
+        4372,
+        4298,
+        4227,
+        4128,
+        4067,
+        3996,
+        3956,
+        3906
+      ]
+    },
+    {
+      "id": "san-marco",
+      "name": "San Marco",
+      "quarter": 1,
+      "latest": 3475,
+      "previous": 3547,
+      "first": 4745,
+      "delta1y": -72,
+      "deltaSinceStart": -1270,
+      "deltaSinceStartPct": -26.8,
+      "series": [
+        4745,
+        4555,
+        4535,
+        4460,
+        4360,
+        4263,
+        4249,
+        4169,
+        4142,
+        4106,
+        4027,
+        3994,
+        3853,
+        3831,
+        3790,
+        3750,
+        3691,
+        3632,
+        3571,
+        3527,
+        3611,
+        3523,
+        3555,
+        3547,
+        3475
+      ]
+    },
+    {
+      "id": "sant-elena",
+      "name": "Sant'Elena",
+      "quarter": 1,
+      "latest": 1669,
+      "previous": 1700,
+      "first": 2163,
+      "delta1y": -31,
+      "deltaSinceStart": -494,
+      "deltaSinceStartPct": -22.8,
+      "series": [
+        2163,
+        2131,
+        2117,
+        2105,
+        2105,
+        2061,
+        2017,
+        2024,
+        1982,
+        1957,
+        1922,
+        1916,
+        1907,
+        1878,
+        1856,
+        1852,
+        1823,
+        1816,
+        1797,
+        1774,
+        1778,
+        1753,
+        1736,
+        1700,
+        1669
+      ]
+    },
+    {
+      "id": "sacca-fisola",
+      "name": "Sacca Fisola",
+      "quarter": 2,
+      "latest": 1199,
+      "previous": 1223,
+      "first": 1746,
+      "delta1y": -24,
+      "deltaSinceStart": -547,
+      "deltaSinceStartPct": -31.3,
+      "series": [
+        1746,
+        1719,
+        1683,
+        1619,
+        1599,
+        1569,
+        1534,
+        1506,
+        1465,
+        1472,
+        1447,
+        1446,
+        1476,
+        1494,
+        1456,
+        1439,
+        1424,
+        1404,
+        1372,
+        1317,
+        1284,
+        1276,
+        1250,
+        1223,
+        1199
+      ]
+    }
+  ],
+  "minorIslands": {
+    "names": [
+      "Isola San Giorgio",
+      "Isola San Servolo",
+      "Isola San Clemente",
+      "Isola San Michele",
+      "Tronchetto"
+    ],
+    "latest": 21,
+    "previous": 27,
+    "series": [
+      58,
+      48,
+      37,
+      56,
+      56,
+      47,
+      44,
+      37,
+      31,
+      32,
+      33,
+      34,
+      33,
+      41,
+      48,
+      48,
+      47,
+      46,
+      40,
+      33,
+      30,
+      25,
+      29,
+      27,
+      21
+    ]
+  }
+}

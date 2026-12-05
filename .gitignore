@@ -152,3 +152,5 @@ Desktop.ini
 # file grezzi scaricati a mano (BDSR del Ministero del Turismo, esportazioni GeoIDS): fuori dal repository
 data/bdsr/
 data/geoportale/
+/docs/video
+/docs/social
