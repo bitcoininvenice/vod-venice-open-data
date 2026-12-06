@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   BarChart3,
   ChevronDown,
+  Code2,
   ExternalLink,
   Globe,
   Info,
@@ -241,6 +242,13 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
           >
             <BarChart3 className="w-3.5 h-3.5 text-[var(--c-vaporetto)]" />
             <span>{r('openMetrics')}</span>
+          </Link>
+          <Link
+            href="/residenti/widget"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono text-amber-300 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35 transition-colors"
+          >
+            <Code2 className="w-3.5 h-3.5" aria-hidden />
+            <span>{r('openWidget')}</span>
           </Link>
         </div>
 

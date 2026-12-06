@@ -5,6 +5,7 @@ import { getAnprResidents } from '@/server/sources/anprResidents';
 import { getResidentsFaq } from '@/lib/residentsFaq';
 import { SITE_NAME, breadcrumbJsonLd, jsonLd } from '@/lib/seo';
 import { SITE_URL } from '@/lib/site';
+import { licenseUrl } from '@/lib/provenance/licenses';
 import { ResidentsCounterView } from '@/components/ResidentsCounterView';
 
 export const revalidate = 3600;
@@ -170,7 +171,7 @@ export default async function ResidentiPage() {
         url: pageUrl,
         image: ogImageAbs,
         inLanguage: 'it-IT',
-        license: 'https://creativecommons.org/publicdomain/zero/1.0/',
+        license: licenseUrl('cc0-1.0'),
         temporalCoverage: `1871/${anpr.date}`,
         spatialCoverage: {
           '@type': 'Place',

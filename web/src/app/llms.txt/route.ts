@@ -17,6 +17,7 @@ export function GET() {
     `- [Home](${SITE}/): panoramica della piattaforma VOD – Venice Open Data.`,
     `- [Mappa interattiva](${SITE}/map): tutti i layer su una mappa interattiva.`,
     `- [Residenti 1871–2026](${SITE}/residenti): contatore residenti, serie storica, ANPR giornaliero e flussi demografici.`,
+    `- [Widget ed Embed Residenti](${SITE}/residenti/widget): guida e generatore per incorporare il contatore su siti, giornali (/embed/residenti, /api/widget/residenti), iPhone (Scriptable) e Android.`,
     `- [Funzionalità](${SITE}/features): tutti gli strumenti di VOD (planner con tutti i mezzi, simulatore di acqua alta, ricerca dei civici…) con un link per provarli.`,
     `- [Elenco dei layer](${SITE}/layers): provenienza e aggiornamento di ogni layer.`,
     `- [Metriche](${SITE}/metrics): indicatori calcolati, con la base di calcolo dichiarata.`,

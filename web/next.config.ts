@@ -11,7 +11,8 @@ const cspDirectives = (frameAncestors: string) => [
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
-  "frame-src 'none'",
+  // Consente solo iframe della stessa origine (anteprima live /embed/* in /residenti/widget); blocca terze parti
+  "frame-src 'self'",
   `frame-ancestors ${frameAncestors}`,
   "object-src 'none'",
   "base-uri 'self'",
