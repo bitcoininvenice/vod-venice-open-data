@@ -2729,7 +2729,7 @@ export const enUi: UiTranslations = {
     scrollHint: "1871–{year} history & sestieri",
     backToMap: "VOD Map",
     openMetrics: "Metrics",
-    openWidget: "Widget / Embed",
+    openWidget: "Widget",
     switchTheme: "Toggle theme",
     historyTitle: "Historic Centre population over time",
     historySubtitle: "Resident population on 31 December each year from 1871 to {year} (census figures until 1936, civil registry thereafter).",

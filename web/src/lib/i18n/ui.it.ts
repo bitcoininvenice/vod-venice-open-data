@@ -2727,7 +2727,7 @@ export const itUi = {
     scrollHint: "Serie storica 1871–{year} e sestieri",
     backToMap: "Mappa VOD",
     openMetrics: "Metriche",
-    openWidget: "Widget / Embed",
+    openWidget: "Widget",
     switchTheme: "Cambia tema",
     historyTitle: "Andamento storico del Centro Storico",
     historySubtitle: "Popolazione residente al 31 dicembre di ogni anno dal 1871 al {year} (fino al 1936 dati censuari, poi anagrafe comunale).",
