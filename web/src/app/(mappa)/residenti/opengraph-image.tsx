@@ -66,6 +66,7 @@ export default function ResidentiOpengraphImage() {
           </div>
           <div
             style={{
+              display: 'flex',
               fontSize: 22,
               color: '#8fd2e8',
               border: '1px solid rgba(92,200,255,0.35)',
@@ -74,24 +75,24 @@ export default function ResidentiOpengraphImage() {
               borderRadius: 999,
             }}
           >
-            Anagrafe Comune di Venezia · 31/12/{DATA.referenceYear}
+            {`Anagrafe Comune di Venezia · 31/12/${DATA.referenceYear}`}
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ fontSize: 138, fontWeight: 800, lineHeight: 0.92, letterSpacing: -4, color: '#ffffff' }}>
+          <div style={{ display: 'flex', fontSize: 138, fontWeight: 800, lineHeight: 0.92, letterSpacing: -4, color: '#ffffff' }}>
             {LATEST_STR}
           </div>
-          <div style={{ fontSize: 38, fontWeight: 700, color: '#d8eef4', letterSpacing: -0.5 }}>
+          <div style={{ display: 'flex', fontSize: 38, fontWeight: 700, color: '#d8eef4', letterSpacing: -0.5 }}>
             Residenti a Venezia Centro Storico
           </div>
           <div style={{ display: 'flex', gap: 20, marginTop: 8, fontSize: 24 }}>
             <span style={{ color: '#fb7185', fontWeight: 700 }}>
-              {DELTA_STR} rispetto al {DATA.referenceYear - 1}
+              {`${DELTA_STR} rispetto al ${DATA.referenceYear - 1}`}
             </span>
             <span style={{ color: '#9ab3bd' }}>·</span>
             <span style={{ color: '#a5d8e2' }}>
-              {PEAK_PCT} dal picco del {DATA.peak.year} ({PEAK_STR})
+              {`${PEAK_PCT} dal picco del ${DATA.peak.year} (${PEAK_STR})`}
             </span>
           </div>
         </div>
@@ -102,8 +103,8 @@ export default function ResidentiOpengraphImage() {
           </svg>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 20, color: '#8b989c' }}>
             <span>1871</span>
-            <span>Serie storica 1871–{DATA.referenceYear} · Sestieri, Murano, Burano, Lido, Pellestrina</span>
-            <span>{DATA.referenceYear}</span>
+            <span>{`Serie storica 1871–${DATA.referenceYear} · Sestieri, Murano, Burano, Lido, Pellestrina`}</span>
+            <span>{String(DATA.referenceYear)}</span>
           </div>
         </div>
       </div>

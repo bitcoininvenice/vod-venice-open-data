@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -30,6 +30,77 @@ import {
 
 const DATA = RESIDENTS_HISTORY;
 const AVG_10Y = averageAnnualChange(DATA.history, 10);
+const HERO_COUNTER_DURATION_MS = 1400;
+
+interface AnimatedCounterProps {
+  value: number;
+  locale: string;
+}
+
+const AnimatedCounter: React.FC<AnimatedCounterProps> = React.memo(({ value, locale }) => {
+  const displayRef = useRef<HTMLSpanElement | null>(null);
+  const completedRef = useRef(false);
+  const localeRef = useRef(locale);
+
+  useEffect(() => {
+    localeRef.current = locale;
+    if (completedRef.current && displayRef.current) {
+      displayRef.current.textContent = value.toLocaleString(locale);
+    }
+  }, [value, locale]);
+
+  useEffect(() => {
+    const el = displayRef.current;
+    if (!el || completedRef.current) return;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      completedRef.current = true;
+      el.textContent = value.toLocaleString(localeRef.current);
+      return;
+    }
+
+    let rafId = 0;
+    let startTime: number | null = null;
+    el.textContent = (0).toLocaleString(localeRef.current);
+
+    const step = (now: number) => {
+      if (startTime === null) startTime = now;
+      const progress = Math.min(1, (now - startTime) / HERO_COUNTER_DURATION_MS);
+      const eased = 1 - Math.pow(1 - progress, 4);
+      const current = progress >= 1 ? value : Math.round(value * eased);
+      el.textContent = current.toLocaleString(localeRef.current);
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        completedRef.current = true;
+      }
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [value]);
+
+  const finalFormatted = value.toLocaleString(locale);
+
+  return (
+    <div
+      data-testid="residents-hero-number"
+      className="font-bold tracking-tight text-[var(--ink)] tabular-nums leading-[0.94] text-[clamp(4.25rem,21vw,12.5rem)]"
+    >
+      <span className="sr-only">{finalFormatted}</span>
+      <span ref={displayRef} aria-hidden="true">
+        {finalFormatted}
+      </span>
+    </div>
+  );
+});
+AnimatedCounter.displayName = 'AnimatedCounter';
 
 function signedInt(n: number, locale: string): string {
   const abs = Math.abs(n).toLocaleString(locale);
@@ -160,12 +231,7 @@ export const ResidentsCounterView: React.FC = () => {
             {r('eyebrow')}
           </p>
 
-          <div
-            data-testid="residents-hero-number"
-            className="font-bold tracking-tight text-[var(--ink)] tabular-nums leading-[0.94] text-[clamp(4.25rem,21vw,12.5rem)]"
-          >
-            {formatInt(DATA.latest.historicCentre)}
-          </div>
+          <AnimatedCounter value={DATA.latest.historicCentre} locale={locale} />
 
           <h1 className="mt-4 sm:mt-6 text-lg sm:text-2xl font-semibold text-[var(--ink)] tracking-tight">
             {r('heroLabel')}

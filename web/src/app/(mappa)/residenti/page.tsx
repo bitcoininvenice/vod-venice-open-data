@@ -11,15 +11,11 @@ const FORMATTED_LATEST = LATEST.historicCentre.toLocaleString('it-IT');
 const FORMATTED_PEAK = DATA.peak.historicCentre.toLocaleString('it-IT');
 const FORMATTED_ESTUARY = LATEST.estuary.toLocaleString('it-IT');
 const FORMATTED_CITY = LATEST.municipality.toLocaleString('it-IT');
+const FORMATTED_PEAK_PCT = Math.abs(DATA.peak.deltaFromPeakPct).toLocaleString('it-IT', { maximumFractionDigits: 1 });
+const FORMATTED_DELTA = Math.abs(LATEST.deltaHistoricCentre).toLocaleString('it-IT');
 
 const PAGE_TITLE = `Quanti residenti ha Venezia? ${FORMATTED_LATEST} nel Centro Storico (${LATEST.year}) – Storico 1871–${LATEST.year}`;
-const PAGE_DESCRIPTION = `Residenti ufficiali di Venezia Centro Storico al 31 dicembre ${LATEST.year}: ${FORMATTED_LATEST} abitanti (${LATEST.deltaHistoricCentre} in un anno, ${DATA.peak.deltaFromPeakPct}% dal picco del ${DATA.peak.year} con ${FORMATTED_PEAK}). Mappa interattiva animata 1871–${LATEST.year}, sestieri e isole della laguna (Lido, Murano, Burano, Pellestrina: ${FORMATTED_ESTUARY} residenti; totale Comune ${FORMATTED_CITY}). Fonte Anagrafe Comune di Venezia.`;
-const OG_IMAGE = {
-  url: '/residenti/opengraph-image',
-  width: 1200,
-  height: 630,
-  alt: `Residenti a Venezia Centro Storico: ${FORMATTED_LATEST} al 31 dicembre ${LATEST.year}`,
-};
+const PAGE_DESCRIPTION = `Residenti ufficiali di Venezia Centro Storico al 31 dicembre ${LATEST.year}: ${FORMATTED_LATEST} abitanti (−${FORMATTED_DELTA} in un anno, −${FORMATTED_PEAK_PCT}% dal picco del ${DATA.peak.year} con ${FORMATTED_PEAK}). Mappa interattiva animata 1871–${LATEST.year}, sestieri e isole della laguna (Lido, Murano, Burano, Pellestrina: ${FORMATTED_ESTUARY} residenti; totale Comune ${FORMATTED_CITY}). Fonte Anagrafe Comune di Venezia.`;
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -55,13 +51,11 @@ export const metadata: Metadata = {
     locale: 'it_IT',
     type: 'article',
     modifiedTime: DATA.referenceDate,
-    images: [OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: `Residenti a Venezia Centro Storico: ${FORMATTED_LATEST} (${LATEST.year})`,
     description: `Mappa animata 1871–${LATEST.year}, sestieri e isole della laguna (Murano, Burano, Lido, Pellestrina). Dati ufficiali Anagrafe Comune di Venezia.`,
-    images: [OG_IMAGE.url],
   },
   robots: {
     index: true,
