@@ -52,6 +52,14 @@ export const PROVIDERS = {
     license: 'cad-art52',
     attribution: `Fonte: ${COMUNE} – Servizio Statistica e Ricerca su dati di Anagrafe Comunale`,
   },
+  anpr: {
+    name: "Ministero dell'Interno – ANPR Open Data (Anagrafe Nazionale della Popolazione Residente)",
+    short: 'ANPR',
+    url: 'https://github.com/italia/anpr-opendata',
+    portalName: 'github.com/italia/anpr-opendata',
+    license: 'cc0-1.0',
+    attribution: "Fonte: Ministero dell'Interno – ANPR Open Data (CC0 1.0)",
+  },
   mapillary: {
     name: 'Mapillary – foto a livello strada',
     short: 'Mapillary',

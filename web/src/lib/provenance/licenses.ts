@@ -3,6 +3,7 @@
  * sua chiave (`LicenseId`), così un errore di battitura non compila e un cambio di testo vale ovunque.
  */
 export const LICENSES = {
+  'cc0-1.0': { label: 'CC0 1.0 Universal (Pubblico dominio)', url: 'https://creativecommons.org/publicdomain/zero/1.0/' },
   'cc-by-4.0': { label: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
   /** La fonte dichiara CC BY senza indicare la versione */
   'cc-by': { label: 'CC BY', url: null },

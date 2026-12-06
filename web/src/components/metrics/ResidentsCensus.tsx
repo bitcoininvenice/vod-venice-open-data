@@ -1,11 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Users } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import { CENSUS, historicCentreShare, type CensusArea, type CensusPart } from '@/lib/census';
 import { RESIDENTS_HISTORY } from '@/lib/residentsHistory';
+import {
+  ANPR_FALLBACK_PAYLOAD,
+  formatIsoDateShort,
+  type AnprResidentsPayload,
+} from '@/lib/anprResidents';
 import cruscotto from '@/data/cruscotto-comuni.json';
 
 /** Stima ISTAT più recente della popolazione del Comune (Cruscotto Italia), per confronto con il censimento. */
@@ -22,6 +27,31 @@ export const ResidentsCensus: React.FC<{ badge?: React.ReactNode }> = ({ badge }
   const int = (n: number | null | undefined) => (n === null || n === undefined ? '–' : n.toLocaleString(locale));
   const pct = (n: number | null | undefined) => (n === null || n === undefined ? '–' : `${n.toLocaleString(locale, { maximumFractionDigits: 1 })}%`);
   const centre = CENSUS.historicCentre;
+  const [anpr, setAnpr] = useState<AnprResidentsPayload>(ANPR_FALLBACK_PAYLOAD);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch('/api/anpr-residenti', { signal: ctrl.signal })
+      .then((res) => (res.ok ? (res.json() as Promise<AnprResidentsPayload>) : null))
+      .then((payload) => {
+        if (payload?.venice?.residents) setAnpr(payload);
+      })
+      .catch(() => {
+        // usa snapshot di fallback
+      });
+    return () => ctrl.abort();
+  }, []);
+
+  const anprDateLabel = formatIsoDateShort(anpr.date, locale);
+  const anprDelta = anpr.venice.deltaSinceRefYearEnd;
+  const anprDeltaStr =
+    anprDelta === null
+      ? '0'
+      : anprDelta > 0
+        ? `+${anprDelta.toLocaleString(locale)}`
+        : anprDelta < 0
+          ? `−${Math.abs(anprDelta).toLocaleString(locale)}`
+          : '0';
 
   return (
     <div className="p-5 rounded-2xl bg-[var(--rule)]/20 border border-[var(--rule)] flex flex-col gap-4" data-testid="residents-census">
@@ -39,11 +69,22 @@ export const ResidentsCensus: React.FC<{ badge?: React.ReactNode }> = ({ badge }
           label={c('kpiCity')}
           value={int(CENSUS.city.population)}
           note={LATEST ? c('kpiCityNote', { n: int(LATEST.popolazione), date: LATEST.riferimento }) : c('censusDate')}
+          extraNote={c('kpiCityAnpr', {
+            date: anprDateLabel,
+            n: int(anpr.venice.residents),
+            delta: anprDeltaStr,
+            refYear: RESIDENTS_HISTORY.referenceYear,
+          })}
         />
         <Kpi
           label={c('kpiCentre')}
           value={int(centre.population)}
           note={c('kpiCentreNote', { pct: pct(historicCentreShare()) })}
+          extraNote={c('kpiCentreEstimate', {
+            date: anprDateLabel,
+            n: int(anpr.estimate.estimatedResidents),
+            margin: int(anpr.estimate.uncertaintyMargin),
+          })}
           href="/residenti"
           linkLabel={c('openResidentsPage', {
             year: RESIDENTS_HISTORY.referenceYear,
@@ -94,9 +135,14 @@ export const ResidentsCensus: React.FC<{ badge?: React.ReactNode }> = ({ badge }
         <p>{c('methodNote')}</p>
         <p>{c('emptyDefinition')}</p>
         <p>{c('unassigned', { n: int(CENSUS.unassignedInsular.population) })}</p>
-        <a href={CENSUS.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-mono text-cyan-400 hover:underline">
-          {CENSUS.attribution}
-        </a>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a href={CENSUS.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-mono text-cyan-400 hover:underline">
+            {CENSUS.attribution}
+          </a>
+          <a href={anpr.meta.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-mono text-cyan-400 hover:underline">
+            {anpr.meta.attribution}
+          </a>
+        </div>
       </div>
     </div>
   );
@@ -106,6 +152,7 @@ function Kpi({
   label,
   value,
   note,
+  extraNote,
   accent = false,
   href,
   linkLabel,
@@ -113,6 +160,7 @@ function Kpi({
   label: string;
   value: string;
   note: string;
+  extraNote?: string;
   accent?: boolean;
   href?: string;
   linkLabel?: string;
@@ -122,6 +170,9 @@ function Kpi({
       <span className="text-[10px] font-mono uppercase text-[var(--ink-3)]">{label}</span>
       <strong className={`text-xl font-bold tabular ${accent ? 'text-rose-400' : 'text-[var(--ink)]'}`}>{value}</strong>
       <span className="text-[11px] text-[var(--ink-3)] leading-snug">{note}</span>
+      {extraNote && (
+        <span className="mt-1 text-[11px] font-mono text-emerald-400/90 leading-snug">{extraNote}</span>
+      )}
       {href && linkLabel && (
         <Link
           href={href}

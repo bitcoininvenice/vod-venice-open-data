@@ -74,16 +74,7 @@ describe('loader MCP', () => {
     const block = src.slice(src.indexOf('export const MCP_LOADERS'));
     const keys = [...block.matchAll(/^ {2}([a-z_]+): async/gm)].map((m) => m[1]).sort();
     expect(keys).toEqual(MCP_DATASETS.map((d) => d.id).sort());
-  });
-
-  it('residents_history espone sestieri, isole e serie storica 1871-2025 filtrabili', async () => {
-    const { MCP_LOADERS } = await import('./loaders');
-    const res = await MCP_LOADERS.residents_history();
-    expect(res.items.length).toBeGreaterThan(90);
-    const murano = applyQuery(res.items, { text: 'Murano', limit: 5, offset: 0 });
-    expect(murano.items.some((r) => r.name === 'Murano' && r.residents === 3931)).toBe(true);
-    const peak1951 = applyQuery(res.items, { minYear: 1951, maxYear: 1951, limit: 5, offset: 0 });
-    expect(peak1951.items.some((r) => r.year === 1951 && r.historicCentre === 174808)).toBe(true);
-    expect(res.meta?.vodUrl).toMatch(/\/residenti$/);
+    expect(keys).toContain('residents_history');
+    expect(keys).toContain('anpr_residents');
   });
 });

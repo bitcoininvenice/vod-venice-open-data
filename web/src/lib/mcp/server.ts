@@ -8,7 +8,7 @@ import { departuresService, findPlaceService, floodService, planTripService, typ
 import { GET as airportGET } from '@/app/api/aeroporto/route';
 import { SITE_URL } from '@/lib/site';
 
-const INSTRUCTIONS = `VOD – Venice Open Data espone in sola lettura dati pubblici su Venezia e la laguna: marea, meteo, aria, pollini, laguna, trasporti, servizi, residenti (serie storica 1871–2025 e dettaglio sestieri/isole nel dataset residents_history) e patrimonio.
+const INSTRUCTIONS = `VOD – Venice Open Data espone in sola lettura dati pubblici su Venezia e la laguna: marea, meteo, aria, pollini, laguna, trasporti, servizi, residenti (serie storica ufficiale 1871–2025 e dettaglio sestieri/isole in residents_history; aggiornamento giornaliero comunale ANPR e stima ipotetica del Centro Storico in anpr_residents) e patrimonio.
 Usa prima list_datasets per vedere cosa c'è, poi query_dataset con filtri piccoli (limit basso, near per una zona, text per un nome).
 Ogni risposta indica la natura del dato (live, forecast, simulated, dataset, osm, curated), la fonte, la licenza e le avvertenze: riportale all'utente.
 Non presentare previsioni come misure né elenchi curati come dati ufficiali. Coordinate WGS84; Piazza San Marco è circa lat 45.4341, lon 12.3388.
@@ -237,8 +237,8 @@ export function createVodMcpServer(): McpServer {
   );
   server.registerPrompt(
     'residenti_venezia',
-    { title: 'Quanti residenti ha Venezia oggi e dal 1871?', description: 'Popolazione ufficiale del Centro Storico, isole dell’Estuario, sestieri e serie storica.' },
-    prompt('Usa VOD (dataset residents_history) per dirmi quanti residenti ufficiali vivono oggi a Venezia Centro Storico, nelle isole dell’Estuario (Lido, Murano, Burano, Pellestrina, Sant’Erasmo) e nell’intero Comune, confrontando con il picco del 1951 e citando fonte, data di riferimento e link a /residenti.'),
+    { title: 'Quanti residenti ha Venezia oggi e dal 1871?', description: 'Popolazione ufficiale del Centro Storico, isole dell’Estuario, sestieri, serie storica e aggiornamento giornaliero ANPR.' },
+    prompt('Usa VOD (dataset residents_history e anpr_residents) per dirmi: 1) quanti residenti ufficiali vivono a Venezia Centro Storico, nelle isole dell’Estuario e nell’intero Comune al 31 dicembre dell’ultimo anno consolidato (confrontando con il picco del 1951); 2) il dato giornaliero più recente del Comune di Venezia da ANPR e la stima ipotetica del Centro Storico, distinguendo sempre con chiarezza tra dati ufficiali e stima. Cita fonti, date e il link a /residenti.'),
   );
 
   return server;

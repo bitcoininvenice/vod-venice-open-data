@@ -41,6 +41,7 @@ import tourism from '@/data/turismo-comuni.json';
 import cruscotto from '@/data/cruscotto-comuni.json';
 import bdsrData from '@/data/bdsr-cin-veneto.json';
 import { RESIDENTS_HISTORY } from '@/lib/residentsHistory';
+import { getAnprResidents } from '@/server/sources/anprResidents';
 import { SITE_URL } from '@/lib/site';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -354,6 +355,45 @@ export const MCP_LOADERS: Record<string, () => Promise<LoadedDataset>> = {
         source: RESIDENTS_HISTORY.source,
         sourceUrl: RESIDENTS_HISTORY.sourceUrl,
         license: RESIDENTS_HISTORY.license,
+        vodUrl: `${SITE_URL}/residenti`,
+      },
+    };
+  },
+  anpr_residents: async () => {
+    const data = await getAnprResidents();
+    const year = Number(data.date.slice(0, 4)) || RESIDENTS_HISTORY.referenceYear;
+    const items: Row[] = [
+      ...data.metropolitanMunicipalities.map((m) => ({
+        recordType: 'comune_giornaliero',
+        date: data.date,
+        year,
+        istatCode: m.istatCode,
+        name: m.name,
+        residents: m.residents,
+      })),
+      ...data.monthlySeries.map((p) => ({
+        recordType: 'venezia_mensile',
+        name: `Venezia ${p.ym}`,
+        istatCode: data.venice.istatCode,
+        year: p.year,
+        month: p.month,
+        ym: p.ym,
+        residents: p.residents,
+      })),
+    ];
+
+    return {
+      items,
+      meta: {
+        date: data.date,
+        venice: data.venice,
+        historicCentreEstimate: data.estimate,
+        source: data.meta.source,
+        sourceUrl: data.meta.sourceUrl,
+        license: data.meta.license,
+        live: data.meta.live,
+        updateSchedule: data.meta.updateSchedule,
+        caveat: data.meta.caveat,
         vodUrl: `${SITE_URL}/residenti`,
       },
     };

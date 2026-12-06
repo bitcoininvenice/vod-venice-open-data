@@ -156,7 +156,7 @@ Pubbliche e in sola lettura, con cache per ogni fonte e un limite di richieste p
 | `/api/passerelle` | percorsi su passerelle del piano del Comune |
 | `/api/lagoon-network`, `/api/waterways`, `/api/nautical` | segnalamenti e canali OSM, limiti di velocità e ponti, servizi nautici |
 | `/api/environment`, `/api/regional-data` | qualità dell'aria ARPAV e previsione Copernicus; pollini, sonde della laguna e locazioni brevi Inside Airbnb |
-| `/api/parks`, `/api/sports`, `/api/fiber`, `/api/census`, `/api/lora-gateways` | verde, spazi sportivi (CAMPO e OSM), fibra AGCOM, censimento ISTAT, gateway LoRa |
+| `/api/parks`, `/api/sports`, `/api/fiber`, `/api/census`, `/api/anpr-residenti`, `/api/lora-gateways` | verde, spazi sportivi (CAMPO e OSM), fibra AGCOM, censimento ISTAT, residenti giornalieri ANPR (+ stima ipotetica Centro Storico), gateway LoRa |
 | `/api/lagoon-morphology`, `/api/urban-microclimate`, `/api/pedestrian-flows`, `/api/rail-logistics`, `/api/trains` | elenchi del progetto; treni Santa Lucia – Mestre dall'orario ufficiale e in tempo reale (BusOne, solo mappa) con partenze e arrivi a 90 minuti |
 | `/api/carburanti`, `/api/emissions` | distributori di carburante e prezzi MIMIT (dal Ministero o dal file giornaliero); emissioni stimate dei mezzi (ISPRA / EEA) |
 | `/api/seveso`, `/api/waste` | stabilimenti Seveso III a rischio incidente rilevante ARPAV; statistiche rifiuti e raccolta differenziata |

@@ -8,14 +8,22 @@ import {
   ChevronDown,
   ExternalLink,
   Globe,
+  Info,
   LineChart,
   Map as MapIcon,
   Moon,
   Sun,
   TrendingDown,
+  X,
 } from 'lucide-react';
 import { ResidentsDotMap } from './ResidentsDotMap';
 import { useTranslation } from '@/lib/i18n';
+import {
+  ANPR_FALLBACK_PAYLOAD,
+  formatIsoDateShort,
+  type AnprMonthlyPoint,
+  type AnprResidentsPayload,
+} from '@/lib/anprResidents';
 import { getResidentsFaq } from '@/lib/residentsFaq';
 import {
   RESIDENTS_HISTORY,
@@ -35,19 +43,24 @@ const HERO_COUNTER_DURATION_MS = 1400;
 interface AnimatedCounterProps {
   value: number;
   locale: string;
+  prefix?: string;
 }
 
-const AnimatedCounter: React.FC<AnimatedCounterProps> = React.memo(({ value, locale }) => {
+const AnimatedCounter: React.FC<AnimatedCounterProps> = React.memo(({ value, locale, prefix = '' }) => {
   const displayRef = useRef<HTMLSpanElement | null>(null);
   const completedRef = useRef(false);
+  const valueRef = useRef(value);
   const localeRef = useRef(locale);
+  const prefixRef = useRef(prefix);
 
   useEffect(() => {
+    valueRef.current = value;
     localeRef.current = locale;
+    prefixRef.current = prefix;
     if (completedRef.current && displayRef.current) {
-      displayRef.current.textContent = value.toLocaleString(locale);
+      displayRef.current.textContent = `${prefix}${value.toLocaleString(locale)}`;
     }
-  }, [value, locale]);
+  }, [value, locale, prefix]);
 
   useEffect(() => {
     const el = displayRef.current;
@@ -59,20 +72,21 @@ const AnimatedCounter: React.FC<AnimatedCounterProps> = React.memo(({ value, loc
 
     if (prefersReducedMotion) {
       completedRef.current = true;
-      el.textContent = value.toLocaleString(localeRef.current);
+      el.textContent = `${prefixRef.current}${valueRef.current.toLocaleString(localeRef.current)}`;
       return;
     }
 
     let rafId = 0;
     let startTime: number | null = null;
-    el.textContent = (0).toLocaleString(localeRef.current);
+    el.textContent = `${prefixRef.current}${(0).toLocaleString(localeRef.current)}`;
 
     const step = (now: number) => {
       if (startTime === null) startTime = now;
       const progress = Math.min(1, (now - startTime) / HERO_COUNTER_DURATION_MS);
       const eased = 1 - Math.pow(1 - progress, 4);
-      const current = progress >= 1 ? value : Math.round(value * eased);
-      el.textContent = current.toLocaleString(localeRef.current);
+      const target = valueRef.current;
+      const current = progress >= 1 ? target : Math.round(target * eased);
+      el.textContent = `${prefixRef.current}${current.toLocaleString(localeRef.current)}`;
       if (progress < 1) {
         rafId = window.requestAnimationFrame(step);
       } else {
@@ -84,9 +98,9 @@ const AnimatedCounter: React.FC<AnimatedCounterProps> = React.memo(({ value, loc
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [value]);
+  }, []);
 
-  const finalFormatted = value.toLocaleString(locale);
+  const finalFormatted = `${prefix}${value.toLocaleString(locale)}`;
 
   return (
     <div
@@ -145,6 +159,30 @@ export const ResidentsCounterView: React.FC = () => {
   const [mapHistoryIdx, setMapHistoryIdx] = useState<number>(DATA.history.length - 1);
   const [mapScope, setMapScope] = useState<ResidentsMapScope>('centre');
   const [sestieriViewMode, setSestieriViewMode] = useState<'lines' | 'map'>('map');
+  const [anpr, setAnpr] = useState<AnprResidentsPayload>(ANPR_FALLBACK_PAYLOAD);
+  const [formulaOpen, setFormulaOpen] = useState(false);
+
+  useEffect(() => {
+    if (!formulaOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFormulaOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [formulaOpen]);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch('/api/anpr-residenti', { signal: ctrl.signal })
+      .then((res) => (res.ok ? (res.json() as Promise<AnprResidentsPayload>) : null))
+      .then((payload) => {
+        if (payload?.venice?.residents) setAnpr(payload);
+      })
+      .catch(() => {
+        // mantiene lo snapshot locale se l'endpoint non risponde
+      });
+    return () => ctrl.abort();
+  }, []);
 
   const toggleTheme = () => {
     const next = theme === 'carta' ? 'notte' : 'carta';
@@ -224,51 +262,83 @@ export const ResidentsCounterView: React.FC = () => {
       {/* Primo schermo: contatore a tutto schermo, ottimizzato mobile-first */}
       <section
         aria-label={r('heroLabel')}
-        className="min-h-[calc(100svh-64px)] flex flex-col items-center justify-between px-4 sm:px-6 py-8 sm:py-12 max-w-7xl w-full mx-auto text-center"
+        className="min-h-[calc(100svh-64px)] flex flex-col items-center justify-between px-4 sm:px-6 py-6 sm:py-12 max-w-7xl w-full mx-auto text-center"
       >
         <div className="flex-1 flex flex-col items-center justify-center w-full py-4 sm:py-8">
-          <p className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.18em] text-[var(--ink-3)] mb-3 sm:mb-5">
-            {r('eyebrow')}
+          <p className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.22em] text-[var(--ink-3)] mb-2 sm:mb-4">
+            {r('anprEstimateEyebrow')}
           </p>
 
-          <AnimatedCounter value={DATA.latest.historicCentre} locale={locale} />
+          <AnimatedCounter value={anpr.estimate.estimatedResidents} locale={locale} prefix="~" />
 
-          <h1 className="mt-4 sm:mt-6 text-lg sm:text-2xl font-semibold text-[var(--ink)] tracking-tight">
+          <h1 className="mt-3 sm:mt-5 text-[1.375rem] leading-snug sm:text-2xl font-semibold text-[var(--ink)] tracking-tight">
             {r('heroLabel')}
           </h1>
-          <p className="mt-1 text-xs sm:text-sm font-mono text-[var(--ink-3)]">
-            {r('heroDate', { year: DATA.referenceYear })}
+
+          <button
+            type="button"
+            onClick={() => setFormulaOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={formulaOpen}
+            title={r('formulaToggle')}
+            className={`mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono tracking-[0.04em] whitespace-nowrap border transition-colors cursor-pointer ${
+              theme === 'carta'
+                ? 'bg-amber-600/12 hover:bg-amber-600/20 text-amber-900 border-amber-700/35 hover:border-amber-700/55'
+                : 'bg-amber-500/12 hover:bg-amber-500/20 text-amber-300 border-amber-500/35 hover:border-amber-500/55'
+            }`}
+          >
+            <span>{r('anprEstimateBadge')}</span>
+            <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          </button>
+
+          <p className="mt-2 text-[11px] sm:text-sm font-mono text-[var(--ink-3)] tabular-nums">
+            {r('anprEstimateRange', {
+              date: formatIsoDateShort(anpr.date, locale),
+              low: formatInt(anpr.estimate.rangeLow),
+              high: formatInt(anpr.estimate.rangeHigh),
+              margin: formatInt(anpr.estimate.uncertaintyMargin),
+            })}
           </p>
 
           {/* Indicatori sintetici sotto il numero */}
-          <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-mono bg-rose-500/12 text-rose-400 border border-rose-500/30">
+          <div className="mt-5 sm:mt-8 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 max-w-3xl">
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-mono border ${
+                theme === 'carta'
+                  ? 'bg-rose-600/10 text-rose-800 border-rose-600/30'
+                  : 'bg-rose-500/12 text-rose-400 border-rose-500/30'
+              }`}
+            >
               <TrendingDown className="w-3.5 h-3.5 shrink-0" />
-              {r('deltaYear', {
-                delta: signedInt(DATA.latest.deltaHistoricCentre, locale),
-                prevYear: DATA.referenceYear - 1,
-                pct: signedPct(DATA.latest.deltaHistoricCentrePct, locale, 2),
+              {r('anprEstimateDelta', {
+                delta: signedInt(anpr.estimate.deltaVsOfficial, locale),
+                official: formatInt(anpr.estimate.referenceOfficialResidents),
+                refYear: anpr.estimate.referenceOfficialYear,
               })}
             </span>
 
-            <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs sm:text-sm font-mono bg-[var(--surface)] text-[var(--ink-2)] border border-[var(--rule)]">
+            <span className="inline-flex items-center px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-mono bg-[var(--surface)] text-[var(--ink-2)] border border-[var(--rule)]">
               {r('deltaPeak', {
-                pct: signedPct(DATA.peak.deltaFromPeakPct, locale, 1),
+                pct: signedPct(
+                  ((anpr.estimate.estimatedResidents - DATA.peak.historicCentre) / DATA.peak.historicCentre) * 100,
+                  locale,
+                  1,
+                ),
                 peakYear: DATA.peak.year,
                 peak: formatInt(DATA.peak.historicCentre),
               })}
             </span>
 
             {AVG_10Y !== null && (
-              <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs sm:text-sm font-mono bg-[var(--surface)] text-[var(--ink-2)] border border-[var(--rule)]">
+              <span className="inline-flex items-center px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-mono bg-[var(--surface)] text-[var(--ink-2)] border border-[var(--rule)]">
                 {r('avgTenYears', { delta: signedInt(AVG_10Y, locale) })}
               </span>
             )}
 
-            <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs sm:text-sm font-mono bg-[var(--surface)] text-[var(--ink-3)] border border-[var(--rule)]">
-              {r('shareOfCity', {
-                pct: DATA.latest.historicCentreSharePct.toLocaleString(locale, { maximumFractionDigits: 1 }),
-                total: formatInt(DATA.latest.municipality),
+            <span className="inline-flex items-center px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-mono bg-[var(--surface)] text-[var(--ink-3)] border border-[var(--rule)]">
+              {r('anprEstimateShare', {
+                pct: anpr.estimate.projectedSharePct.toLocaleString(locale, { maximumFractionDigits: 2 }),
+                total: formatInt(anpr.venice.residents),
               })}
             </span>
           </div>
@@ -284,9 +354,217 @@ export const ResidentsCounterView: React.FC = () => {
         </a>
       </section>
 
-      {/* Contenuto analitico: storico 1871-2025 e andamento per sestiere */}
+      {/* Modale formula di stima */}
+      {formulaOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="formula-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
+          onClick={() => setFormulaOpen(false)}
+        >
+          <div
+            className="w-full max-w-xl rounded-2xl bg-[var(--surface)] border border-[var(--rule)] shadow-2xl p-5 sm:p-6 text-left flex flex-col gap-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Info className={`w-4 h-4 shrink-0 ${theme === 'carta' ? 'text-amber-700' : 'text-amber-400'}`} />
+                <h2 id="formula-modal-title" className="text-base sm:text-lg font-bold text-[var(--ink)] tracking-tight">
+                  {r('formulaToggle')}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFormulaOpen(false)}
+                aria-label="Chiudi"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[var(--ground)] hover:bg-[var(--rule)] text-[var(--ink-2)] hover:text-[var(--ink)] border border-[var(--rule)] transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[var(--ground)] border border-[var(--rule)] font-mono text-[11px] sm:text-xs text-[var(--ink)] overflow-x-auto leading-relaxed">
+              <div>{r('formulaSymbolic', { refYear: anpr.estimate.referenceOfficialYear })}</div>
+              <div className={`mt-1.5 tabular-nums font-semibold ${theme === 'carta' ? 'text-amber-800' : 'text-amber-300'}`}>
+                {`= (${formatInt(anpr.venice.residents)} ${anpr.estimate.anprStatisticalOffset >= 0 ? '−' : '+'} ${formatInt(Math.abs(anpr.estimate.anprStatisticalOffset))}) × (${DATA.latest.historicCentreSharePct.toLocaleString(locale, { maximumFractionDigits: 2 })}% ${signedPct(anpr.estimate.shareDriftPpPerYear, locale, 2)}% × ${anpr.estimate.elapsedYears.toLocaleString(locale, { maximumFractionDigits: 2 })}) = ${formatInt(anpr.estimate.adjustedMunicipalityTotal)} × ${anpr.estimate.projectedSharePct.toLocaleString(locale, { maximumFractionDigits: 2 })}% ≈ ${formatInt(anpr.estimate.estimatedResidents)}`}
+              </div>
+            </div>
+
+            <ul className="flex flex-col gap-2 text-xs text-[var(--ink-2)] leading-relaxed list-disc pl-4">
+              <li>
+                {r('formulaStep1', {
+                  anpr: formatInt(anpr.venice.residents),
+                  refYear: anpr.estimate.referenceOfficialYear,
+                  offset: signedInt(anpr.estimate.anprStatisticalOffset, locale),
+                  adjusted: formatInt(anpr.estimate.adjustedMunicipalityTotal),
+                })}
+              </li>
+              <li>
+                {r('formulaStep2', {
+                  refYear: anpr.estimate.referenceOfficialYear,
+                  baseShare: DATA.latest.historicCentreSharePct.toLocaleString(locale, { maximumFractionDigits: 2 }),
+                  drift: signedPct(anpr.estimate.shareDriftPpPerYear, locale, 2),
+                  years: anpr.estimate.elapsedYears.toLocaleString(locale, { maximumFractionDigits: 2 }),
+                  projShare: anpr.estimate.projectedSharePct.toLocaleString(locale, { maximumFractionDigits: 2 }),
+                })}
+              </li>
+              <li>
+                {r('formulaStep3', {
+                  err: formatInt(anpr.estimate.backtestMedianAbsError),
+                  margin: formatInt(anpr.estimate.uncertaintyMargin),
+                })}
+              </li>
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {/* Contenuto analitico: aggiornamento ANPR, mappa sestieri e storico 1871-2025 */}
       <main id="storico" className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-16 flex flex-col gap-10 sm:gap-14">
 
+        {/* Sezione 0: Aggiornamento giornaliero ANPR (intero Comune) e stima ipotetica Centro Storico */}
+        <section
+          aria-labelledby="anpr-live-title"
+          className="p-4 sm:p-6 rounded-2xl bg-[var(--surface)] border border-[var(--rule)] flex flex-col gap-5"
+        >
+          <div>
+            <h2 id="anpr-live-title" className="text-lg sm:text-xl font-bold text-[var(--ink)] tracking-tight">
+              {r('anprSectionTitle')}
+            </h2>
+            <p className="text-xs sm:text-sm text-[var(--ink-3)] mt-1">
+              {r('anprSectionSubtitle')}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Colonna sinistra: Dato giornaliero ufficiale ANPR (intero Comune) */}
+            <div className="p-4 rounded-xl bg-[var(--ground)]/70 border border-[var(--rule)] flex flex-col justify-between gap-4">
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/12 text-emerald-400 border border-emerald-500/30">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    {r('anprLiveBadge')}
+                  </span>
+                  <a
+                    href={anpr.meta.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--c-vaporetto)] hover:underline"
+                  >
+                    <span>{r('anprSourceLink')}</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+
+                <span className="text-xs font-mono uppercase tracking-wider text-[var(--ink-3)] mt-1">
+                  {r('anprCityLabel')}
+                </span>
+
+                <div className="flex items-baseline gap-3 flex-wrap">
+                  <strong
+                    data-testid="anpr-municipality-number"
+                    className="text-3xl sm:text-4xl font-bold tabular-nums text-[var(--ink)] tracking-tight"
+                  >
+                    {formatInt(anpr.venice.residents)}
+                  </strong>
+                  {anpr.venice.deltaSinceRefYearEnd !== null && anpr.venice.deltaSinceRefYearEndPct !== null && (
+                    <span
+                      className={`text-xs font-mono tabular-nums px-2 py-0.5 rounded-md border ${
+                        anpr.venice.deltaSinceRefYearEnd >= 0
+                          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
+                          : 'bg-rose-500/10 text-rose-400 border-rose-500/25'
+                      }`}
+                    >
+                      {r('anprDeltaRef', {
+                        delta: signedInt(anpr.venice.deltaSinceRefYearEnd, locale),
+                        refYear: DATA.referenceYear,
+                        pct: signedPct(anpr.venice.deltaSinceRefYearEndPct, locale, 2),
+                      })}
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-xs font-mono text-[var(--ink-3)]">
+                  {r('anprAsOf', { date: formatIsoDateShort(anpr.date, locale) })}
+                </p>
+              </div>
+
+              <AnprSparkline
+                points={anpr.monthlySeries}
+                latestResidents={anpr.venice.residents}
+                caption={r('anprTrendCaption', { date: formatIsoDateShort(anpr.date, locale) })}
+                locale={locale}
+              />
+            </div>
+
+            {/* Colonna destra: Dato ufficiale consolidato dal file .ods del Comune di Venezia */}
+            <div className="p-4 rounded-xl bg-[var(--ground)]/70 border border-[var(--rule)] flex flex-col justify-between gap-4">
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[var(--c-vaporetto)]/12 text-[var(--c-vaporetto)] border border-[var(--c-vaporetto)]/30">
+                    {r('odsOfficialBadge')}
+                  </span>
+                  <a
+                    href={DATA.files.zones}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--c-vaporetto)] hover:underline"
+                  >
+                    <span>{r('odsSourceLink')}</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+
+                <span className="text-xs font-mono uppercase tracking-wider text-[var(--ink-3)] mt-1">
+                  {r('odsCentreLabel')}
+                </span>
+
+                <div className="flex items-baseline gap-3 flex-wrap">
+                  <strong
+                    data-testid="official-ods-centre-number"
+                    className="text-3xl sm:text-4xl font-bold tabular-nums text-[var(--ink)] tracking-tight"
+                  >
+                    {formatInt(DATA.latest.historicCentre)}
+                  </strong>
+                  <span className="inline-flex items-center gap-1 text-xs font-mono tabular-nums px-2 py-0.5 rounded-md border bg-rose-500/10 text-rose-400 border-rose-500/25">
+                    <TrendingDown className="w-3 h-3 shrink-0" />
+                    {r('deltaYear', {
+                      delta: signedInt(DATA.latest.deltaHistoricCentre, locale),
+                      prevYear: DATA.referenceYear - 1,
+                      pct: signedPct(DATA.latest.deltaHistoricCentrePct, locale, 2),
+                    })}
+                  </span>
+                </div>
+
+                <p className="text-xs font-mono text-[var(--ink-3)]">
+                  {r('odsAsOf', { year: DATA.referenceYear })}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[var(--rule)]">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[10px] font-mono uppercase text-[var(--ink-3)]">{r('zoneEstuary')}</span>
+                  <strong className="text-sm sm:text-base font-mono font-bold tabular-nums text-[var(--ink)]">
+                    {formatInt(DATA.latest.estuary)}
+                  </strong>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[10px] font-mono uppercase text-[var(--ink-3)]">{r('zoneMainland')}</span>
+                  <strong className="text-sm sm:text-base font-mono font-bold tabular-nums text-[var(--ink)]">
+                    {formatInt(DATA.latest.mainland)}
+                  </strong>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[10px] font-mono uppercase text-[var(--ink-3)]">{r('zoneTotal')}</span>
+                  <strong className="text-sm sm:text-base font-mono font-bold tabular-nums text-[var(--ink)]">
+                    {formatInt(DATA.latest.municipality)}
+                  </strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Sezione 2: Grafico e dettaglio per sestiere (2001–2025) */}
         <section className="p-4 sm:p-6 rounded-2xl bg-[var(--surface)] border border-[var(--rule)] flex flex-col gap-5">
@@ -373,8 +651,10 @@ export const ResidentsCounterView: React.FC = () => {
             </div>
           </div>
 
-          {/* Chip interattive per isolare un sestiere o un'isola (attive dal 2001) */}
-          <div className={`flex flex-wrap gap-1.5 transition-opacity ${isMapPre2001 ? 'opacity-50' : 'opacity-100'}`}>
+          {/* Chip interattive per isolare un sestiere o un'isola (scorrevoli orizzontalmente su mobile) */}
+          <div
+            className={`flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto sm:overflow-visible -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-opacity ${isMapPre2001 ? 'opacity-50' : 'opacity-100'}`}
+          >
             {activeAreas.map((s) => {
               const color = colorForSestiere(s.id);
               const isSelected = !isMapPre2001 && selectedSestiereId === s.id;
@@ -390,7 +670,7 @@ export const ResidentsCounterView: React.FC = () => {
                     }
                     setSelectedSestiereId(isSelected ? null : s.id);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-all cursor-pointer ${isSelected
+                  className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-all cursor-pointer ${isSelected
                       ? 'bg-[var(--ground)] text-[var(--ink)] font-semibold shadow-sm'
                       : 'bg-[var(--ground)]/50 text-[var(--ink-2)] border-[var(--rule)] hover:text-[var(--ink)]'
                     } ${isDimmed ? 'opacity-50' : 'opacity-100'}`}
@@ -735,6 +1015,57 @@ export const ResidentsCounterView: React.FC = () => {
           </div>
         </footer>
       </main>
+    </div>
+  );
+};
+
+interface AnprSparklineProps {
+  points: AnprMonthlyPoint[];
+  latestResidents: number;
+  caption: string;
+  locale: string;
+}
+
+const AnprSparkline: React.FC<AnprSparklineProps> = ({ points, latestResidents, caption, locale }) => {
+  if (points.length < 2) return null;
+  const values = [...points.map((p) => p.residents), latestResidents];
+  const minVal = Math.min(...values);
+  const maxVal = Math.max(...values);
+  const span = Math.max(1, maxVal - minVal);
+  const W = 420;
+  const H = 56;
+  const PAD_X = 6;
+  const PAD_Y = 8;
+  const plotW = W - PAD_X * 2;
+  const plotH = H - PAD_Y * 2;
+
+  const coords = values.map((v, i) => {
+    const x = PAD_X + (i / (values.length - 1)) * plotW;
+    const y = PAD_Y + plotH - ((v - minVal) / span) * plotH;
+    return [x, y] as const;
+  });
+  const polyline = coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const [lastX, lastY] = coords[coords.length - 1];
+
+  return (
+    <div className="flex flex-col gap-1 pt-2 border-t border-[var(--rule)]">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-12 overflow-visible" role="img" aria-label={caption}>
+        <polyline
+          fill="none"
+          stroke="var(--c-vaporetto)"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          points={polyline}
+        />
+        <circle cx={lastX} cy={lastY} r="3.5" fill="var(--c-vaporetto)" />
+      </svg>
+      <div className="flex items-center justify-between text-[11px] font-mono text-[var(--ink-3)] gap-2">
+        <span>{caption}</span>
+        <span className="shrink-0 tabular-nums">
+          {minVal.toLocaleString(locale)} – {maxVal.toLocaleString(locale)}
+        </span>
+      </div>
     </div>
   );
 };
