@@ -26,18 +26,27 @@ describe('demographicMovement', () => {
     expect(csAll.net).toBe(csAll.totalImmigrants - csAll.totalEmigrants);
   });
 
-  it('calcola correttamente uscite, entrate e saldo netto dei flussi interni tra quartieri', () => {
+  it('calcola correttamente uscite, entrate e saldo netto dei flussi interni 2007-2025 (Totale, Maschi, Femmine)', () => {
+    expect(DEMOGRAPHIC_MOVEMENT.internalFlows.years[0]).toBe(2007);
+    expect(DEMOGRAPHIC_MOVEMENT.internalFlows.years[DEMOGRAPHIC_MOVEMENT.internalFlows.years.length - 1]).toBeGreaterThanOrEqual(2025);
+    expect(DEMOGRAPHIC_MOVEMENT.internalFlows.years.length).toBeGreaterThanOrEqual(19);
+
     const y2025 = DEMOGRAPHIC_MOVEMENT.internalFlows.byYear.find((y) => y.year === 2025);
     expect(y2025).toBeDefined();
-    const res = relationsForNode(y2025!, 'centro-storico');
-    const mestre = res.relations.find((r) => r.peer.id === 'mestre');
-    const lido = res.relations.find((r) => r.peer.id === 'lido');
+    const resAll = relationsForNode(y2025!, 'centro-storico', 'all');
+    const resM = relationsForNode(y2025!, 'centro-storico', 'm');
+    const resF = relationsForNode(y2025!, 'centro-storico', 'f');
+    expect(resM.totalOut + resF.totalOut).toBe(resAll.totalOut);
+    expect(resM.totalIn + resF.totalIn).toBe(resAll.totalIn);
+
+    const mestre = resAll.relations.find((r) => r.peer.id === 'mestre');
+    const lido = resAll.relations.find((r) => r.peer.id === 'lido');
     expect(mestre?.outCount).toBe(176);
     expect(mestre?.inCount).toBe(97);
     expect(mestre?.net).toBe(-79);
     expect(lido?.outCount).toBe(140);
     expect(lido?.inCount).toBe(79);
-    expect(res.net).toBeLessThan(0);
+    expect(resAll.net).toBeLessThan(0);
   });
 
   it('fornisce la geometria reale OSM in movimento-map.json per tutti gli 11 nodi', () => {

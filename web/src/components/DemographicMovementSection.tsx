@@ -19,6 +19,7 @@ import {
   relationsForNode,
   type DemographicZoneKey,
   type FlowNode,
+  type FlowSexFilter,
   type MigrationOriginKey,
 } from '@/lib/demographicMovement';
 import { type ResidentsMonthlyRecord } from '@/lib/residentsHistory';
@@ -228,6 +229,7 @@ const InternalFlowsPanel: React.FC<PanelCommonProps & { reducedMotion: boolean }
   const [yearIdx, setYearIdx] = useState(Math.max(0, years.length - 1));
   const [focusId, setFocusId] = useState<string>('centro-storico');
   const [directionMode, setDirectionMode] = useState<'both' | 'out' | 'in'>('both');
+  const [sexFilter, setSexFilter] = useState<FlowSexFilter>('all');
   const [playing, setPlaying] = useState(false);
   const [mapGeom, setMapGeom] = useState<MovementMapPayload | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -260,8 +262,8 @@ const InternalFlowsPanel: React.FC<PanelCommonProps & { reducedMotion: boolean }
     MOV.internalFlows.nodes.find((n) => n.id === focusId) ?? MOV.internalFlows.nodes[0];
 
   const { totalOut, totalIn, net, relations } = useMemo(
-    () => relationsForNode(activeYearData, focusNode.id),
-    [activeYearData, focusNode.id],
+    () => relationsForNode(activeYearData, focusNode.id, sexFilter),
+    [activeYearData, focusNode.id, sexFilter],
   );
 
   const mapW = mapGeom?.width ?? DEFAULT_MAP_W;
@@ -312,6 +314,24 @@ const InternalFlowsPanel: React.FC<PanelCommonProps & { reducedMotion: boolean }
         </p>
 
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <div className="inline-flex rounded-lg border border-[var(--rule)] bg-[var(--ground)]/70 p-0.5">
+            {(['all', 'm', 'f'] as const).map((sex) => (
+              <button
+                key={sex}
+                type="button"
+                aria-pressed={sexFilter === sex}
+                onClick={() => setSexFilter(sex)}
+                className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors cursor-pointer ${
+                  sexFilter === sex
+                    ? 'bg-[var(--c-motoscafo)]/20 text-[var(--c-motoscafo)] font-semibold'
+                    : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {m(`sex_${sex}`)}
+              </button>
+            ))}
+          </div>
+
           <div className="inline-flex rounded-lg border border-[var(--rule)] bg-[var(--ground)]/70 p-0.5">
             {(['both', 'out', 'in'] as const).map((mode) => (
               <button
@@ -695,19 +715,21 @@ const InternalFlowsPanel: React.FC<PanelCommonProps & { reducedMotion: boolean }
         ))}
       </div>
 
-      {focusNode.id === 'centro-storico' && (
-        <p className="text-xs text-[var(--ink-3)] leading-relaxed">
-          {m('flowsWithinCentreNote', {
-            year: activeYearData.year,
-            total: (
-              activeYearData.withinHistoricCentre.q1ToQ2 +
-              activeYearData.withinHistoricCentre.q2ToQ1
-            ).toLocaleString(locale),
-            q12: activeYearData.withinHistoricCentre.q1ToQ2.toLocaleString(locale),
-            q21: activeYearData.withinHistoricCentre.q2ToQ1.toLocaleString(locale),
-          })}
-        </p>
-      )}
+      {focusNode.id === 'centro-storico' && (() => {
+        const w = activeYearData.withinHistoricCentre;
+        const q12 = sexFilter === 'm' ? w.q1ToQ2M : sexFilter === 'f' ? w.q1ToQ2F : w.q1ToQ2;
+        const q21 = sexFilter === 'm' ? w.q2ToQ1M : sexFilter === 'f' ? w.q2ToQ1F : w.q2ToQ1;
+        return (
+          <p className="text-xs text-[var(--ink-3)] leading-relaxed">
+            {m('flowsWithinCentreNote', {
+              year: activeYearData.year,
+              total: (q12 + q21).toLocaleString(locale),
+              q12: q12.toLocaleString(locale),
+              q21: q21.toLocaleString(locale),
+            })}
+          </p>
+        );
+      })()}
     </div>
   );
 };

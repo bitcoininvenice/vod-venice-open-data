@@ -155,7 +155,7 @@ def first_ods_link(page_url: str, keyword: str | None = None) -> str:
     raise ValueError(f"Nessun file .ods trovato in {page_url}")
 
 
-def discover_internal_year_pages(min_year: int = 2015) -> list[tuple[int, str]]:
+def discover_internal_year_pages(min_year: int = 2007) -> list[tuple[int, str]]:
     html = fetch_text(INTERNI_URL, retries=2)
     found: dict[int, str] = {}
     for href, txt in re.findall(r'href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.IGNORECASE | re.DOTALL):
@@ -168,38 +168,39 @@ def discover_internal_year_pages(min_year: int = 2015) -> list[tuple[int, str]]:
     return sorted(found.items())
 
 
-def parse_internal_matrix(ods_bytes: bytes, year: int, file_url: str) -> dict | None:
+def discover_internal_sex_ods(page_url: str) -> dict[str, str]:
+    """Trova i 3 file .ods (total=T16, m=T14, f=T15) nella pagina annuale dei movimenti interni."""
+    html = fetch_text(page_url, retries=2)
+    out: dict[str, str] = {}
+    for href, txt in re.findall(r'href=["\']([^"\']+\.ods)["\'][^>]*>(.*?)</a>', html, re.IGNORECASE | re.DOTALL):
+        full = urllib.parse.urljoin(page_url, href)
+        low_u = urllib.parse.unquote(full).lower()
+        low_t = re.sub(r"<[^>]+>", "", txt).strip().lower()
+        if "t16" in low_u or "maschi e femmine" in low_u or "totale" in low_t:
+            out["all"] = full
+        elif "t14" in low_u or ("maschi" in low_u and "femmine" not in low_u) or "maschi" in low_t:
+            out["m"] = full
+        elif "t15" in low_u or ("femmine" in low_u and "maschi" not in low_u) or "femmine" in low_t:
+            out["f"] = full
+    return out
+
+
+def _extract_matrix_counts(ods_bytes: bytes) -> tuple[dict[tuple[str, str], int], int, int] | None:
     """
-    Matrice 12x12 cambi quartiere (B01_T16):
-      - Righe = DESTINAZIONE (quartieri 1,2,3,4,5,6,8,9,10,11,12,13)
-      - Colonne 2..13 = PROVENIENZA (stesso ordine)
-    Aggrega Q1+Q2 in 'centro-storico' e restituisce gli archi diretti from -> to.
+    Estrae i conteggi grezzi (orig_node, dest_node) -> count da una matrice 12x12 cambi quartiere:
+      - Righe con row[0] in QUARTER_ORDER e row[1] testuale = DESTINAZIONE
+      - Colonne 2..13 = PROVENIENZA (ordine QUARTER_ORDER: 1,2,3,4,5,6,8,9,10,11,12,13)
+    Compatibile con tutti gli anni 2007-2025 (sia con sia senza intestazione numerica).
     """
     sheets = parse_ods_sheets(ods_bytes, max_cols=30)
     first_sheet = next(iter(sheets.values()), [])
     if not first_sheet:
         return None
 
-    # Trova le colonne dei 12 quartieri nella riga di intestazione numerica (1, 2, 3, ..., 13)
-    col_quarters: list[tuple[int, int]] = []
-    for row in first_sheet[:8]:
-        nums = [to_int(c) for c in row]
-        # Cerca la sequenza contigua 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13
-        for start in range(max(0, len(nums) - 11)):
-            if nums[start : start + 12] == QUARTER_ORDER:
-                # Verifica offset: nelle righe dati c'è [n_q, nome_q, val_q1, val_q2, ...]
-                # Nella riga header spesso mancano le 2 colonne vuote iniziali o sono presenti: usiamo offset dinamico sulle righe dati
-                col_quarters = [(idx, q) for idx, q in enumerate(QUARTER_ORDER)]
-                break
-        if col_quarters:
-            break
-    if not col_quarters:
-        return None
-
     flows: dict[tuple[str, str], int] = {}
     q1_to_q2 = 0
     q2_to_q1 = 0
-    total_moves = 0
+    matched_rows = 0
 
     for row in first_sheet:
         if len(row) < 14:
@@ -207,9 +208,10 @@ def parse_internal_matrix(ods_bytes: bytes, year: int, file_url: str) -> dict | 
         dest_q = to_int(row[0])
         if dest_q not in QUARTER_TO_NODE:
             continue
-        # Controlla che row[1] sia il nome del quartiere (non un numero)
-        if re.fullmatch(r"\d+", row[1].strip()):
+        name_cell = row[1].strip()
+        if not name_cell or re.fullmatch(r"\d+", name_cell):
             continue
+        matched_rows += 1
         dest_node = QUARTER_TO_NODE[dest_q]
         for idx, orig_q in enumerate(QUARTER_ORDER):
             val = to_int(row[2 + idx])
@@ -225,21 +227,71 @@ def parse_internal_matrix(ods_bytes: bytes, year: int, file_url: str) -> dict | 
             if orig_node == dest_node:
                 continue
             flows[(orig_node, dest_node)] = flows.get((orig_node, dest_node), 0) + val
-            total_moves += val
 
-    if total_moves == 0:
+    if matched_rows < 10 or not flows:
         return None
+    return flows, q1_to_q2, q2_to_q1
 
-    # Serializza archi ordinati per volume decrescente
-    edges = [
-        {"from": orig, "to": dest, "count": cnt}
-        for (orig, dest), cnt in sorted(flows.items(), key=lambda kv: -kv[1])
-    ]
+
+def parse_internal_year(
+    year: int,
+    urls: dict[str, str],
+) -> dict | None:
+    """Scarica e unisce Totale (T16), Maschi (T14) e Femmine (T15) per un anno."""
+    all_url = urls.get("all")
+    if not all_url:
+        return None
+    res_all = _extract_matrix_counts(fetch_bytes(all_url, retries=2))
+    if not res_all:
+        return None
+    flows_all, q12_all, q21_all = res_all
+
+    flows_m: dict[tuple[str, str], int] = {}
+    flows_f: dict[tuple[str, str], int] = {}
+    q12_m = q21_m = q12_f = q21_f = 0
+
+    if "m" in urls:
+        res_m = _extract_matrix_counts(fetch_bytes(urls["m"], retries=2))
+        if res_m:
+            flows_m, q12_m, q21_m = res_m
+    if "f" in urls:
+        res_f = _extract_matrix_counts(fetch_bytes(urls["f"], retries=2))
+        if res_f:
+            flows_f, q12_f, q21_f = res_f
+
+    all_keys = set(flows_all.keys()) | set(flows_m.keys()) | set(flows_f.keys())
+    edges = []
+    total_moves = 0
+    total_m = 0
+    total_f = 0
+    for orig, dest in all_keys:
+        cnt = flows_all.get((orig, dest), 0)
+        mv = flows_m.get((orig, dest), 0)
+        fv = flows_f.get((orig, dest), 0)
+        if cnt <= 0:
+            cnt = mv + fv
+        if cnt <= 0:
+            continue
+        edges.append({"from": orig, "to": dest, "count": cnt, "m": mv, "f": fv})
+        total_moves += cnt
+        total_m += mv
+        total_f += fv
+
+    edges.sort(key=lambda e: -e["count"])
     return {
         "year": year,
-        "fileUrl": file_url,
+        "fileUrl": all_url,
         "totalInterNodeMoves": total_moves,
-        "withinHistoricCentre": {"q1ToQ2": q1_to_q2, "q2ToQ1": q2_to_q1},
+        "totalMaleMoves": total_m,
+        "totalFemaleMoves": total_f,
+        "withinHistoricCentre": {
+            "q1ToQ2": q12_all,
+            "q2ToQ1": q21_all,
+            "q1ToQ2M": q12_m,
+            "q2ToQ1M": q21_m,
+            "q1ToQ2F": q12_f,
+            "q2ToQ1F": q21_f,
+        },
         "edges": edges,
     }
 
@@ -505,25 +557,22 @@ def main() -> int:
         age_year_match = re.search(r"(\d{4})", imm_url)
         age_year = int(age_year_match.group(1)) if age_year_match else common_years[-1]
 
-        logging.info("Scarico matrici cambi quartiere 2015-2025...")
-        year_pages = discover_internal_year_pages(min_year=2015)
+        logging.info("Scarico matrici cambi quartiere 2007-2025 (Totale, Maschi, Femmine)...")
+        year_pages = discover_internal_year_pages(min_year=2007)
         internal_matrices: list[dict] = []
         for yr, page_url in year_pages:
             try:
-                ods_url = first_ods_link(page_url, "maschi%20e%20femmine")
-            except ValueError:
-                try:
-                    ods_url = first_ods_link(page_url, "t16")
-                except ValueError:
-                    try:
-                        ods_url = first_ods_link(page_url)
-                    except ValueError:
-                        continue
-            try:
-                rec = parse_internal_matrix(fetch_bytes(ods_url, retries=2), yr, ods_url)
+                sex_urls = discover_internal_sex_ods(page_url)
+                rec = parse_internal_year(yr, sex_urls)
                 if rec:
                     internal_matrices.append(rec)
-                    logging.info("  Anno %d: %d spostamenti tra zone", yr, rec["totalInterNodeMoves"])
+                    logging.info(
+                        "  Anno %d: %d spostamenti (M=%d, F=%d)",
+                        yr,
+                        rec["totalInterNodeMoves"],
+                        rec["totalMaleMoves"],
+                        rec["totalFemaleMoves"],
+                    )
             except Exception as exc:  # noqa: BLE001
                 logging.warning("  Anno %d saltato (%s)", yr, exc)
 

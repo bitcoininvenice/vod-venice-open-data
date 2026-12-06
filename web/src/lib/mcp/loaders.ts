@@ -437,6 +437,8 @@ export const MCP_LOADERS: Record<string, () => Promise<LoadedDataset>> = {
             to: nodeNames[e.to] ?? e.to,
             name: `${nodeNames[e.from] ?? e.from} -> ${nodeNames[e.to] ?? e.to}`,
             residents: e.count,
+            male: e.m,
+            female: e.f,
           }))
         : []),
       ...(['historicCentre', 'estuary', 'mainland', 'municipality'] as const).flatMap((zone) =>
