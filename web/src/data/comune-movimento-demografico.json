@@ -1,0 +1,6035 @@
+{
+  "generatedAt": "2026-12-06T14:56:49+00:00",
+  "sourceUrl": "https://www.comune.venezia.it/it/content/movimento-demografico",
+  "files": {
+    "naturalBalance": "https://www.comune.venezia.it/sites/comune.venezia.it/files/page/files/B02_T23_ST_Saldo%20naturale_2000_2025.ods",
+    "migrationBalance": "https://www.comune.venezia.it/sites/comune.venezia.it/files/page/files/B02_T24_ST_Saldo%20migratorio%202000_2025.ods",
+    "immigrantsByAge": "https://www.comune.venezia.it/sites/comune.venezia.it/files/page/files/B01_T08_IMMIGRATI_PROVENIENZE_2025.ods",
+    "emigrantsByAge": "https://www.comune.venezia.it/sites/comune.venezia.it/files/page/files/B01_T08_EMIGRATI_DESTINAZIONE_2025.ods",
+    "internalMovesIndex": "https://www.comune.venezia.it/it/content/movimenti-interni-al-comune"
+  },
+  "balanceYears": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "balances": {
+    "historicCentre": [
+      {
+        "year": 2000,
+        "births": 498,
+        "deaths": 1111,
+        "naturalBalance": -613,
+        "immigrants": 1234,
+        "emigrants": 1030,
+        "migrationBalance": 204,
+        "totalBalance": -409
+      },
+      {
+        "year": 2001,
+        "births": 505,
+        "deaths": 1037,
+        "naturalBalance": -532,
+        "immigrants": 1185,
+        "emigrants": 1053,
+        "migrationBalance": 132,
+        "totalBalance": -400
+      },
+      {
+        "year": 2002,
+        "births": 486,
+        "deaths": 990,
+        "naturalBalance": -504,
+        "immigrants": 1226,
+        "emigrants": 1868,
+        "migrationBalance": -642,
+        "totalBalance": -1146
+      },
+      {
+        "year": 2003,
+        "births": 478,
+        "deaths": 985,
+        "naturalBalance": -507,
+        "immigrants": 1856,
+        "emigrants": 1144,
+        "migrationBalance": 712,
+        "totalBalance": 205
+      },
+      {
+        "year": 2004,
+        "births": 481,
+        "deaths": 983,
+        "naturalBalance": -502,
+        "immigrants": 1426,
+        "emigrants": 1007,
+        "migrationBalance": 419,
+        "totalBalance": -83
+      },
+      {
+        "year": 2005,
+        "births": 460,
+        "deaths": 904,
+        "naturalBalance": -444,
+        "immigrants": 1179,
+        "emigrants": 1242,
+        "migrationBalance": -63,
+        "totalBalance": -507
+      },
+      {
+        "year": 2006,
+        "births": 448,
+        "deaths": 918,
+        "naturalBalance": -470,
+        "immigrants": 1465,
+        "emigrants": 1153,
+        "migrationBalance": 312,
+        "totalBalance": -158
+      },
+      {
+        "year": 2007,
+        "births": 440,
+        "deaths": 911,
+        "naturalBalance": -471,
+        "immigrants": 1405,
+        "emigrants": 1182,
+        "migrationBalance": 223,
+        "totalBalance": -248
+      },
+      {
+        "year": 2008,
+        "births": 456,
+        "deaths": 887,
+        "naturalBalance": -431,
+        "immigrants": 1484,
+        "emigrants": 1071,
+        "migrationBalance": 413,
+        "totalBalance": -18
+      },
+      {
+        "year": 2009,
+        "births": 435,
+        "deaths": 872,
+        "naturalBalance": -437,
+        "immigrants": 1456,
+        "emigrants": 1070,
+        "migrationBalance": 386,
+        "totalBalance": -51
+      },
+      {
+        "year": 2010,
+        "births": 406,
+        "deaths": 891,
+        "naturalBalance": -485,
+        "immigrants": 1417,
+        "emigrants": 954,
+        "migrationBalance": 463,
+        "totalBalance": -22
+      },
+      {
+        "year": 2011,
+        "births": 421,
+        "deaths": 899,
+        "naturalBalance": -478,
+        "immigrants": 1187,
+        "emigrants": 972,
+        "migrationBalance": 215,
+        "totalBalance": -263
+      },
+      {
+        "year": 2012,
+        "births": 364,
+        "deaths": 880,
+        "naturalBalance": -516,
+        "immigrants": 1316,
+        "emigrants": 1269,
+        "migrationBalance": 47,
+        "totalBalance": -469
+      },
+      {
+        "year": 2013,
+        "births": 330,
+        "deaths": 878,
+        "naturalBalance": -548,
+        "immigrants": 1167,
+        "emigrants": 1865,
+        "migrationBalance": -698,
+        "totalBalance": -1246
+      },
+      {
+        "year": 2014,
+        "births": 363,
+        "deaths": 866,
+        "naturalBalance": -503,
+        "immigrants": 1210,
+        "emigrants": 875,
+        "migrationBalance": 335,
+        "totalBalance": -168
+      },
+      {
+        "year": 2015,
+        "births": 332,
+        "deaths": 783,
+        "naturalBalance": -451,
+        "immigrants": 983,
+        "emigrants": 924,
+        "migrationBalance": 59,
+        "totalBalance": -392
+      },
+      {
+        "year": 2016,
+        "births": 283,
+        "deaths": 817,
+        "naturalBalance": -534,
+        "immigrants": 1039,
+        "emigrants": 970,
+        "migrationBalance": 69,
+        "totalBalance": -465
+      },
+      {
+        "year": 2017,
+        "births": 291,
+        "deaths": 839,
+        "naturalBalance": -548,
+        "immigrants": 1030,
+        "emigrants": 991,
+        "migrationBalance": 39,
+        "totalBalance": -509
+      },
+      {
+        "year": 2018,
+        "births": 566,
+        "deaths": 1131,
+        "naturalBalance": -565,
+        "immigrants": 1069,
+        "emigrants": 958,
+        "migrationBalance": 111,
+        "totalBalance": -454
+      },
+      {
+        "year": 2019,
+        "births": 289,
+        "deaths": 839,
+        "naturalBalance": -550,
+        "immigrants": 1077,
+        "emigrants": 960,
+        "migrationBalance": 117,
+        "totalBalance": -433
+      },
+      {
+        "year": 2020,
+        "births": 240,
+        "deaths": 896,
+        "naturalBalance": -656,
+        "immigrants": 1028,
+        "emigrants": 1018,
+        "migrationBalance": 10,
+        "totalBalance": -646
+      },
+      {
+        "year": 2021,
+        "births": 236,
+        "deaths": 837,
+        "naturalBalance": -601,
+        "immigrants": 1153,
+        "emigrants": 993,
+        "migrationBalance": 160,
+        "totalBalance": -441
+      },
+      {
+        "year": 2022,
+        "births": 207,
+        "deaths": 814,
+        "naturalBalance": -607,
+        "immigrants": 1233,
+        "emigrants": 1040,
+        "migrationBalance": 193,
+        "totalBalance": -414
+      },
+      {
+        "year": 2023,
+        "births": 226,
+        "deaths": 731,
+        "naturalBalance": -505,
+        "immigrants": 1178,
+        "emigrants": 935,
+        "migrationBalance": 243,
+        "totalBalance": -262
+      },
+      {
+        "year": 2024,
+        "births": 208,
+        "deaths": 773,
+        "naturalBalance": -565,
+        "immigrants": 1203,
+        "emigrants": 993,
+        "migrationBalance": 210,
+        "totalBalance": -355
+      },
+      {
+        "year": 2025,
+        "births": 209,
+        "deaths": 689,
+        "naturalBalance": -480,
+        "immigrants": 1031,
+        "emigrants": 1096,
+        "migrationBalance": -65,
+        "totalBalance": -545
+      }
+    ],
+    "estuary": [
+      {
+        "year": 2000,
+        "births": 240,
+        "deaths": 409,
+        "naturalBalance": -169,
+        "immigrants": 335,
+        "emigrants": 507,
+        "migrationBalance": -172,
+        "totalBalance": -341
+      },
+      {
+        "year": 2001,
+        "births": 253,
+        "deaths": 373,
+        "naturalBalance": -120,
+        "immigrants": 305,
+        "emigrants": 430,
+        "migrationBalance": -125,
+        "totalBalance": -245
+      },
+      {
+        "year": 2002,
+        "births": 249,
+        "deaths": 429,
+        "naturalBalance": -180,
+        "immigrants": 316,
+        "emigrants": 559,
+        "migrationBalance": -243,
+        "totalBalance": -423
+      },
+      {
+        "year": 2003,
+        "births": 274,
+        "deaths": 442,
+        "naturalBalance": -168,
+        "immigrants": 450,
+        "emigrants": 401,
+        "migrationBalance": 49,
+        "totalBalance": -119
+      },
+      {
+        "year": 2004,
+        "births": 216,
+        "deaths": 385,
+        "naturalBalance": -169,
+        "immigrants": 312,
+        "emigrants": 439,
+        "migrationBalance": -127,
+        "totalBalance": -296
+      },
+      {
+        "year": 2005,
+        "births": 231,
+        "deaths": 399,
+        "naturalBalance": -168,
+        "immigrants": 317,
+        "emigrants": 517,
+        "migrationBalance": -200,
+        "totalBalance": -368
+      },
+      {
+        "year": 2006,
+        "births": 231,
+        "deaths": 427,
+        "naturalBalance": -196,
+        "immigrants": 320,
+        "emigrants": 463,
+        "migrationBalance": -143,
+        "totalBalance": -339
+      },
+      {
+        "year": 2007,
+        "births": 201,
+        "deaths": 426,
+        "naturalBalance": -225,
+        "immigrants": 425,
+        "emigrants": 374,
+        "migrationBalance": 51,
+        "totalBalance": -174
+      },
+      {
+        "year": 2008,
+        "births": 200,
+        "deaths": 464,
+        "naturalBalance": -264,
+        "immigrants": 451,
+        "emigrants": 397,
+        "migrationBalance": 54,
+        "totalBalance": -210
+      },
+      {
+        "year": 2009,
+        "births": 166,
+        "deaths": 401,
+        "naturalBalance": -235,
+        "immigrants": 401,
+        "emigrants": 354,
+        "migrationBalance": 47,
+        "totalBalance": -188
+      },
+      {
+        "year": 2010,
+        "births": 193,
+        "deaths": 448,
+        "naturalBalance": -255,
+        "immigrants": 392,
+        "emigrants": 338,
+        "migrationBalance": 54,
+        "totalBalance": -201
+      },
+      {
+        "year": 2011,
+        "births": 183,
+        "deaths": 436,
+        "naturalBalance": -253,
+        "immigrants": 408,
+        "emigrants": 393,
+        "migrationBalance": 15,
+        "totalBalance": -238
+      },
+      {
+        "year": 2012,
+        "births": 143,
+        "deaths": 449,
+        "naturalBalance": -306,
+        "immigrants": 328,
+        "emigrants": 343,
+        "migrationBalance": -15,
+        "totalBalance": -321
+      },
+      {
+        "year": 2013,
+        "births": 166,
+        "deaths": 402,
+        "naturalBalance": -236,
+        "immigrants": 288,
+        "emigrants": 486,
+        "migrationBalance": -198,
+        "totalBalance": -434
+      },
+      {
+        "year": 2014,
+        "births": 152,
+        "deaths": 390,
+        "naturalBalance": -238,
+        "immigrants": 329,
+        "emigrants": 380,
+        "migrationBalance": -51,
+        "totalBalance": -289
+      },
+      {
+        "year": 2015,
+        "births": 152,
+        "deaths": 462,
+        "naturalBalance": -310,
+        "immigrants": 296,
+        "emigrants": 359,
+        "migrationBalance": -63,
+        "totalBalance": -373
+      },
+      {
+        "year": 2016,
+        "births": 154,
+        "deaths": 466,
+        "naturalBalance": -312,
+        "immigrants": 318,
+        "emigrants": 377,
+        "migrationBalance": -59,
+        "totalBalance": -371
+      },
+      {
+        "year": 2017,
+        "births": 157,
+        "deaths": 435,
+        "naturalBalance": -278,
+        "immigrants": 309,
+        "emigrants": 339,
+        "migrationBalance": -30,
+        "totalBalance": -308
+      },
+      {
+        "year": 2018,
+        "births": 270,
+        "deaths": 435,
+        "naturalBalance": -165,
+        "immigrants": 323,
+        "emigrants": 337,
+        "migrationBalance": -14,
+        "totalBalance": -179
+      },
+      {
+        "year": 2019,
+        "births": 145,
+        "deaths": 412,
+        "naturalBalance": -267,
+        "immigrants": 331,
+        "emigrants": 337,
+        "migrationBalance": -6,
+        "totalBalance": -273
+      },
+      {
+        "year": 2020,
+        "births": 118,
+        "deaths": 485,
+        "naturalBalance": -367,
+        "immigrants": 292,
+        "emigrants": 344,
+        "migrationBalance": -52,
+        "totalBalance": -419
+      },
+      {
+        "year": 2021,
+        "births": 106,
+        "deaths": 453,
+        "naturalBalance": -347,
+        "immigrants": 307,
+        "emigrants": 432,
+        "migrationBalance": -125,
+        "totalBalance": -472
+      },
+      {
+        "year": 2022,
+        "births": 117,
+        "deaths": 448,
+        "naturalBalance": -331,
+        "immigrants": 341,
+        "emigrants": 360,
+        "migrationBalance": -19,
+        "totalBalance": -350
+      },
+      {
+        "year": 2023,
+        "births": 104,
+        "deaths": 398,
+        "naturalBalance": -294,
+        "immigrants": 357,
+        "emigrants": 372,
+        "migrationBalance": -15,
+        "totalBalance": -309
+      },
+      {
+        "year": 2024,
+        "births": 100,
+        "deaths": 412,
+        "naturalBalance": -312,
+        "immigrants": 315,
+        "emigrants": 352,
+        "migrationBalance": -37,
+        "totalBalance": -349
+      },
+      {
+        "year": 2025,
+        "births": 91,
+        "deaths": 401,
+        "naturalBalance": -310,
+        "immigrants": 253,
+        "emigrants": 408,
+        "migrationBalance": -155,
+        "totalBalance": -465
+      }
+    ],
+    "mainland": [
+      {
+        "year": 2000,
+        "births": 1462,
+        "deaths": 1839,
+        "naturalBalance": -377,
+        "immigrants": 3338,
+        "emigrants": 4148,
+        "migrationBalance": -810,
+        "totalBalance": -1187
+      },
+      {
+        "year": 2001,
+        "births": 1418,
+        "deaths": 1843,
+        "naturalBalance": -425,
+        "immigrants": 3472,
+        "emigrants": 3602,
+        "migrationBalance": -130,
+        "totalBalance": -555
+      },
+      {
+        "year": 2002,
+        "births": 1308,
+        "deaths": 1935,
+        "naturalBalance": -627,
+        "immigrants": 3720,
+        "emigrants": 4934,
+        "migrationBalance": -1214,
+        "totalBalance": -1841
+      },
+      {
+        "year": 2003,
+        "births": 1397,
+        "deaths": 2041,
+        "naturalBalance": -644,
+        "immigrants": 5387,
+        "emigrants": 3924,
+        "migrationBalance": 1463,
+        "totalBalance": 819
+      },
+      {
+        "year": 2004,
+        "births": 1413,
+        "deaths": 1939,
+        "naturalBalance": -526,
+        "immigrants": 4800,
+        "emigrants": 4307,
+        "migrationBalance": 493,
+        "totalBalance": -33
+      },
+      {
+        "year": 2005,
+        "births": 1390,
+        "deaths": 1921,
+        "naturalBalance": -498,
+        "immigrants": 4496,
+        "emigrants": 4561,
+        "migrationBalance": -65,
+        "totalBalance": -563
+      },
+      {
+        "year": 2006,
+        "births": 1437,
+        "deaths": 1920,
+        "naturalBalance": -471,
+        "immigrants": 4885,
+        "emigrants": 4751,
+        "migrationBalance": 134,
+        "totalBalance": -337
+      },
+      {
+        "year": 2007,
+        "births": 1453,
+        "deaths": 1973,
+        "naturalBalance": -485,
+        "immigrants": 5580,
+        "emigrants": 4538,
+        "migrationBalance": 1042,
+        "totalBalance": 557
+      },
+      {
+        "year": 2008,
+        "births": 1391,
+        "deaths": 2069,
+        "naturalBalance": -624,
+        "immigrants": 6555,
+        "emigrants": 4544,
+        "migrationBalance": 2011,
+        "totalBalance": 1387
+      },
+      {
+        "year": 2009,
+        "births": 1517,
+        "deaths": 2011,
+        "naturalBalance": -490,
+        "immigrants": 5941,
+        "emigrants": 4505,
+        "migrationBalance": 1436,
+        "totalBalance": 946
+      },
+      {
+        "year": 2010,
+        "births": 1408,
+        "deaths": 2086,
+        "naturalBalance": -634,
+        "immigrants": 5807,
+        "emigrants": 4803,
+        "migrationBalance": 1004,
+        "totalBalance": 370
+      },
+      {
+        "year": 2011,
+        "births": 1453,
+        "deaths": 2148,
+        "naturalBalance": -615,
+        "immigrants": 5521,
+        "emigrants": 4620,
+        "migrationBalance": 901,
+        "totalBalance": 286
+      },
+      {
+        "year": 2012,
+        "births": 1423,
+        "deaths": 2127,
+        "naturalBalance": -625,
+        "immigrants": 5247,
+        "emigrants": 5215,
+        "migrationBalance": 32,
+        "totalBalance": -593
+      },
+      {
+        "year": 2013,
+        "births": 1337,
+        "deaths": 2291,
+        "naturalBalance": -954,
+        "immigrants": 4701,
+        "emigrants": 6301,
+        "migrationBalance": -1600,
+        "totalBalance": -2554
+      },
+      {
+        "year": 2014,
+        "births": 1254,
+        "deaths": 2136,
+        "naturalBalance": -882,
+        "immigrants": 5107,
+        "emigrants": 4116,
+        "migrationBalance": 991,
+        "totalBalance": 109
+      },
+      {
+        "year": 2015,
+        "births": 1262,
+        "deaths": 2305,
+        "naturalBalance": -1043,
+        "immigrants": 4912,
+        "emigrants": 4331,
+        "migrationBalance": 581,
+        "totalBalance": -462
+      },
+      {
+        "year": 2016,
+        "births": 1222,
+        "deaths": 2155,
+        "naturalBalance": -933,
+        "immigrants": 5082,
+        "emigrants": 4760,
+        "migrationBalance": 322,
+        "totalBalance": -611
+      },
+      {
+        "year": 2017,
+        "births": 1208,
+        "deaths": 2212,
+        "naturalBalance": -1004,
+        "immigrants": 5547,
+        "emigrants": 4310,
+        "migrationBalance": 1237,
+        "totalBalance": 233
+      },
+      {
+        "year": 2018,
+        "births": 272,
+        "deaths": 345,
+        "naturalBalance": -73,
+        "immigrants": 5376,
+        "emigrants": 4566,
+        "migrationBalance": 810,
+        "totalBalance": 737
+      },
+      {
+        "year": 2019,
+        "births": 1159,
+        "deaths": 2136,
+        "naturalBalance": -977,
+        "immigrants": 5330,
+        "emigrants": 4870,
+        "migrationBalance": 460,
+        "totalBalance": -517
+      },
+      {
+        "year": 2020,
+        "births": 1267,
+        "deaths": 2619,
+        "naturalBalance": -1352,
+        "immigrants": 4342,
+        "emigrants": 5076,
+        "migrationBalance": -734,
+        "totalBalance": -2086
+      },
+      {
+        "year": 2021,
+        "births": 1224,
+        "deaths": 2398,
+        "naturalBalance": -1174,
+        "immigrants": 5407,
+        "emigrants": 4616,
+        "migrationBalance": 791,
+        "totalBalance": -383
+      },
+      {
+        "year": 2022,
+        "births": 1180,
+        "deaths": 2424,
+        "naturalBalance": -1244,
+        "immigrants": 5154,
+        "emigrants": 4822,
+        "migrationBalance": 332,
+        "totalBalance": -912
+      },
+      {
+        "year": 2023,
+        "births": 1219,
+        "deaths": 2084,
+        "naturalBalance": -865,
+        "immigrants": 5419,
+        "emigrants": 4817,
+        "migrationBalance": 602,
+        "totalBalance": -263
+      },
+      {
+        "year": 2024,
+        "births": 1114,
+        "deaths": 2245,
+        "naturalBalance": -1131,
+        "immigrants": 5892,
+        "emigrants": 4596,
+        "migrationBalance": 1296,
+        "totalBalance": 165
+      },
+      {
+        "year": 2025,
+        "births": 1116,
+        "deaths": 2284,
+        "naturalBalance": -1168,
+        "immigrants": 6348,
+        "emigrants": 4677,
+        "migrationBalance": 1671,
+        "totalBalance": 503
+      }
+    ],
+    "municipality": [
+      {
+        "year": 2000,
+        "births": 2200,
+        "deaths": 3359,
+        "naturalBalance": -1159,
+        "immigrants": 4907,
+        "emigrants": 5685,
+        "migrationBalance": -778,
+        "totalBalance": -1937
+      },
+      {
+        "year": 2001,
+        "births": 2176,
+        "deaths": 3253,
+        "naturalBalance": -1077,
+        "immigrants": 4962,
+        "emigrants": 5085,
+        "migrationBalance": -123,
+        "totalBalance": -1200
+      },
+      {
+        "year": 2002,
+        "births": 2043,
+        "deaths": 3354,
+        "naturalBalance": -1311,
+        "immigrants": 5262,
+        "emigrants": 7361,
+        "migrationBalance": -2099,
+        "totalBalance": -3410
+      },
+      {
+        "year": 2003,
+        "births": 2149,
+        "deaths": 3468,
+        "naturalBalance": -1319,
+        "immigrants": 7693,
+        "emigrants": 5469,
+        "migrationBalance": 2224,
+        "totalBalance": 905
+      },
+      {
+        "year": 2004,
+        "births": 2110,
+        "deaths": 3307,
+        "naturalBalance": -1197,
+        "immigrants": 6538,
+        "emigrants": 5753,
+        "migrationBalance": 785,
+        "totalBalance": -412
+      },
+      {
+        "year": 2005,
+        "births": 2081,
+        "deaths": 3224,
+        "naturalBalance": -1110,
+        "immigrants": 5992,
+        "emigrants": 6320,
+        "migrationBalance": -328,
+        "totalBalance": -1438
+      },
+      {
+        "year": 2006,
+        "births": 2116,
+        "deaths": 3265,
+        "naturalBalance": -1137,
+        "immigrants": 6670,
+        "emigrants": 6367,
+        "migrationBalance": 303,
+        "totalBalance": -834
+      },
+      {
+        "year": 2007,
+        "births": 2094,
+        "deaths": 3310,
+        "naturalBalance": -1181,
+        "immigrants": 7410,
+        "emigrants": 6094,
+        "migrationBalance": 1316,
+        "totalBalance": 135
+      },
+      {
+        "year": 2008,
+        "births": 2047,
+        "deaths": 3420,
+        "naturalBalance": -1319,
+        "immigrants": 8490,
+        "emigrants": 6012,
+        "migrationBalance": 2478,
+        "totalBalance": 1159
+      },
+      {
+        "year": 2009,
+        "births": 2118,
+        "deaths": 3284,
+        "naturalBalance": -1162,
+        "immigrants": 7798,
+        "emigrants": 5929,
+        "migrationBalance": 1869,
+        "totalBalance": 707
+      },
+      {
+        "year": 2010,
+        "births": 2007,
+        "deaths": 3425,
+        "naturalBalance": -1374,
+        "immigrants": 7616,
+        "emigrants": 6095,
+        "migrationBalance": 1521,
+        "totalBalance": 147
+      },
+      {
+        "year": 2011,
+        "births": 2057,
+        "deaths": 3483,
+        "naturalBalance": -1346,
+        "immigrants": 7116,
+        "emigrants": 5985,
+        "migrationBalance": 1131,
+        "totalBalance": -215
+      },
+      {
+        "year": 2012,
+        "births": 1930,
+        "deaths": 3456,
+        "naturalBalance": -1447,
+        "immigrants": 6891,
+        "emigrants": 6827,
+        "migrationBalance": 64,
+        "totalBalance": -1383
+      },
+      {
+        "year": 2013,
+        "births": 1833,
+        "deaths": 3571,
+        "naturalBalance": -1738,
+        "immigrants": 6156,
+        "emigrants": 8652,
+        "migrationBalance": -2496,
+        "totalBalance": -4234
+      },
+      {
+        "year": 2014,
+        "births": 1769,
+        "deaths": 3392,
+        "naturalBalance": -1623,
+        "immigrants": 6646,
+        "emigrants": 5371,
+        "migrationBalance": 1275,
+        "totalBalance": -348
+      },
+      {
+        "year": 2015,
+        "births": 1746,
+        "deaths": 3550,
+        "naturalBalance": -1804,
+        "immigrants": 6191,
+        "emigrants": 5614,
+        "migrationBalance": 577,
+        "totalBalance": -1227
+      },
+      {
+        "year": 2016,
+        "births": 1659,
+        "deaths": 3438,
+        "naturalBalance": -1779,
+        "immigrants": 6439,
+        "emigrants": 6107,
+        "migrationBalance": 332,
+        "totalBalance": -1447
+      },
+      {
+        "year": 2017,
+        "births": 1656,
+        "deaths": 3486,
+        "naturalBalance": -1830,
+        "immigrants": 6886,
+        "emigrants": 5640,
+        "migrationBalance": 1246,
+        "totalBalance": -584
+      },
+      {
+        "year": 2018,
+        "births": 1659,
+        "deaths": 3367,
+        "naturalBalance": -1708,
+        "immigrants": 6768,
+        "emigrants": 5861,
+        "migrationBalance": 907,
+        "totalBalance": -801
+      },
+      {
+        "year": 2019,
+        "births": 1593,
+        "deaths": 3387,
+        "naturalBalance": -1794,
+        "immigrants": 6738,
+        "emigrants": 6167,
+        "migrationBalance": 571,
+        "totalBalance": -1223
+      },
+      {
+        "year": 2020,
+        "births": 1625,
+        "deaths": 4000,
+        "naturalBalance": -2375,
+        "immigrants": 5662,
+        "emigrants": 6438,
+        "migrationBalance": -776,
+        "totalBalance": -3151
+      },
+      {
+        "year": 2021,
+        "births": 1566,
+        "deaths": 3688,
+        "naturalBalance": -2122,
+        "immigrants": 6867,
+        "emigrants": 6041,
+        "migrationBalance": 826,
+        "totalBalance": -1296
+      },
+      {
+        "year": 2022,
+        "births": 1504,
+        "deaths": 3686,
+        "naturalBalance": -2182,
+        "immigrants": 6728,
+        "emigrants": 6222,
+        "migrationBalance": 506,
+        "totalBalance": -1676
+      },
+      {
+        "year": 2023,
+        "births": 1549,
+        "deaths": 3213,
+        "naturalBalance": -1664,
+        "immigrants": 6954,
+        "emigrants": 6124,
+        "migrationBalance": 830,
+        "totalBalance": -834
+      },
+      {
+        "year": 2024,
+        "births": 1422,
+        "deaths": 3430,
+        "naturalBalance": -2008,
+        "immigrants": 7410,
+        "emigrants": 5941,
+        "migrationBalance": 1469,
+        "totalBalance": -539
+      },
+      {
+        "year": 2025,
+        "births": 1416,
+        "deaths": 3374,
+        "naturalBalance": -1958,
+        "immigrants": 7632,
+        "emigrants": 6181,
+        "migrationBalance": 1451,
+        "totalBalance": -507
+      }
+    ]
+  },
+  "ageMigration": {
+    "year": 2025,
+    "ageBands": [
+      "0–4",
+      "05–09",
+      "10–14",
+      "15–19",
+      "20–24",
+      "25–29",
+      "30–34",
+      "35–39",
+      "40–44",
+      "45–49",
+      "50–54",
+      "55–59",
+      "60–64",
+      "65–69",
+      "70–74",
+      "75–79",
+      "80–84",
+      "85–89",
+      "90+"
+    ],
+    "byOrigin": {
+      "all": {
+        "historicCentre": {
+          "immigrants": [
+            33,
+            24,
+            29,
+            30,
+            57,
+            148,
+            124,
+            88,
+            60,
+            60,
+            56,
+            65,
+            55,
+            48,
+            26,
+            20,
+            16,
+            6,
+            2
+          ],
+          "emigrants": [
+            38,
+            21,
+            16,
+            19,
+            60,
+            136,
+            130,
+            81,
+            73,
+            54,
+            53,
+            52,
+            55,
+            52,
+            31,
+            27,
+            34,
+            25,
+            19
+          ],
+          "totalImmigrants": 947,
+          "totalEmigrants": 976,
+          "net": -29
+        },
+        "estuary": {
+          "immigrants": [
+            10,
+            3,
+            6,
+            10,
+            30,
+            25,
+            22,
+            17,
+            9,
+            12,
+            19,
+            25,
+            17,
+            16,
+            6,
+            3,
+            3,
+            2,
+            1
+          ],
+          "emigrants": [
+            11,
+            9,
+            7,
+            18,
+            29,
+            52,
+            46,
+            21,
+            17,
+            20,
+            23,
+            23,
+            20,
+            14,
+            15,
+            12,
+            3,
+            5,
+            8
+          ],
+          "totalImmigrants": 236,
+          "totalEmigrants": 353,
+          "net": -117
+        },
+        "mainland": {
+          "immigrants": [
+            272,
+            230,
+            188,
+            283,
+            631,
+            1022,
+            783,
+            612,
+            425,
+            294,
+            212,
+            154,
+            125,
+            100,
+            62,
+            48,
+            36,
+            34,
+            29
+          ],
+          "emigrants": [
+            210,
+            138,
+            109,
+            134,
+            231,
+            605,
+            553,
+            408,
+            275,
+            218,
+            241,
+            204,
+            174,
+            150,
+            92,
+            71,
+            51,
+            47,
+            32
+          ],
+          "totalImmigrants": 5540,
+          "totalEmigrants": 3943,
+          "net": 1597
+        },
+        "municipality": {
+          "immigrants": [
+            315,
+            257,
+            223,
+            323,
+            718,
+            1195,
+            929,
+            717,
+            494,
+            366,
+            287,
+            244,
+            197,
+            164,
+            94,
+            71,
+            55,
+            42,
+            32
+          ],
+          "emigrants": [
+            259,
+            168,
+            132,
+            171,
+            320,
+            793,
+            729,
+            510,
+            365,
+            292,
+            317,
+            279,
+            249,
+            216,
+            138,
+            110,
+            88,
+            77,
+            59
+          ],
+          "totalImmigrants": 6723,
+          "totalEmigrants": 5272,
+          "net": 1451
+        }
+      },
+      "abroad": {
+        "historicCentre": {
+          "immigrants": [
+            11,
+            13,
+            18,
+            12,
+            15,
+            52,
+            40,
+            30,
+            23,
+            23,
+            16,
+            23,
+            14,
+            22,
+            9,
+            5,
+            8,
+            1,
+            1
+          ],
+          "emigrants": [
+            5,
+            1,
+            6,
+            5,
+            16,
+            40,
+            19,
+            19,
+            17,
+            13,
+            14,
+            11,
+            7,
+            15,
+            7,
+            3,
+            2,
+            0,
+            0
+          ],
+          "totalImmigrants": 336,
+          "totalEmigrants": 200,
+          "net": 136
+        },
+        "estuary": {
+          "immigrants": [
+            2,
+            2,
+            5,
+            5,
+            9,
+            12,
+            12,
+            4,
+            4,
+            7,
+            7,
+            5,
+            3,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "emigrants": [
+            2,
+            1,
+            3,
+            2,
+            9,
+            12,
+            3,
+            5,
+            3,
+            4,
+            3,
+            1,
+            3,
+            3,
+            5,
+            1,
+            0,
+            0,
+            0
+          ],
+          "totalImmigrants": 79,
+          "totalEmigrants": 60,
+          "net": 19
+        },
+        "mainland": {
+          "immigrants": [
+            128,
+            157,
+            130,
+            192,
+            371,
+            539,
+            338,
+            294,
+            210,
+            126,
+            66,
+            36,
+            24,
+            26,
+            16,
+            8,
+            2,
+            1,
+            0
+          ],
+          "emigrants": [
+            17,
+            26,
+            19,
+            29,
+            35,
+            87,
+            53,
+            57,
+            42,
+            44,
+            30,
+            18,
+            20,
+            41,
+            17,
+            5,
+            5,
+            2,
+            0
+          ],
+          "totalImmigrants": 2664,
+          "totalEmigrants": 547,
+          "net": 2117
+        },
+        "municipality": {
+          "immigrants": [
+            141,
+            172,
+            153,
+            209,
+            395,
+            603,
+            390,
+            328,
+            237,
+            156,
+            89,
+            64,
+            41,
+            49,
+            25,
+            13,
+            11,
+            2,
+            1
+          ],
+          "emigrants": [
+            24,
+            28,
+            28,
+            36,
+            60,
+            139,
+            75,
+            81,
+            62,
+            61,
+            47,
+            30,
+            30,
+            59,
+            29,
+            9,
+            7,
+            2,
+            0
+          ],
+          "totalImmigrants": 3079,
+          "totalEmigrants": 807,
+          "net": 2272
+        }
+      },
+      "italy": {
+        "historicCentre": {
+          "immigrants": [
+            22,
+            11,
+            11,
+            18,
+            42,
+            96,
+            84,
+            58,
+            37,
+            37,
+            40,
+            42,
+            41,
+            26,
+            17,
+            15,
+            8,
+            5,
+            1
+          ],
+          "emigrants": [
+            33,
+            20,
+            10,
+            14,
+            44,
+            96,
+            111,
+            62,
+            56,
+            41,
+            39,
+            41,
+            48,
+            37,
+            24,
+            24,
+            32,
+            25,
+            19
+          ],
+          "totalImmigrants": 611,
+          "totalEmigrants": 776,
+          "net": -165
+        },
+        "estuary": {
+          "immigrants": [
+            8,
+            1,
+            1,
+            5,
+            21,
+            13,
+            10,
+            13,
+            5,
+            5,
+            12,
+            20,
+            14,
+            15,
+            6,
+            3,
+            2,
+            2,
+            1
+          ],
+          "emigrants": [
+            9,
+            8,
+            4,
+            16,
+            20,
+            40,
+            43,
+            16,
+            14,
+            16,
+            20,
+            22,
+            17,
+            11,
+            10,
+            11,
+            3,
+            5,
+            8
+          ],
+          "totalImmigrants": 157,
+          "totalEmigrants": 293,
+          "net": -136
+        },
+        "mainland": {
+          "immigrants": [
+            144,
+            73,
+            58,
+            91,
+            260,
+            483,
+            445,
+            318,
+            215,
+            168,
+            146,
+            118,
+            101,
+            74,
+            46,
+            40,
+            34,
+            33,
+            29
+          ],
+          "emigrants": [
+            193,
+            112,
+            90,
+            105,
+            196,
+            518,
+            500,
+            351,
+            233,
+            174,
+            211,
+            186,
+            154,
+            109,
+            75,
+            66,
+            46,
+            45,
+            32
+          ],
+          "totalImmigrants": 2876,
+          "totalEmigrants": 3396,
+          "net": -520
+        },
+        "municipality": {
+          "immigrants": [
+            174,
+            85,
+            70,
+            114,
+            323,
+            592,
+            539,
+            389,
+            257,
+            210,
+            198,
+            180,
+            156,
+            115,
+            69,
+            58,
+            44,
+            40,
+            31
+          ],
+          "emigrants": [
+            235,
+            140,
+            104,
+            135,
+            260,
+            654,
+            654,
+            429,
+            303,
+            231,
+            270,
+            249,
+            219,
+            157,
+            109,
+            101,
+            81,
+            75,
+            59
+          ],
+          "totalImmigrants": 3644,
+          "totalEmigrants": 4465,
+          "net": -821
+        }
+      },
+      "region": {
+        "historicCentre": {
+          "immigrants": [
+            6,
+            1,
+            5,
+            11,
+            15,
+            43,
+            36,
+            31,
+            10,
+            14,
+            15,
+            22,
+            21,
+            10,
+            7,
+            8,
+            4,
+            5,
+            1
+          ],
+          "emigrants": [
+            18,
+            16,
+            4,
+            5,
+            22,
+            53,
+            52,
+            36,
+            29,
+            16,
+            19,
+            18,
+            31,
+            21,
+            19,
+            16,
+            21,
+            15,
+            14
+          ],
+          "totalImmigrants": 265,
+          "totalEmigrants": 425,
+          "net": -160
+        },
+        "estuary": {
+          "immigrants": [
+            5,
+            1,
+            1,
+            3,
+            8,
+            8,
+            3,
+            7,
+            3,
+            4,
+            8,
+            11,
+            8,
+            11,
+            5,
+            2,
+            1,
+            2,
+            1
+          ],
+          "emigrants": [
+            7,
+            6,
+            2,
+            9,
+            14,
+            26,
+            29,
+            11,
+            12,
+            10,
+            12,
+            15,
+            8,
+            6,
+            9,
+            7,
+            1,
+            5,
+            6
+          ],
+          "totalImmigrants": 92,
+          "totalEmigrants": 195,
+          "net": -103
+        },
+        "mainland": {
+          "immigrants": [
+            97,
+            49,
+            42,
+            60,
+            107,
+            230,
+            234,
+            177,
+            119,
+            111,
+            105,
+            91,
+            76,
+            52,
+            30,
+            25,
+            26,
+            23,
+            25
+          ],
+          "emigrants": [
+            149,
+            84,
+            84,
+            89,
+            146,
+            351,
+            362,
+            257,
+            182,
+            130,
+            168,
+            160,
+            126,
+            90,
+            60,
+            52,
+            40,
+            40,
+            32
+          ],
+          "totalImmigrants": 1679,
+          "totalEmigrants": 2602,
+          "net": -923
+        },
+        "municipality": {
+          "immigrants": [
+            108,
+            51,
+            48,
+            74,
+            130,
+            281,
+            273,
+            215,
+            132,
+            129,
+            128,
+            124,
+            105,
+            73,
+            42,
+            35,
+            31,
+            30,
+            27
+          ],
+          "emigrants": [
+            174,
+            106,
+            90,
+            103,
+            182,
+            430,
+            443,
+            304,
+            223,
+            156,
+            199,
+            193,
+            165,
+            117,
+            88,
+            75,
+            62,
+            60,
+            52
+          ],
+          "totalImmigrants": 2036,
+          "totalEmigrants": 3222,
+          "net": -1186
+        }
+      },
+      "province": {
+        "historicCentre": {
+          "immigrants": [
+            2,
+            1,
+            1,
+            4,
+            6,
+            15,
+            11,
+            11,
+            5,
+            5,
+            3,
+            11,
+            6,
+            4,
+            0,
+            1,
+            2,
+            4,
+            1
+          ],
+          "emigrants": [
+            7,
+            7,
+            2,
+            3,
+            11,
+            22,
+            18,
+            15,
+            12,
+            5,
+            11,
+            11,
+            14,
+            7,
+            8,
+            6,
+            7,
+            8,
+            8
+          ],
+          "totalImmigrants": 93,
+          "totalEmigrants": 182,
+          "net": -89
+        },
+        "estuary": {
+          "immigrants": [
+            2,
+            0,
+            0,
+            2,
+            2,
+            5,
+            1,
+            2,
+            3,
+            0,
+            3,
+            3,
+            4,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1
+          ],
+          "emigrants": [
+            3,
+            5,
+            1,
+            7,
+            7,
+            14,
+            19,
+            5,
+            9,
+            6,
+            8,
+            9,
+            3,
+            4,
+            3,
+            5,
+            1,
+            3,
+            3
+          ],
+          "totalImmigrants": 34,
+          "totalEmigrants": 115,
+          "net": -81
+        },
+        "mainland": {
+          "immigrants": [
+            64,
+            30,
+            32,
+            41,
+            70,
+            121,
+            126,
+            108,
+            74,
+            80,
+            73,
+            61,
+            43,
+            32,
+            22,
+            16,
+            17,
+            16,
+            14
+          ],
+          "emigrants": [
+            96,
+            60,
+            58,
+            69,
+            104,
+            242,
+            214,
+            162,
+            130,
+            94,
+            120,
+            108,
+            80,
+            70,
+            40,
+            38,
+            25,
+            27,
+            29
+          ],
+          "totalImmigrants": 1040,
+          "totalEmigrants": 1766,
+          "net": -726
+        },
+        "municipality": {
+          "immigrants": [
+            68,
+            31,
+            33,
+            47,
+            78,
+            141,
+            138,
+            121,
+            82,
+            85,
+            79,
+            75,
+            53,
+            37,
+            23,
+            18,
+            20,
+            22,
+            16
+          ],
+          "emigrants": [
+            106,
+            72,
+            61,
+            79,
+            122,
+            278,
+            251,
+            182,
+            151,
+            105,
+            139,
+            128,
+            97,
+            81,
+            51,
+            49,
+            33,
+            38,
+            40
+          ],
+          "totalImmigrants": 1167,
+          "totalEmigrants": 2063,
+          "net": -896
+        }
+      }
+    }
+  },
+  "internalFlows": {
+    "nodes": [
+      {
+        "id": "centro-storico",
+        "name": "Centro Storico",
+        "zone": "centre",
+        "quarters": [
+          1,
+          2
+        ],
+        "lat": 45.4378,
+        "lon": 12.3326
+      },
+      {
+        "id": "lido",
+        "name": "Lido",
+        "zone": "estuary",
+        "quarters": [
+          3
+        ],
+        "lat": 45.405,
+        "lon": 12.369
+      },
+      {
+        "id": "pellestrina",
+        "name": "Pellestrina",
+        "zone": "estuary",
+        "quarters": [
+          4
+        ],
+        "lat": 45.28,
+        "lon": 12.306
+      },
+      {
+        "id": "murano",
+        "name": "Murano e S. Erasmo",
+        "zone": "estuary",
+        "quarters": [
+          5
+        ],
+        "lat": 45.4585,
+        "lon": 12.356
+      },
+      {
+        "id": "burano",
+        "name": "Burano e Mazzorbo",
+        "zone": "estuary",
+        "quarters": [
+          6
+        ],
+        "lat": 45.4855,
+        "lon": 12.417
+      },
+      {
+        "id": "favaro",
+        "name": "Favaro e Campalto",
+        "zone": "mainland",
+        "quarters": [
+          8
+        ],
+        "lat": 45.507,
+        "lon": 12.288
+      },
+      {
+        "id": "carpenedo",
+        "name": "Carpenedo e Bissuola",
+        "zone": "mainland",
+        "quarters": [
+          9
+        ],
+        "lat": 45.506,
+        "lon": 12.248
+      },
+      {
+        "id": "mestre",
+        "name": "Mestre Centro",
+        "zone": "mainland",
+        "quarters": [
+          10
+        ],
+        "lat": 45.49,
+        "lon": 12.238
+      },
+      {
+        "id": "zelarino",
+        "name": "Zelarino e Cipressina",
+        "zone": "mainland",
+        "quarters": [
+          11
+        ],
+        "lat": 45.505,
+        "lon": 12.203
+      },
+      {
+        "id": "chirignago",
+        "name": "Chirignago e Gazzera",
+        "zone": "mainland",
+        "quarters": [
+          12
+        ],
+        "lat": 45.485,
+        "lon": 12.198
+      },
+      {
+        "id": "marghera",
+        "name": "Marghera e Malcontenta",
+        "zone": "mainland",
+        "quarters": [
+          13
+        ],
+        "lat": 45.466,
+        "lon": 12.216
+      }
+    ],
+    "years": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "byYear": [
+      {
+        "year": 2018,
+        "fileUrl": "https://www.comune.venezia.it/sites/comune.venezia.it/files/immagini/statistica/B01_T16-CAMBI%20QUARTIERE-MASCHI%20E%20FEMMINE_2018.ods",
+        "totalInterNodeMoves": 4429,
+        "withinHistoricCentre": {
+          "q1ToQ2": 161,
+          "q2ToQ1": 171
+        },
+        "edges": [
+          {
+            "from": "mestre",
+            "to": "carpenedo",
+            "count": 381
+          },
+          {
+            "from": "carpenedo",
+            "to": "mestre",
+            "count": 264
+          },
+          {
+            "from": "centro-storico",
+            "to": "mestre",
+            "count": 262
+          },
+          {
+            "from": "marghera",
+            "to": "mestre",
+            "count": 222
+          },
+          {
+            "from": "centro-storico",
+            "to": "lido",
+            "count": 207
+          },
+          {
+            "from": "mestre",
+            "to": "chirignago",
+            "count": 189
+          },
+          {
+            "from": "mestre",
+            "to": "marghera",
+            "count": 177
+          },
+          {
+            "from": "carpenedo",
+            "to": "favaro",
+            "count": 176
+          },
+          {
+            "from": "mestre",
+            "to": "zelarino",
+            "count": 132
+          },
+          {
+            "from": "favaro",
+            "to": "carpenedo",
+            "count": 120
+          },
+          {
+            "from": "chirignago",
+            "to": "mestre",
+            "count": 119
+          },
+          {
+            "from": "lido",
+            "to": "centro-storico",
+            "count": 104
+          },
+          {
+            "from": "mestre",
+            "to": "centro-storico",
+            "count": 104
+          },
+          {
+            "from": "centro-storico",
+            "to": "carpenedo",
+            "count": 102
+          },
+          {
+            "from": "mestre",
+            "to": "favaro",
+            "count": 99
+          },
+          {
+            "from": "favaro",
+            "to": "mestre",
+            "count": 88
+          },
+          {
+            "from": "marghera",
+            "to": "chirignago",
+            "count": 85
+          },
+          {
+            "from": "carpenedo",
+            "to": "zelarino",
+            "count": 84
+          },
+          {
+            "from": "zelarino",
+            "to": "mestre",
+            "count": 78
+          },
+          {
+            "from": "centro-storico",
+            "to": "marghera",
+            "count": 77
+          },
+          {
+            "from": "chirignago",
+            "to": "marghera",
+            "count": 76
+          },
+          {
+            "from": "marghera",
+            "to": "carpenedo",
+            "count": 70
+          },
+          {
+            "from": "carpenedo",
+            "to": "chirignago",
+            "count": 70
+          },
+          {
+            "from": "carpenedo",
+            "to": "centro-storico",
+            "count": 68
+          },
+          {
+            "from": "carpenedo",
+            "to": "marghera",
+            "count": 67
+          },
+          {
+            "from": "centro-storico",
+            "to": "favaro",
+            "count": 63
+          },
+          {
+            "from": "chirignago",
+            "to": "carpenedo",
+            "count": 57
+          },
+          {
+            "from": "zelarino",
+            "to": "carpenedo",
+            "count": 53
+          },
+          {
+            "from": "lido",
+            "to": "mestre",
+            "count": 45
+          },
+          {
+            "from": "murano",
+            "to": "centro-storico",
+            "count": 44
+          },
+          {
+            "from": "chirignago",
+            "to": "zelarino",
+            "count": 44
+          },
+          {
+            "from": "favaro",
+            "to": "chirignago",
+            "count": 42
+          },
+          {
+            "from": "centro-storico",
+            "to": "chirignago",
+            "count": 37
+          },
+          {
+            "from": "favaro",
+            "to": "marghera",
+            "count": 36
+          },
+          {
+            "from": "marghera",
+            "to": "favaro",
+            "count": 33
+          },
+          {
+            "from": "favaro",
+            "to": "zelarino",
+            "count": 33
+          },
+          {
+            "from": "chirignago",
+            "to": "favaro",
+            "count": 32
+          },
+          {
+            "from": "marghera",
+            "to": "centro-storico",
+            "count": 31
+          },
+          {
+            "from": "zelarino",
+            "to": "marghera",
+            "count": 31
+          },
+          {
+            "from": "zelarino",
+            "to": "chirignago",
+            "count": 30
+          },
+          {
+            "from": "zelarino",
+            "to": "favaro",
+            "count": 25
+          },
+          {
+            "from": "chirignago",
+            "to": "centro-storico",
+            "count": 24
+          },
+          {
+            "from": "centro-storico",
+            "to": "murano",
+            "count": 24
+          },
+          {
+            "from": "lido",
+            "to": "carpenedo",
+            "count": 24
+          },
+          {
+            "from": "marghera",
+            "to": "zelarino",
+            "count": 23
+          },
+          {
+            "from": "centro-storico",
+            "to": "zelarino",
+            "count": 22
+          },
+          {
+            "from": "favaro",
+            "to": "centro-storico",
+            "count": 21
+          },
+          {
+            "from": "mestre",
+            "to": "lido",
+            "count": 18
+          },
+          {
+            "from": "pellestrina",
+            "to": "lido",
+            "count": 17
+          },
+          {
+            "from": "carpenedo",
+            "to": "lido",
+            "count": 14
+          },
+          {
+            "from": "lido",
+            "to": "marghera",
+            "count": 12
+          },
+          {
+            "from": "lido",
+            "to": "chirignago",
+            "count": 11
+          },
+          {
+            "from": "centro-storico",
+            "to": "pellestrina",
+            "count": 10
+          },
+          {
+            "from": "lido",
+            "to": "favaro",
+            "count": 10
+          },
+          {
+            "from": "murano",
+            "to": "mestre",
+            "count": 10
+          },
+          {
+            "from": "marghera",
+            "to": "lido",
+            "count": 8
+          },
+          {
+            "from": "centro-storico",
+            "to": "burano",
+            "count": 8
+          },
+          {
+            "from": "burano",
+            "to": "centro-storico",
+            "count": 7
+          },
+          {
+            "from": "zelarino",
+            "to": "centro-storico",
+            "count": 7
+          },
+          {
+            "from": "lido",
+            "to": "pellestrina",
+            "count": 7
+          },
+          {
+            "from": "mestre",
+            "to": "murano",
+            "count": 7
+          },
+          {
+            "from": "murano",
+            "to": "favaro",
+            "count": 6
+          },
+          {
+            "from": "lido",
+            "to": "zelarino",
+            "count": 6
+          },
+          {
+            "from": "zelarino",
+            "to": "murano",
+            "count": 5
+          },
+          {
+            "from": "marghera",
+            "to": "murano",
+            "count": 5
+          },
+          {
+            "from": "pellestrina",
+            "to": "mestre",
+            "count": 5
+          },
+          {
+            "from": "pellestrina",
+            "to": "centro-storico",
+            "count": 4
+          },
+          {
+            "from": "carpenedo",
+            "to": "murano",
+            "count": 4
+          },
+          {
+            "from": "chirignago",
+            "to": "murano",
+            "count": 4
+          },
+          {
+            "from": "murano",
+            "to": "lido",
+            "count": 3
+          },
+          {
+            "from": "chirignago",
+            "to": "pellestrina",
+            "count": 3
+          },
+          {
+            "from": "marghera",
+            "to": "pellestrina",
+            "count": 3
+          },
+          {
+            "from": "lido",
+            "to": "murano",
+            "count": 3
+          },
+          {
+            "from": "favaro",
+            "to": "murano",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "carpenedo",
+            "count": 3
+          },
+          {
+            "from": "burano",
+            "to": "mestre",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "chirignago",
+            "count": 3
+          },
+          {
+            "from": "favaro",
+            "to": "lido",
+            "count": 2
+          },
+          {
+            "from": "chirignago",
+            "to": "lido",
+            "count": 2
+          },
+          {
+            "from": "favaro",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "mestre",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "burano",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "pellestrina",
+            "to": "favaro",
+            "count": 2
+          },
+          {
+            "from": "pellestrina",
+            "to": "carpenedo",
+            "count": 2
+          },
+          {
+            "from": "burano",
+            "to": "carpenedo",
+            "count": 2
+          },
+          {
+            "from": "murano",
+            "to": "marghera",
+            "count": 2
+          },
+          {
+            "from": "burano",
+            "to": "lido",
+            "count": 1
+          },
+          {
+            "from": "zelarino",
+            "to": "lido",
+            "count": 1
+          },
+          {
+            "from": "zelarino",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "mestre",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "marghera",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "pellestrina",
+            "to": "zelarino",
+            "count": 1
+          },
+          {
+            "from": "murano",
+            "to": "zelarino",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "year": 2019,
+        "fileUrl": "https://www.comune.venezia.it/sites/comune.venezia.it/files/immagini/statistica/B01_T16-CAMBI%20QUARTIERE-MASCHI%20E%20FEMMINE_2019.ods",
+        "totalInterNodeMoves": 4448,
+        "withinHistoricCentre": {
+          "q1ToQ2": 178,
+          "q2ToQ1": 185
+        },
+        "edges": [
+          {
+            "from": "mestre",
+            "to": "carpenedo",
+            "count": 317
+          },
+          {
+            "from": "carpenedo",
+            "to": "mestre",
+            "count": 294
+          },
+          {
+            "from": "centro-storico",
+            "to": "mestre",
+            "count": 230
+          },
+          {
+            "from": "mestre",
+            "to": "marghera",
+            "count": 208
+          },
+          {
+            "from": "marghera",
+            "to": "mestre",
+            "count": 204
+          },
+          {
+            "from": "mestre",
+            "to": "chirignago",
+            "count": 190
+          },
+          {
+            "from": "centro-storico",
+            "to": "lido",
+            "count": 189
+          },
+          {
+            "from": "mestre",
+            "to": "favaro",
+            "count": 154
+          },
+          {
+            "from": "carpenedo",
+            "to": "favaro",
+            "count": 137
+          },
+          {
+            "from": "marghera",
+            "to": "chirignago",
+            "count": 133
+          },
+          {
+            "from": "favaro",
+            "to": "carpenedo",
+            "count": 126
+          },
+          {
+            "from": "mestre",
+            "to": "zelarino",
+            "count": 126
+          },
+          {
+            "from": "chirignago",
+            "to": "mestre",
+            "count": 125
+          },
+          {
+            "from": "carpenedo",
+            "to": "chirignago",
+            "count": 120
+          },
+          {
+            "from": "centro-storico",
+            "to": "carpenedo",
+            "count": 114
+          },
+          {
+            "from": "favaro",
+            "to": "mestre",
+            "count": 111
+          },
+          {
+            "from": "mestre",
+            "to": "centro-storico",
+            "count": 90
+          },
+          {
+            "from": "carpenedo",
+            "to": "zelarino",
+            "count": 86
+          },
+          {
+            "from": "zelarino",
+            "to": "mestre",
+            "count": 83
+          },
+          {
+            "from": "chirignago",
+            "to": "marghera",
+            "count": 81
+          },
+          {
+            "from": "lido",
+            "to": "centro-storico",
+            "count": 69
+          },
+          {
+            "from": "favaro",
+            "to": "marghera",
+            "count": 68
+          },
+          {
+            "from": "chirignago",
+            "to": "carpenedo",
+            "count": 66
+          },
+          {
+            "from": "marghera",
+            "to": "carpenedo",
+            "count": 64
+          },
+          {
+            "from": "carpenedo",
+            "to": "marghera",
+            "count": 58
+          },
+          {
+            "from": "zelarino",
+            "to": "carpenedo",
+            "count": 57
+          },
+          {
+            "from": "centro-storico",
+            "to": "marghera",
+            "count": 53
+          },
+          {
+            "from": "centro-storico",
+            "to": "favaro",
+            "count": 49
+          },
+          {
+            "from": "centro-storico",
+            "to": "chirignago",
+            "count": 48
+          },
+          {
+            "from": "marghera",
+            "to": "centro-storico",
+            "count": 42
+          },
+          {
+            "from": "carpenedo",
+            "to": "centro-storico",
+            "count": 40
+          },
+          {
+            "from": "centro-storico",
+            "to": "murano",
+            "count": 40
+          },
+          {
+            "from": "favaro",
+            "to": "chirignago",
+            "count": 40
+          },
+          {
+            "from": "murano",
+            "to": "centro-storico",
+            "count": 36
+          },
+          {
+            "from": "mestre",
+            "to": "lido",
+            "count": 36
+          },
+          {
+            "from": "marghera",
+            "to": "zelarino",
+            "count": 36
+          },
+          {
+            "from": "marghera",
+            "to": "favaro",
+            "count": 32
+          },
+          {
+            "from": "lido",
+            "to": "carpenedo",
+            "count": 28
+          },
+          {
+            "from": "favaro",
+            "to": "zelarino",
+            "count": 28
+          },
+          {
+            "from": "zelarino",
+            "to": "chirignago",
+            "count": 28
+          },
+          {
+            "from": "chirignago",
+            "to": "favaro",
+            "count": 27
+          },
+          {
+            "from": "chirignago",
+            "to": "centro-storico",
+            "count": 23
+          },
+          {
+            "from": "centro-storico",
+            "to": "zelarino",
+            "count": 23
+          },
+          {
+            "from": "lido",
+            "to": "mestre",
+            "count": 21
+          },
+          {
+            "from": "chirignago",
+            "to": "zelarino",
+            "count": 21
+          },
+          {
+            "from": "favaro",
+            "to": "centro-storico",
+            "count": 18
+          },
+          {
+            "from": "lido",
+            "to": "favaro",
+            "count": 18
+          },
+          {
+            "from": "zelarino",
+            "to": "centro-storico",
+            "count": 16
+          },
+          {
+            "from": "marghera",
+            "to": "lido",
+            "count": 15
+          },
+          {
+            "from": "murano",
+            "to": "mestre",
+            "count": 15
+          },
+          {
+            "from": "zelarino",
+            "to": "favaro",
+            "count": 13
+          },
+          {
+            "from": "zelarino",
+            "to": "marghera",
+            "count": 13
+          },
+          {
+            "from": "chirignago",
+            "to": "lido",
+            "count": 11
+          },
+          {
+            "from": "centro-storico",
+            "to": "pellestrina",
+            "count": 10
+          },
+          {
+            "from": "mestre",
+            "to": "pellestrina",
+            "count": 10
+          },
+          {
+            "from": "centro-storico",
+            "to": "burano",
+            "count": 10
+          },
+          {
+            "from": "lido",
+            "to": "pellestrina",
+            "count": 9
+          },
+          {
+            "from": "lido",
+            "to": "chirignago",
+            "count": 9
+          },
+          {
+            "from": "burano",
+            "to": "centro-storico",
+            "count": 8
+          },
+          {
+            "from": "carpenedo",
+            "to": "lido",
+            "count": 7
+          },
+          {
+            "from": "zelarino",
+            "to": "pellestrina",
+            "count": 7
+          },
+          {
+            "from": "murano",
+            "to": "carpenedo",
+            "count": 7
+          },
+          {
+            "from": "pellestrina",
+            "to": "lido",
+            "count": 6
+          },
+          {
+            "from": "zelarino",
+            "to": "lido",
+            "count": 6
+          },
+          {
+            "from": "mestre",
+            "to": "murano",
+            "count": 6
+          },
+          {
+            "from": "murano",
+            "to": "chirignago",
+            "count": 6
+          },
+          {
+            "from": "murano",
+            "to": "favaro",
+            "count": 5
+          },
+          {
+            "from": "burano",
+            "to": "mestre",
+            "count": 5
+          },
+          {
+            "from": "pellestrina",
+            "to": "centro-storico",
+            "count": 4
+          },
+          {
+            "from": "murano",
+            "to": "lido",
+            "count": 4
+          },
+          {
+            "from": "burano",
+            "to": "murano",
+            "count": 4
+          },
+          {
+            "from": "chirignago",
+            "to": "murano",
+            "count": 4
+          },
+          {
+            "from": "mestre",
+            "to": "burano",
+            "count": 4
+          },
+          {
+            "from": "murano",
+            "to": "marghera",
+            "count": 4
+          },
+          {
+            "from": "favaro",
+            "to": "lido",
+            "count": 3
+          },
+          {
+            "from": "favaro",
+            "to": "murano",
+            "count": 3
+          },
+          {
+            "from": "chirignago",
+            "to": "burano",
+            "count": 3
+          },
+          {
+            "from": "pellestrina",
+            "to": "mestre",
+            "count": 3
+          },
+          {
+            "from": "lido",
+            "to": "zelarino",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "carpenedo",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "lido",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "pellestrina",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "carpenedo",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "marghera",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "burano",
+            "to": "carpenedo",
+            "count": 2
+          },
+          {
+            "from": "murano",
+            "to": "zelarino",
+            "count": 2
+          },
+          {
+            "from": "pellestrina",
+            "to": "chirignago",
+            "count": 2
+          },
+          {
+            "from": "lido",
+            "to": "marghera",
+            "count": 2
+          },
+          {
+            "from": "pellestrina",
+            "to": "marghera",
+            "count": 2
+          },
+          {
+            "from": "burano",
+            "to": "lido",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "favaro",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "zelarino",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "lido",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "murano",
+            "to": "burano",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "year": 2020,
+        "fileUrl": "https://www.comune.venezia.it/sites/comune.venezia.it/files/immagini/statistica/B01_T16-CAMBI%20QUARTIERE-MASCHI%20E%20FEMMINE_2020.ods",
+        "totalInterNodeMoves": 4036,
+        "withinHistoricCentre": {
+          "q1ToQ2": 158,
+          "q2ToQ1": 178
+        },
+        "edges": [
+          {
+            "from": "mestre",
+            "to": "carpenedo",
+            "count": 362
+          },
+          {
+            "from": "carpenedo",
+            "to": "mestre",
+            "count": 258
+          },
+          {
+            "from": "mestre",
+            "to": "chirignago",
+            "count": 227
+          },
+          {
+            "from": "centro-storico",
+            "to": "lido",
+            "count": 173
+          },
+          {
+            "from": "centro-storico",
+            "to": "mestre",
+            "count": 165
+          },
+          {
+            "from": "mestre",
+            "to": "marghera",
+            "count": 159
+          },
+          {
+            "from": "carpenedo",
+            "to": "favaro",
+            "count": 147
+          },
+          {
+            "from": "favaro",
+            "to": "carpenedo",
+            "count": 132
+          },
+          {
+            "from": "marghera",
+            "to": "mestre",
+            "count": 123
+          },
+          {
+            "from": "lido",
+            "to": "centro-storico",
+            "count": 121
+          },
+          {
+            "from": "centro-storico",
+            "to": "carpenedo",
+            "count": 121
+          },
+          {
+            "from": "mestre",
+            "to": "zelarino",
+            "count": 121
+          },
+          {
+            "from": "chirignago",
+            "to": "mestre",
+            "count": 116
+          },
+          {
+            "from": "marghera",
+            "to": "chirignago",
+            "count": 103
+          },
+          {
+            "from": "mestre",
+            "to": "centro-storico",
+            "count": 99
+          },
+          {
+            "from": "carpenedo",
+            "to": "chirignago",
+            "count": 88
+          },
+          {
+            "from": "mestre",
+            "to": "favaro",
+            "count": 85
+          },
+          {
+            "from": "carpenedo",
+            "to": "zelarino",
+            "count": 81
+          },
+          {
+            "from": "centro-storico",
+            "to": "marghera",
+            "count": 76
+          },
+          {
+            "from": "chirignago",
+            "to": "marghera",
+            "count": 74
+          },
+          {
+            "from": "marghera",
+            "to": "carpenedo",
+            "count": 73
+          },
+          {
+            "from": "zelarino",
+            "to": "mestre",
+            "count": 66
+          },
+          {
+            "from": "carpenedo",
+            "to": "marghera",
+            "count": 66
+          },
+          {
+            "from": "favaro",
+            "to": "mestre",
+            "count": 62
+          },
+          {
+            "from": "favaro",
+            "to": "marghera",
+            "count": 56
+          },
+          {
+            "from": "chirignago",
+            "to": "zelarino",
+            "count": 52
+          },
+          {
+            "from": "centro-storico",
+            "to": "favaro",
+            "count": 46
+          },
+          {
+            "from": "carpenedo",
+            "to": "centro-storico",
+            "count": 45
+          },
+          {
+            "from": "chirignago",
+            "to": "carpenedo",
+            "count": 41
+          },
+          {
+            "from": "zelarino",
+            "to": "chirignago",
+            "count": 41
+          },
+          {
+            "from": "lido",
+            "to": "mestre",
+            "count": 40
+          },
+          {
+            "from": "chirignago",
+            "to": "favaro",
+            "count": 38
+          },
+          {
+            "from": "marghera",
+            "to": "centro-storico",
+            "count": 33
+          },
+          {
+            "from": "zelarino",
+            "to": "carpenedo",
+            "count": 33
+          },
+          {
+            "from": "centro-storico",
+            "to": "chirignago",
+            "count": 32
+          },
+          {
+            "from": "marghera",
+            "to": "favaro",
+            "count": 31
+          },
+          {
+            "from": "favaro",
+            "to": "zelarino",
+            "count": 28
+          },
+          {
+            "from": "centro-storico",
+            "to": "murano",
+            "count": 26
+          },
+          {
+            "from": "murano",
+            "to": "centro-storico",
+            "count": 23
+          },
+          {
+            "from": "marghera",
+            "to": "zelarino",
+            "count": 23
+          },
+          {
+            "from": "mestre",
+            "to": "lido",
+            "count": 21
+          },
+          {
+            "from": "favaro",
+            "to": "centro-storico",
+            "count": 20
+          },
+          {
+            "from": "lido",
+            "to": "carpenedo",
+            "count": 20
+          },
+          {
+            "from": "centro-storico",
+            "to": "zelarino",
+            "count": 20
+          },
+          {
+            "from": "carpenedo",
+            "to": "lido",
+            "count": 18
+          },
+          {
+            "from": "zelarino",
+            "to": "favaro",
+            "count": 17
+          },
+          {
+            "from": "favaro",
+            "to": "chirignago",
+            "count": 17
+          },
+          {
+            "from": "zelarino",
+            "to": "centro-storico",
+            "count": 15
+          },
+          {
+            "from": "chirignago",
+            "to": "centro-storico",
+            "count": 14
+          },
+          {
+            "from": "zelarino",
+            "to": "marghera",
+            "count": 14
+          },
+          {
+            "from": "lido",
+            "to": "pellestrina",
+            "count": 12
+          },
+          {
+            "from": "lido",
+            "to": "favaro",
+            "count": 11
+          },
+          {
+            "from": "murano",
+            "to": "mestre",
+            "count": 11
+          },
+          {
+            "from": "lido",
+            "to": "marghera",
+            "count": 11
+          },
+          {
+            "from": "murano",
+            "to": "lido",
+            "count": 9
+          },
+          {
+            "from": "pellestrina",
+            "to": "lido",
+            "count": 8
+          },
+          {
+            "from": "marghera",
+            "to": "lido",
+            "count": 8
+          },
+          {
+            "from": "centro-storico",
+            "to": "burano",
+            "count": 8
+          },
+          {
+            "from": "favaro",
+            "to": "lido",
+            "count": 7
+          },
+          {
+            "from": "lido",
+            "to": "chirignago",
+            "count": 7
+          },
+          {
+            "from": "burano",
+            "to": "centro-storico",
+            "count": 6
+          },
+          {
+            "from": "zelarino",
+            "to": "lido",
+            "count": 6
+          },
+          {
+            "from": "lido",
+            "to": "murano",
+            "count": 6
+          },
+          {
+            "from": "murano",
+            "to": "marghera",
+            "count": 5
+          },
+          {
+            "from": "pellestrina",
+            "to": "centro-storico",
+            "count": 4
+          },
+          {
+            "from": "chirignago",
+            "to": "lido",
+            "count": 4
+          },
+          {
+            "from": "mestre",
+            "to": "pellestrina",
+            "count": 4
+          },
+          {
+            "from": "marghera",
+            "to": "pellestrina",
+            "count": 4
+          },
+          {
+            "from": "murano",
+            "to": "burano",
+            "count": 4
+          },
+          {
+            "from": "pellestrina",
+            "to": "favaro",
+            "count": 3
+          },
+          {
+            "from": "burano",
+            "to": "carpenedo",
+            "count": 3
+          },
+          {
+            "from": "centro-storico",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "carpenedo",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "burano",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "carpenedo",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "mestre",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "zelarino",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "carpenedo",
+            "to": "burano",
+            "count": 2
+          },
+          {
+            "from": "murano",
+            "to": "favaro",
+            "count": 2
+          },
+          {
+            "from": "murano",
+            "to": "carpenedo",
+            "count": 2
+          },
+          {
+            "from": "lido",
+            "to": "zelarino",
+            "count": 2
+          },
+          {
+            "from": "burano",
+            "to": "lido",
+            "count": 1
+          },
+          {
+            "from": "zelarino",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "chirignago",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "favaro",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "chirignago",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "marghera",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "mestre",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "favaro",
+            "count": 1
+          },
+          {
+            "from": "pellestrina",
+            "to": "mestre",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "mestre",
+            "count": 1
+          },
+          {
+            "from": "pellestrina",
+            "to": "zelarino",
+            "count": 1
+          },
+          {
+            "from": "murano",
+            "to": "chirignago",
+            "count": 1
+          },
+          {
+            "from": "pellestrina",
+            "to": "marghera",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "year": 2021,
+        "fileUrl": "https://www.comune.venezia.it/sites/comune.venezia.it/files/immagini/statistica/B01_T16-CAMBI%20QUARTIERE-MASCHI%20E%20FEMMINE_2021.ods",
+        "totalInterNodeMoves": 4643,
+        "withinHistoricCentre": {
+          "q1ToQ2": 157,
+          "q2ToQ1": 217
+        },
+        "edges": [
+          {
+            "from": "mestre",
+            "to": "carpenedo",
+            "count": 358
+          },
+          {
+            "from": "carpenedo",
+            "to": "mestre",
+            "count": 285
+          },
+          {
+            "from": "mestre",
+            "to": "marghera",
+            "count": 228
+          },
+          {
+            "from": "marghera",
+            "to": "mestre",
+            "count": 225
+          },
+          {
+            "from": "centro-storico",
+            "to": "mestre",
+            "count": 210
+          },
+          {
+            "from": "mestre",
+            "to": "chirignago",
+            "count": 187
+          },
+          {
+            "from": "carpenedo",
+            "to": "favaro",
+            "count": 186
+          },
+          {
+            "from": "centro-storico",
+            "to": "lido",
+            "count": 173
+          },
+          {
+            "from": "chirignago",
+            "to": "mestre",
+            "count": 165
+          },
+          {
+            "from": "favaro",
+            "to": "carpenedo",
+            "count": 159
+          },
+          {
+            "from": "mestre",
+            "to": "favaro",
+            "count": 130
+          },
+          {
+            "from": "lido",
+            "to": "centro-storico",
+            "count": 116
+          },
+          {
+            "from": "mestre",
+            "to": "centro-storico",
+            "count": 113
+          },
+          {
+            "from": "marghera",
+            "to": "chirignago",
+            "count": 113
+          },
+          {
+            "from": "mestre",
+            "to": "zelarino",
+            "count": 104
+          },
+          {
+            "from": "zelarino",
+            "to": "mestre",
+            "count": 103
+          },
+          {
+            "from": "centro-storico",
+            "to": "carpenedo",
+            "count": 99
+          },
+          {
+            "from": "favaro",
+            "to": "mestre",
+            "count": 99
+          },
+          {
+            "from": "chirignago",
+            "to": "marghera",
+            "count": 96
+          },
+          {
+            "from": "carpenedo",
+            "to": "chirignago",
+            "count": 91
+          },
+          {
+            "from": "carpenedo",
+            "to": "marghera",
+            "count": 88
+          },
+          {
+            "from": "centro-storico",
+            "to": "murano",
+            "count": 78
+          },
+          {
+            "from": "carpenedo",
+            "to": "zelarino",
+            "count": 76
+          },
+          {
+            "from": "centro-storico",
+            "to": "favaro",
+            "count": 75
+          },
+          {
+            "from": "carpenedo",
+            "to": "centro-storico",
+            "count": 58
+          },
+          {
+            "from": "zelarino",
+            "to": "carpenedo",
+            "count": 58
+          },
+          {
+            "from": "centro-storico",
+            "to": "marghera",
+            "count": 55
+          },
+          {
+            "from": "marghera",
+            "to": "carpenedo",
+            "count": 53
+          },
+          {
+            "from": "chirignago",
+            "to": "carpenedo",
+            "count": 51
+          },
+          {
+            "from": "chirignago",
+            "to": "zelarino",
+            "count": 47
+          },
+          {
+            "from": "favaro",
+            "to": "chirignago",
+            "count": 45
+          },
+          {
+            "from": "marghera",
+            "to": "zelarino",
+            "count": 43
+          },
+          {
+            "from": "marghera",
+            "to": "centro-storico",
+            "count": 42
+          },
+          {
+            "from": "centro-storico",
+            "to": "chirignago",
+            "count": 41
+          },
+          {
+            "from": "zelarino",
+            "to": "marghera",
+            "count": 40
+          },
+          {
+            "from": "zelarino",
+            "to": "chirignago",
+            "count": 36
+          },
+          {
+            "from": "marghera",
+            "to": "favaro",
+            "count": 35
+          },
+          {
+            "from": "murano",
+            "to": "centro-storico",
+            "count": 33
+          },
+          {
+            "from": "lido",
+            "to": "mestre",
+            "count": 33
+          },
+          {
+            "from": "favaro",
+            "to": "marghera",
+            "count": 33
+          },
+          {
+            "from": "mestre",
+            "to": "lido",
+            "count": 31
+          },
+          {
+            "from": "chirignago",
+            "to": "centro-storico",
+            "count": 25
+          },
+          {
+            "from": "favaro",
+            "to": "centro-storico",
+            "count": 23
+          },
+          {
+            "from": "zelarino",
+            "to": "favaro",
+            "count": 20
+          },
+          {
+            "from": "centro-storico",
+            "to": "zelarino",
+            "count": 20
+          },
+          {
+            "from": "favaro",
+            "to": "zelarino",
+            "count": 18
+          },
+          {
+            "from": "lido",
+            "to": "carpenedo",
+            "count": 17
+          },
+          {
+            "from": "carpenedo",
+            "to": "lido",
+            "count": 14
+          },
+          {
+            "from": "chirignago",
+            "to": "favaro",
+            "count": 14
+          },
+          {
+            "from": "marghera",
+            "to": "lido",
+            "count": 11
+          },
+          {
+            "from": "mestre",
+            "to": "murano",
+            "count": 10
+          },
+          {
+            "from": "lido",
+            "to": "pellestrina",
+            "count": 9
+          },
+          {
+            "from": "carpenedo",
+            "to": "murano",
+            "count": 9
+          },
+          {
+            "from": "lido",
+            "to": "favaro",
+            "count": 9
+          },
+          {
+            "from": "lido",
+            "to": "chirignago",
+            "count": 9
+          },
+          {
+            "from": "murano",
+            "to": "carpenedo",
+            "count": 8
+          },
+          {
+            "from": "murano",
+            "to": "mestre",
+            "count": 8
+          },
+          {
+            "from": "burano",
+            "to": "centro-storico",
+            "count": 7
+          },
+          {
+            "from": "pellestrina",
+            "to": "lido",
+            "count": 6
+          },
+          {
+            "from": "mestre",
+            "to": "pellestrina",
+            "count": 6
+          },
+          {
+            "from": "burano",
+            "to": "murano",
+            "count": 6
+          },
+          {
+            "from": "marghera",
+            "to": "murano",
+            "count": 6
+          },
+          {
+            "from": "lido",
+            "to": "marghera",
+            "count": 6
+          },
+          {
+            "from": "chirignago",
+            "to": "lido",
+            "count": 5
+          },
+          {
+            "from": "centro-storico",
+            "to": "pellestrina",
+            "count": 5
+          },
+          {
+            "from": "lido",
+            "to": "burano",
+            "count": 5
+          },
+          {
+            "from": "murano",
+            "to": "favaro",
+            "count": 5
+          },
+          {
+            "from": "murano",
+            "to": "chirignago",
+            "count": 5
+          },
+          {
+            "from": "zelarino",
+            "to": "centro-storico",
+            "count": 4
+          },
+          {
+            "from": "carpenedo",
+            "to": "pellestrina",
+            "count": 4
+          },
+          {
+            "from": "pellestrina",
+            "to": "mestre",
+            "count": 4
+          },
+          {
+            "from": "lido",
+            "to": "zelarino",
+            "count": 4
+          },
+          {
+            "from": "pellestrina",
+            "to": "centro-storico",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "lido",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "pellestrina",
+            "count": 3
+          },
+          {
+            "from": "chirignago",
+            "to": "pellestrina",
+            "count": 3
+          },
+          {
+            "from": "lido",
+            "to": "murano",
+            "count": 3
+          },
+          {
+            "from": "favaro",
+            "to": "burano",
+            "count": 3
+          },
+          {
+            "from": "burano",
+            "to": "carpenedo",
+            "count": 3
+          },
+          {
+            "from": "pellestrina",
+            "to": "chirignago",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "marghera",
+            "count": 3
+          },
+          {
+            "from": "favaro",
+            "to": "lido",
+            "count": 2
+          },
+          {
+            "from": "zelarino",
+            "to": "lido",
+            "count": 2
+          },
+          {
+            "from": "favaro",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "chirignago",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "pellestrina",
+            "to": "carpenedo",
+            "count": 2
+          },
+          {
+            "from": "murano",
+            "to": "zelarino",
+            "count": 2
+          },
+          {
+            "from": "burano",
+            "to": "lido",
+            "count": 1
+          },
+          {
+            "from": "favaro",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "zelarino",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "pellestrina",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "centro-storico",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "murano",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "carpenedo",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "mestre",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "pellestrina",
+            "to": "favaro",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "mestre",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "chirignago",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "year": 2022,
+        "fileUrl": "https://www.comune.venezia.it/sites/comune.venezia.it/files/immagini/statistica/B01_T16-CAMBI%20QUARTIERE-MASCHI%20E%20FEMMINE_2022.ods",
+        "totalInterNodeMoves": 4112,
+        "withinHistoricCentre": {
+          "q1ToQ2": 159,
+          "q2ToQ1": 156
+        },
+        "edges": [
+          {
+            "from": "mestre",
+            "to": "carpenedo",
+            "count": 324
+          },
+          {
+            "from": "carpenedo",
+            "to": "mestre",
+            "count": 279
+          },
+          {
+            "from": "mestre",
+            "to": "marghera",
+            "count": 210
+          },
+          {
+            "from": "centro-storico",
+            "to": "lido",
+            "count": 178
+          },
+          {
+            "from": "centro-storico",
+            "to": "mestre",
+            "count": 170
+          },
+          {
+            "from": "marghera",
+            "to": "mestre",
+            "count": 153
+          },
+          {
+            "from": "chirignago",
+            "to": "mestre",
+            "count": 142
+          },
+          {
+            "from": "mestre",
+            "to": "chirignago",
+            "count": 135
+          },
+          {
+            "from": "mestre",
+            "to": "zelarino",
+            "count": 133
+          },
+          {
+            "from": "mestre",
+            "to": "favaro",
+            "count": 131
+          },
+          {
+            "from": "carpenedo",
+            "to": "favaro",
+            "count": 126
+          },
+          {
+            "from": "lido",
+            "to": "centro-storico",
+            "count": 106
+          },
+          {
+            "from": "marghera",
+            "to": "chirignago",
+            "count": 104
+          },
+          {
+            "from": "favaro",
+            "to": "mestre",
+            "count": 97
+          },
+          {
+            "from": "mestre",
+            "to": "centro-storico",
+            "count": 91
+          },
+          {
+            "from": "zelarino",
+            "to": "mestre",
+            "count": 91
+          },
+          {
+            "from": "centro-storico",
+            "to": "carpenedo",
+            "count": 90
+          },
+          {
+            "from": "chirignago",
+            "to": "marghera",
+            "count": 89
+          },
+          {
+            "from": "chirignago",
+            "to": "carpenedo",
+            "count": 84
+          },
+          {
+            "from": "carpenedo",
+            "to": "zelarino",
+            "count": 79
+          },
+          {
+            "from": "favaro",
+            "to": "carpenedo",
+            "count": 74
+          },
+          {
+            "from": "marghera",
+            "to": "carpenedo",
+            "count": 62
+          },
+          {
+            "from": "carpenedo",
+            "to": "chirignago",
+            "count": 61
+          },
+          {
+            "from": "centro-storico",
+            "to": "favaro",
+            "count": 59
+          },
+          {
+            "from": "centro-storico",
+            "to": "chirignago",
+            "count": 54
+          },
+          {
+            "from": "centro-storico",
+            "to": "marghera",
+            "count": 54
+          },
+          {
+            "from": "centro-storico",
+            "to": "murano",
+            "count": 52
+          },
+          {
+            "from": "carpenedo",
+            "to": "centro-storico",
+            "count": 51
+          },
+          {
+            "from": "marghera",
+            "to": "centro-storico",
+            "count": 51
+          },
+          {
+            "from": "zelarino",
+            "to": "carpenedo",
+            "count": 51
+          },
+          {
+            "from": "lido",
+            "to": "mestre",
+            "count": 49
+          },
+          {
+            "from": "chirignago",
+            "to": "zelarino",
+            "count": 49
+          },
+          {
+            "from": "favaro",
+            "to": "marghera",
+            "count": 49
+          },
+          {
+            "from": "carpenedo",
+            "to": "marghera",
+            "count": 46
+          },
+          {
+            "from": "zelarino",
+            "to": "chirignago",
+            "count": 36
+          },
+          {
+            "from": "zelarino",
+            "to": "favaro",
+            "count": 33
+          },
+          {
+            "from": "chirignago",
+            "to": "favaro",
+            "count": 30
+          },
+          {
+            "from": "marghera",
+            "to": "favaro",
+            "count": 30
+          },
+          {
+            "from": "favaro",
+            "to": "zelarino",
+            "count": 29
+          },
+          {
+            "from": "marghera",
+            "to": "zelarino",
+            "count": 27
+          },
+          {
+            "from": "murano",
+            "to": "centro-storico",
+            "count": 24
+          },
+          {
+            "from": "favaro",
+            "to": "chirignago",
+            "count": 24
+          },
+          {
+            "from": "lido",
+            "to": "carpenedo",
+            "count": 22
+          },
+          {
+            "from": "favaro",
+            "to": "centro-storico",
+            "count": 21
+          },
+          {
+            "from": "mestre",
+            "to": "lido",
+            "count": 21
+          },
+          {
+            "from": "carpenedo",
+            "to": "lido",
+            "count": 17
+          },
+          {
+            "from": "zelarino",
+            "to": "centro-storico",
+            "count": 15
+          },
+          {
+            "from": "chirignago",
+            "to": "centro-storico",
+            "count": 15
+          },
+          {
+            "from": "centro-storico",
+            "to": "zelarino",
+            "count": 15
+          },
+          {
+            "from": "marghera",
+            "to": "lido",
+            "count": 14
+          },
+          {
+            "from": "zelarino",
+            "to": "marghera",
+            "count": 13
+          },
+          {
+            "from": "pellestrina",
+            "to": "lido",
+            "count": 12
+          },
+          {
+            "from": "mestre",
+            "to": "murano",
+            "count": 12
+          },
+          {
+            "from": "lido",
+            "to": "marghera",
+            "count": 12
+          },
+          {
+            "from": "centro-storico",
+            "to": "pellestrina",
+            "count": 7
+          },
+          {
+            "from": "favaro",
+            "to": "lido",
+            "count": 6
+          },
+          {
+            "from": "centro-storico",
+            "to": "burano",
+            "count": 6
+          },
+          {
+            "from": "murano",
+            "to": "favaro",
+            "count": 6
+          },
+          {
+            "from": "lido",
+            "to": "chirignago",
+            "count": 6
+          },
+          {
+            "from": "pellestrina",
+            "to": "centro-storico",
+            "count": 5
+          },
+          {
+            "from": "chirignago",
+            "to": "lido",
+            "count": 5
+          },
+          {
+            "from": "marghera",
+            "to": "pellestrina",
+            "count": 5
+          },
+          {
+            "from": "lido",
+            "to": "favaro",
+            "count": 5
+          },
+          {
+            "from": "pellestrina",
+            "to": "carpenedo",
+            "count": 5
+          },
+          {
+            "from": "murano",
+            "to": "mestre",
+            "count": 5
+          },
+          {
+            "from": "murano",
+            "to": "chirignago",
+            "count": 5
+          },
+          {
+            "from": "burano",
+            "to": "lido",
+            "count": 4
+          },
+          {
+            "from": "favaro",
+            "to": "murano",
+            "count": 4
+          },
+          {
+            "from": "burano",
+            "to": "centro-storico",
+            "count": 3
+          },
+          {
+            "from": "mestre",
+            "to": "pellestrina",
+            "count": 3
+          },
+          {
+            "from": "burano",
+            "to": "murano",
+            "count": 3
+          },
+          {
+            "from": "marghera",
+            "to": "murano",
+            "count": 3
+          },
+          {
+            "from": "mestre",
+            "to": "burano",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "carpenedo",
+            "count": 3
+          },
+          {
+            "from": "pellestrina",
+            "to": "mestre",
+            "count": 3
+          },
+          {
+            "from": "lido",
+            "to": "zelarino",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "lido",
+            "count": 2
+          },
+          {
+            "from": "zelarino",
+            "to": "lido",
+            "count": 2
+          },
+          {
+            "from": "lido",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "favaro",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "carpenedo",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "carpenedo",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "chirignago",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "murano",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "pellestrina",
+            "to": "favaro",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "favaro",
+            "count": 1
+          },
+          {
+            "from": "pellestrina",
+            "to": "marghera",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "year": 2023,
+        "fileUrl": "https://www.comune.venezia.it/sites/comune.venezia.it/files/immagini/statistica/B01_T16-CAMBI%20QUARTIERE-MASCHI%20E%20FEMMINE_2023.ods",
+        "totalInterNodeMoves": 3997,
+        "withinHistoricCentre": {
+          "q1ToQ2": 193,
+          "q2ToQ1": 118
+        },
+        "edges": [
+          {
+            "from": "mestre",
+            "to": "carpenedo",
+            "count": 389
+          },
+          {
+            "from": "mestre",
+            "to": "chirignago",
+            "count": 227
+          },
+          {
+            "from": "carpenedo",
+            "to": "mestre",
+            "count": 221
+          },
+          {
+            "from": "marghera",
+            "to": "mestre",
+            "count": 200
+          },
+          {
+            "from": "mestre",
+            "to": "marghera",
+            "count": 195
+          },
+          {
+            "from": "mestre",
+            "to": "zelarino",
+            "count": 161
+          },
+          {
+            "from": "centro-storico",
+            "to": "lido",
+            "count": 158
+          },
+          {
+            "from": "centro-storico",
+            "to": "mestre",
+            "count": 158
+          },
+          {
+            "from": "carpenedo",
+            "to": "favaro",
+            "count": 149
+          },
+          {
+            "from": "centro-storico",
+            "to": "carpenedo",
+            "count": 117
+          },
+          {
+            "from": "chirignago",
+            "to": "mestre",
+            "count": 114
+          },
+          {
+            "from": "favaro",
+            "to": "carpenedo",
+            "count": 99
+          },
+          {
+            "from": "mestre",
+            "to": "favaro",
+            "count": 93
+          },
+          {
+            "from": "carpenedo",
+            "to": "chirignago",
+            "count": 88
+          },
+          {
+            "from": "favaro",
+            "to": "mestre",
+            "count": 83
+          },
+          {
+            "from": "mestre",
+            "to": "centro-storico",
+            "count": 76
+          },
+          {
+            "from": "lido",
+            "to": "centro-storico",
+            "count": 75
+          },
+          {
+            "from": "marghera",
+            "to": "chirignago",
+            "count": 75
+          },
+          {
+            "from": "zelarino",
+            "to": "mestre",
+            "count": 71
+          },
+          {
+            "from": "carpenedo",
+            "to": "marghera",
+            "count": 71
+          },
+          {
+            "from": "chirignago",
+            "to": "marghera",
+            "count": 67
+          },
+          {
+            "from": "chirignago",
+            "to": "carpenedo",
+            "count": 63
+          },
+          {
+            "from": "marghera",
+            "to": "carpenedo",
+            "count": 63
+          },
+          {
+            "from": "carpenedo",
+            "to": "zelarino",
+            "count": 63
+          },
+          {
+            "from": "carpenedo",
+            "to": "centro-storico",
+            "count": 53
+          },
+          {
+            "from": "centro-storico",
+            "to": "marghera",
+            "count": 50
+          },
+          {
+            "from": "zelarino",
+            "to": "carpenedo",
+            "count": 48
+          },
+          {
+            "from": "zelarino",
+            "to": "chirignago",
+            "count": 48
+          },
+          {
+            "from": "centro-storico",
+            "to": "favaro",
+            "count": 45
+          },
+          {
+            "from": "marghera",
+            "to": "centro-storico",
+            "count": 37
+          },
+          {
+            "from": "chirignago",
+            "to": "zelarino",
+            "count": 34
+          },
+          {
+            "from": "favaro",
+            "to": "centro-storico",
+            "count": 32
+          },
+          {
+            "from": "murano",
+            "to": "centro-storico",
+            "count": 30
+          },
+          {
+            "from": "centro-storico",
+            "to": "murano",
+            "count": 30
+          },
+          {
+            "from": "favaro",
+            "to": "chirignago",
+            "count": 30
+          },
+          {
+            "from": "centro-storico",
+            "to": "zelarino",
+            "count": 29
+          },
+          {
+            "from": "centro-storico",
+            "to": "chirignago",
+            "count": 29
+          },
+          {
+            "from": "marghera",
+            "to": "favaro",
+            "count": 28
+          },
+          {
+            "from": "marghera",
+            "to": "zelarino",
+            "count": 28
+          },
+          {
+            "from": "zelarino",
+            "to": "marghera",
+            "count": 28
+          },
+          {
+            "from": "zelarino",
+            "to": "favaro",
+            "count": 27
+          },
+          {
+            "from": "chirignago",
+            "to": "favaro",
+            "count": 22
+          },
+          {
+            "from": "lido",
+            "to": "mestre",
+            "count": 21
+          },
+          {
+            "from": "chirignago",
+            "to": "centro-storico",
+            "count": 20
+          },
+          {
+            "from": "lido",
+            "to": "carpenedo",
+            "count": 19
+          },
+          {
+            "from": "favaro",
+            "to": "zelarino",
+            "count": 19
+          },
+          {
+            "from": "favaro",
+            "to": "marghera",
+            "count": 14
+          },
+          {
+            "from": "zelarino",
+            "to": "centro-storico",
+            "count": 13
+          },
+          {
+            "from": "murano",
+            "to": "lido",
+            "count": 11
+          },
+          {
+            "from": "carpenedo",
+            "to": "lido",
+            "count": 11
+          },
+          {
+            "from": "lido",
+            "to": "favaro",
+            "count": 11
+          },
+          {
+            "from": "mestre",
+            "to": "lido",
+            "count": 10
+          },
+          {
+            "from": "marghera",
+            "to": "lido",
+            "count": 9
+          },
+          {
+            "from": "lido",
+            "to": "chirignago",
+            "count": 9
+          },
+          {
+            "from": "lido",
+            "to": "marghera",
+            "count": 8
+          },
+          {
+            "from": "burano",
+            "to": "centro-storico",
+            "count": 6
+          },
+          {
+            "from": "pellestrina",
+            "to": "lido",
+            "count": 6
+          },
+          {
+            "from": "favaro",
+            "to": "lido",
+            "count": 6
+          },
+          {
+            "from": "mestre",
+            "to": "pellestrina",
+            "count": 6
+          },
+          {
+            "from": "mestre",
+            "to": "murano",
+            "count": 6
+          },
+          {
+            "from": "murano",
+            "to": "favaro",
+            "count": 6
+          },
+          {
+            "from": "pellestrina",
+            "to": "centro-storico",
+            "count": 5
+          },
+          {
+            "from": "chirignago",
+            "to": "lido",
+            "count": 5
+          },
+          {
+            "from": "lido",
+            "to": "pellestrina",
+            "count": 5
+          },
+          {
+            "from": "lido",
+            "to": "murano",
+            "count": 5
+          },
+          {
+            "from": "pellestrina",
+            "to": "zelarino",
+            "count": 5
+          },
+          {
+            "from": "murano",
+            "to": "marghera",
+            "count": 5
+          },
+          {
+            "from": "burano",
+            "to": "murano",
+            "count": 4
+          },
+          {
+            "from": "murano",
+            "to": "burano",
+            "count": 4
+          },
+          {
+            "from": "centro-storico",
+            "to": "burano",
+            "count": 3
+          },
+          {
+            "from": "marghera",
+            "to": "burano",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "mestre",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "zelarino",
+            "count": 3
+          },
+          {
+            "from": "zelarino",
+            "to": "lido",
+            "count": 2
+          },
+          {
+            "from": "centro-storico",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "carpenedo",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "chirignago",
+            "to": "burano",
+            "count": 2
+          },
+          {
+            "from": "pellestrina",
+            "to": "carpenedo",
+            "count": 2
+          },
+          {
+            "from": "pellestrina",
+            "to": "mestre",
+            "count": 2
+          },
+          {
+            "from": "burano",
+            "to": "mestre",
+            "count": 2
+          },
+          {
+            "from": "lido",
+            "to": "zelarino",
+            "count": 2
+          },
+          {
+            "from": "murano",
+            "to": "chirignago",
+            "count": 2
+          },
+          {
+            "from": "burano",
+            "to": "lido",
+            "count": 1
+          },
+          {
+            "from": "murano",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "zelarino",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "marghera",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "pellestrina",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "carpenedo",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "zelarino",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "marghera",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "lido",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "favaro",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "carpenedo",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "favaro",
+            "count": 1
+          },
+          {
+            "from": "murano",
+            "to": "carpenedo",
+            "count": 1
+          },
+          {
+            "from": "pellestrina",
+            "to": "chirignago",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "year": 2024,
+        "fileUrl": "https://www.comune.venezia.it/sites/comune.venezia.it/files/immagini/statistica/B01_T16-CAMBI%20QUARTIERE-MASCHI%20E%20FEMMINE_2024.ods",
+        "totalInterNodeMoves": 4089,
+        "withinHistoricCentre": {
+          "q1ToQ2": 162,
+          "q2ToQ1": 162
+        },
+        "edges": [
+          {
+            "from": "mestre",
+            "to": "carpenedo",
+            "count": 416
+          },
+          {
+            "from": "carpenedo",
+            "to": "mestre",
+            "count": 288
+          },
+          {
+            "from": "mestre",
+            "to": "chirignago",
+            "count": 222
+          },
+          {
+            "from": "mestre",
+            "to": "marghera",
+            "count": 205
+          },
+          {
+            "from": "centro-storico",
+            "to": "mestre",
+            "count": 201
+          },
+          {
+            "from": "marghera",
+            "to": "mestre",
+            "count": 189
+          },
+          {
+            "from": "centro-storico",
+            "to": "lido",
+            "count": 157
+          },
+          {
+            "from": "carpenedo",
+            "to": "favaro",
+            "count": 139
+          },
+          {
+            "from": "mestre",
+            "to": "zelarino",
+            "count": 136
+          },
+          {
+            "from": "mestre",
+            "to": "favaro",
+            "count": 126
+          },
+          {
+            "from": "chirignago",
+            "to": "mestre",
+            "count": 120
+          },
+          {
+            "from": "centro-storico",
+            "to": "carpenedo",
+            "count": 101
+          },
+          {
+            "from": "lido",
+            "to": "centro-storico",
+            "count": 98
+          },
+          {
+            "from": "favaro",
+            "to": "carpenedo",
+            "count": 97
+          },
+          {
+            "from": "marghera",
+            "to": "chirignago",
+            "count": 95
+          },
+          {
+            "from": "zelarino",
+            "to": "mestre",
+            "count": 93
+          },
+          {
+            "from": "carpenedo",
+            "to": "zelarino",
+            "count": 92
+          },
+          {
+            "from": "marghera",
+            "to": "carpenedo",
+            "count": 75
+          },
+          {
+            "from": "mestre",
+            "to": "centro-storico",
+            "count": 74
+          },
+          {
+            "from": "chirignago",
+            "to": "zelarino",
+            "count": 73
+          },
+          {
+            "from": "favaro",
+            "to": "mestre",
+            "count": 72
+          },
+          {
+            "from": "chirignago",
+            "to": "carpenedo",
+            "count": 63
+          },
+          {
+            "from": "carpenedo",
+            "to": "chirignago",
+            "count": 63
+          },
+          {
+            "from": "chirignago",
+            "to": "marghera",
+            "count": 53
+          },
+          {
+            "from": "centro-storico",
+            "to": "favaro",
+            "count": 50
+          },
+          {
+            "from": "marghera",
+            "to": "favaro",
+            "count": 47
+          },
+          {
+            "from": "centro-storico",
+            "to": "marghera",
+            "count": 47
+          },
+          {
+            "from": "carpenedo",
+            "to": "centro-storico",
+            "count": 45
+          },
+          {
+            "from": "zelarino",
+            "to": "chirignago",
+            "count": 38
+          },
+          {
+            "from": "centro-storico",
+            "to": "murano",
+            "count": 37
+          },
+          {
+            "from": "murano",
+            "to": "centro-storico",
+            "count": 32
+          },
+          {
+            "from": "marghera",
+            "to": "centro-storico",
+            "count": 31
+          },
+          {
+            "from": "zelarino",
+            "to": "carpenedo",
+            "count": 31
+          },
+          {
+            "from": "favaro",
+            "to": "marghera",
+            "count": 30
+          },
+          {
+            "from": "favaro",
+            "to": "zelarino",
+            "count": 29
+          },
+          {
+            "from": "carpenedo",
+            "to": "marghera",
+            "count": 29
+          },
+          {
+            "from": "favaro",
+            "to": "centro-storico",
+            "count": 25
+          },
+          {
+            "from": "chirignago",
+            "to": "favaro",
+            "count": 25
+          },
+          {
+            "from": "marghera",
+            "to": "zelarino",
+            "count": 23
+          },
+          {
+            "from": "mestre",
+            "to": "lido",
+            "count": 22
+          },
+          {
+            "from": "lido",
+            "to": "mestre",
+            "count": 22
+          },
+          {
+            "from": "zelarino",
+            "to": "marghera",
+            "count": 22
+          },
+          {
+            "from": "chirignago",
+            "to": "centro-storico",
+            "count": 18
+          },
+          {
+            "from": "lido",
+            "to": "carpenedo",
+            "count": 18
+          },
+          {
+            "from": "centro-storico",
+            "to": "chirignago",
+            "count": 18
+          },
+          {
+            "from": "centro-storico",
+            "to": "zelarino",
+            "count": 17
+          },
+          {
+            "from": "zelarino",
+            "to": "centro-storico",
+            "count": 16
+          },
+          {
+            "from": "lido",
+            "to": "favaro",
+            "count": 14
+          },
+          {
+            "from": "favaro",
+            "to": "chirignago",
+            "count": 11
+          },
+          {
+            "from": "zelarino",
+            "to": "favaro",
+            "count": 10
+          },
+          {
+            "from": "burano",
+            "to": "centro-storico",
+            "count": 8
+          },
+          {
+            "from": "pellestrina",
+            "to": "lido",
+            "count": 7
+          },
+          {
+            "from": "lido",
+            "to": "murano",
+            "count": 7
+          },
+          {
+            "from": "murano",
+            "to": "lido",
+            "count": 6
+          },
+          {
+            "from": "carpenedo",
+            "to": "lido",
+            "count": 6
+          },
+          {
+            "from": "chirignago",
+            "to": "lido",
+            "count": 6
+          },
+          {
+            "from": "lido",
+            "to": "pellestrina",
+            "count": 6
+          },
+          {
+            "from": "lido",
+            "to": "marghera",
+            "count": 6
+          },
+          {
+            "from": "murano",
+            "to": "mestre",
+            "count": 5
+          },
+          {
+            "from": "favaro",
+            "to": "lido",
+            "count": 4
+          },
+          {
+            "from": "centro-storico",
+            "to": "pellestrina",
+            "count": 4
+          },
+          {
+            "from": "mestre",
+            "to": "pellestrina",
+            "count": 4
+          },
+          {
+            "from": "murano",
+            "to": "favaro",
+            "count": 4
+          },
+          {
+            "from": "pellestrina",
+            "to": "centro-storico",
+            "count": 3
+          },
+          {
+            "from": "zelarino",
+            "to": "lido",
+            "count": 3
+          },
+          {
+            "from": "carpenedo",
+            "to": "pellestrina",
+            "count": 3
+          },
+          {
+            "from": "centro-storico",
+            "to": "burano",
+            "count": 3
+          },
+          {
+            "from": "pellestrina",
+            "to": "mestre",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "zelarino",
+            "count": 3
+          },
+          {
+            "from": "lido",
+            "to": "chirignago",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "chirignago",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "marghera",
+            "count": 3
+          },
+          {
+            "from": "murano",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "zelarino",
+            "to": "pellestrina",
+            "count": 2
+          },
+          {
+            "from": "burano",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "favaro",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "carpenedo",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "mestre",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "murano",
+            "to": "burano",
+            "count": 2
+          },
+          {
+            "from": "pellestrina",
+            "to": "favaro",
+            "count": 2
+          },
+          {
+            "from": "pellestrina",
+            "to": "chirignago",
+            "count": 2
+          },
+          {
+            "from": "marghera",
+            "to": "lido",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "favaro",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "chirignago",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "marghera",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "zelarino",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "marghera",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "lido",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "favaro",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "carpenedo",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "chirignago",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "favaro",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "mestre",
+            "count": 1
+          },
+          {
+            "from": "lido",
+            "to": "zelarino",
+            "count": 1
+          },
+          {
+            "from": "pellestrina",
+            "to": "zelarino",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "marghera",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "fileUrl": "https://www.comune.venezia.it/sites/comune.venezia.it/files/page/files/B01_T16-CAMBI%20QUARTIERE-MASCHI%20E%20FEMMINE_2025.ods",
+        "totalInterNodeMoves": 4010,
+        "withinHistoricCentre": {
+          "q1ToQ2": 129,
+          "q2ToQ1": 162
+        },
+        "edges": [
+          {
+            "from": "mestre",
+            "to": "carpenedo",
+            "count": 429
+          },
+          {
+            "from": "carpenedo",
+            "to": "mestre",
+            "count": 305
+          },
+          {
+            "from": "mestre",
+            "to": "marghera",
+            "count": 224
+          },
+          {
+            "from": "mestre",
+            "to": "chirignago",
+            "count": 198
+          },
+          {
+            "from": "centro-storico",
+            "to": "mestre",
+            "count": 176
+          },
+          {
+            "from": "marghera",
+            "to": "mestre",
+            "count": 172
+          },
+          {
+            "from": "carpenedo",
+            "to": "favaro",
+            "count": 142
+          },
+          {
+            "from": "centro-storico",
+            "to": "lido",
+            "count": 140
+          },
+          {
+            "from": "mestre",
+            "to": "zelarino",
+            "count": 135
+          },
+          {
+            "from": "favaro",
+            "to": "carpenedo",
+            "count": 124
+          },
+          {
+            "from": "chirignago",
+            "to": "mestre",
+            "count": 121
+          },
+          {
+            "from": "centro-storico",
+            "to": "carpenedo",
+            "count": 108
+          },
+          {
+            "from": "mestre",
+            "to": "favaro",
+            "count": 102
+          },
+          {
+            "from": "mestre",
+            "to": "centro-storico",
+            "count": 97
+          },
+          {
+            "from": "lido",
+            "to": "centro-storico",
+            "count": 79
+          },
+          {
+            "from": "chirignago",
+            "to": "marghera",
+            "count": 79
+          },
+          {
+            "from": "zelarino",
+            "to": "mestre",
+            "count": 77
+          },
+          {
+            "from": "marghera",
+            "to": "chirignago",
+            "count": 75
+          },
+          {
+            "from": "zelarino",
+            "to": "carpenedo",
+            "count": 70
+          },
+          {
+            "from": "favaro",
+            "to": "mestre",
+            "count": 68
+          },
+          {
+            "from": "marghera",
+            "to": "carpenedo",
+            "count": 60
+          },
+          {
+            "from": "carpenedo",
+            "to": "zelarino",
+            "count": 56
+          },
+          {
+            "from": "carpenedo",
+            "to": "chirignago",
+            "count": 55
+          },
+          {
+            "from": "chirignago",
+            "to": "carpenedo",
+            "count": 52
+          },
+          {
+            "from": "centro-storico",
+            "to": "murano",
+            "count": 48
+          },
+          {
+            "from": "marghera",
+            "to": "zelarino",
+            "count": 47
+          },
+          {
+            "from": "centro-storico",
+            "to": "marghera",
+            "count": 44
+          },
+          {
+            "from": "centro-storico",
+            "to": "favaro",
+            "count": 43
+          },
+          {
+            "from": "carpenedo",
+            "to": "marghera",
+            "count": 43
+          },
+          {
+            "from": "chirignago",
+            "to": "zelarino",
+            "count": 41
+          },
+          {
+            "from": "carpenedo",
+            "to": "centro-storico",
+            "count": 40
+          },
+          {
+            "from": "zelarino",
+            "to": "chirignago",
+            "count": 36
+          },
+          {
+            "from": "centro-storico",
+            "to": "chirignago",
+            "count": 35
+          },
+          {
+            "from": "marghera",
+            "to": "favaro",
+            "count": 33
+          },
+          {
+            "from": "chirignago",
+            "to": "favaro",
+            "count": 31
+          },
+          {
+            "from": "zelarino",
+            "to": "favaro",
+            "count": 30
+          },
+          {
+            "from": "favaro",
+            "to": "chirignago",
+            "count": 29
+          },
+          {
+            "from": "murano",
+            "to": "centro-storico",
+            "count": 28
+          },
+          {
+            "from": "centro-storico",
+            "to": "zelarino",
+            "count": 26
+          },
+          {
+            "from": "favaro",
+            "to": "marghera",
+            "count": 23
+          },
+          {
+            "from": "favaro",
+            "to": "centro-storico",
+            "count": 20
+          },
+          {
+            "from": "favaro",
+            "to": "zelarino",
+            "count": 20
+          },
+          {
+            "from": "zelarino",
+            "to": "marghera",
+            "count": 20
+          },
+          {
+            "from": "lido",
+            "to": "carpenedo",
+            "count": 18
+          },
+          {
+            "from": "marghera",
+            "to": "centro-storico",
+            "count": 16
+          },
+          {
+            "from": "lido",
+            "to": "mestre",
+            "count": 16
+          },
+          {
+            "from": "zelarino",
+            "to": "centro-storico",
+            "count": 14
+          },
+          {
+            "from": "mestre",
+            "to": "lido",
+            "count": 13
+          },
+          {
+            "from": "chirignago",
+            "to": "centro-storico",
+            "count": 10
+          },
+          {
+            "from": "lido",
+            "to": "marghera",
+            "count": 10
+          },
+          {
+            "from": "lido",
+            "to": "favaro",
+            "count": 9
+          },
+          {
+            "from": "murano",
+            "to": "carpenedo",
+            "count": 9
+          },
+          {
+            "from": "lido",
+            "to": "pellestrina",
+            "count": 7
+          },
+          {
+            "from": "mestre",
+            "to": "murano",
+            "count": 7
+          },
+          {
+            "from": "carpenedo",
+            "to": "lido",
+            "count": 6
+          },
+          {
+            "from": "mestre",
+            "to": "pellestrina",
+            "count": 6
+          },
+          {
+            "from": "murano",
+            "to": "lido",
+            "count": 5
+          },
+          {
+            "from": "chirignago",
+            "to": "lido",
+            "count": 5
+          },
+          {
+            "from": "marghera",
+            "to": "lido",
+            "count": 5
+          },
+          {
+            "from": "centro-storico",
+            "to": "burano",
+            "count": 5
+          },
+          {
+            "from": "murano",
+            "to": "favaro",
+            "count": 5
+          },
+          {
+            "from": "lido",
+            "to": "chirignago",
+            "count": 5
+          },
+          {
+            "from": "burano",
+            "to": "centro-storico",
+            "count": 4
+          },
+          {
+            "from": "pellestrina",
+            "to": "lido",
+            "count": 4
+          },
+          {
+            "from": "carpenedo",
+            "to": "pellestrina",
+            "count": 4
+          },
+          {
+            "from": "murano",
+            "to": "mestre",
+            "count": 4
+          },
+          {
+            "from": "lido",
+            "to": "zelarino",
+            "count": 4
+          },
+          {
+            "from": "centro-storico",
+            "to": "pellestrina",
+            "count": 3
+          },
+          {
+            "from": "marghera",
+            "to": "pellestrina",
+            "count": 3
+          },
+          {
+            "from": "carpenedo",
+            "to": "murano",
+            "count": 3
+          },
+          {
+            "from": "marghera",
+            "to": "murano",
+            "count": 3
+          },
+          {
+            "from": "pellestrina",
+            "to": "zelarino",
+            "count": 3
+          },
+          {
+            "from": "burano",
+            "to": "lido",
+            "count": 2
+          },
+          {
+            "from": "favaro",
+            "to": "lido",
+            "count": 2
+          },
+          {
+            "from": "lido",
+            "to": "murano",
+            "count": 2
+          },
+          {
+            "from": "mestre",
+            "to": "burano",
+            "count": 2
+          },
+          {
+            "from": "pellestrina",
+            "to": "mestre",
+            "count": 2
+          },
+          {
+            "from": "pellestrina",
+            "to": "centro-storico",
+            "count": 1
+          },
+          {
+            "from": "zelarino",
+            "to": "lido",
+            "count": 1
+          },
+          {
+            "from": "chirignago",
+            "to": "pellestrina",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "favaro",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "zelarino",
+            "to": "murano",
+            "count": 1
+          },
+          {
+            "from": "murano",
+            "to": "burano",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "favaro",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "carpenedo",
+            "count": 1
+          },
+          {
+            "from": "burano",
+            "to": "mestre",
+            "count": 1
+          },
+          {
+            "from": "murano",
+            "to": "zelarino",
+            "count": 1
+          },
+          {
+            "from": "pellestrina",
+            "to": "chirignago",
+            "count": 1
+          },
+          {
+            "from": "murano",
+            "to": "marghera",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

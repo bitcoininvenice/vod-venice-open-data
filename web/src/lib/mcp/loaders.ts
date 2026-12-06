@@ -41,6 +41,7 @@ import tourism from '@/data/turismo-comuni.json';
 import cruscotto from '@/data/cruscotto-comuni.json';
 import bdsrData from '@/data/bdsr-cin-veneto.json';
 import { RESIDENTS_HISTORY } from '@/lib/residentsHistory';
+import { DEMOGRAPHIC_MOVEMENT } from '@/lib/demographicMovement';
 import { getAnprResidents } from '@/server/sources/anprResidents';
 import { SITE_URL } from '@/lib/site';
 import { readFile } from 'node:fs/promises';
@@ -414,6 +415,56 @@ export const MCP_LOADERS: Record<string, () => Promise<LoadedDataset>> = {
         monthlyLive: data.meta.monthlyLive,
         updateSchedule: data.meta.updateSchedule,
         caveat: data.meta.caveat,
+        vodUrl: `${SITE_URL}/residenti`,
+      },
+    };
+  },
+  demographic_movement: async () => {
+    const nodeNames = Object.fromEntries(
+      DEMOGRAPHIC_MOVEMENT.internalFlows.nodes.map((n) => [n.id, n.name]),
+    );
+    const latestInternal =
+      DEMOGRAPHIC_MOVEMENT.internalFlows.byYear[DEMOGRAPHIC_MOVEMENT.internalFlows.byYear.length - 1];
+
+    const items: Row[] = [
+      ...(latestInternal
+        ? latestInternal.edges.map((e) => ({
+            recordType: 'flusso_interno',
+            year: latestInternal.year,
+            fromId: e.from,
+            from: nodeNames[e.from] ?? e.from,
+            toId: e.to,
+            to: nodeNames[e.to] ?? e.to,
+            name: `${nodeNames[e.from] ?? e.from} -> ${nodeNames[e.to] ?? e.to}`,
+            residents: e.count,
+          }))
+        : []),
+      ...(['historicCentre', 'estuary', 'mainland', 'municipality'] as const).flatMap((zone) =>
+        DEMOGRAPHIC_MOVEMENT.balances[zone].map((b) => ({
+          recordType: 'saldo_annuale',
+          zone,
+          name: `${zone} ${b.year}`,
+          year: b.year,
+          births: b.births,
+          deaths: b.deaths,
+          naturalBalance: b.naturalBalance,
+          immigrants: b.immigrants,
+          emigrants: b.emigrants,
+          migrationBalance: b.migrationBalance,
+          totalBalance: b.totalBalance,
+        })),
+      ),
+    ];
+
+    return {
+      items,
+      meta: {
+        source: DEMOGRAPHIC_MOVEMENT.source,
+        sourceUrl: DEMOGRAPHIC_MOVEMENT.sourceUrl,
+        license: DEMOGRAPHIC_MOVEMENT.license,
+        balanceYears: DEMOGRAPHIC_MOVEMENT.balanceYears,
+        internalFlowYears: DEMOGRAPHIC_MOVEMENT.internalFlows.years,
+        ageMigration: DEMOGRAPHIC_MOVEMENT.ageMigration,
         vodUrl: `${SITE_URL}/residenti`,
       },
     };

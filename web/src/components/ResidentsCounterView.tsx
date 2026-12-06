@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { ResidentsDotMap } from './ResidentsDotMap';
+import { DemographicMovementSection } from './DemographicMovementSection';
 import { useTranslation } from '@/lib/i18n';
 import {
   ANPR_FALLBACK_PAYLOAD,
@@ -983,6 +984,13 @@ export const ResidentsCounterView: React.FC = () => {
             </div>
           </div>
         </section>
+
+        {/* Sezione 3: Movimento demografico animato (flussi interni, bilancio 2026, fasce d'età, saldi 2000–2025) */}
+        <DemographicMovementSection
+          monthlyHistory={anpr.monthlyHistory}
+          theme={theme}
+          locale={locale}
+        />
 
         {/* Domande frequenti (allineate al JSON-LD FAQPage) */}
         <section

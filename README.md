@@ -108,7 +108,8 @@ risponde in modo incompleto. Dalla cartella `pipeline/`:
 | `import_istat_census.py` | Censimento ISTAT 2021 per sestiere e isola (circa 330 MB, solo a ogni nuova edizione) |
 | `import_cruscotto_italia.py` | profilo dei comuni della laguna (Cruscotto Italia, AgID) |
 | `import_cciaa_turismo.py` | arrivi, presenze e residenti (Camera di Commercio) |
-| `import_comune_residenti.py` | serie storica dei residenti di Venezia dal 1871 e dettaglio annuale per sestiere dal 2001 (Anagrafe Comune di Venezia) |
+| `import_comune_residenti.py` | serie storica dei residenti di Venezia dal 1871, dettaglio annuale per sestiere dal 2001 e bilanci mensili ufficiali (Anagrafe Comune di Venezia) |
+| `import_comune_movimento_demografico.py` | movimento demografico del Comune di Venezia: matrici cambi quartiere 2018–2025, immigrazione/emigrazione per età e saldi naturali/migratori 2000–2025 |
 | `import_agcom_fiber.py` | copertura della rete fissa (AGCOM BroadbandMap) |
 | `import_osm_pharmacies.py`, `import_osm_defibrillators.py`, `import_osm_surveillance.py` | farmacie, defibrillatori, telecamere (OpenStreetMap) |
 | `import_osm_fountains.py` + `enrich_fountains.py`, `import_venice_tap_water.py` | fontanelle (OpenStreetMap e Venice Tap Water) |
