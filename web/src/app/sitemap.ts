@@ -1,17 +1,21 @@
 import { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/site';
 import { allGuidePairs, GUIDE_PATHS } from '@/lib/guides/paths';
+import { getAnprResidents } from '@/server/sources/anprResidents';
+
+export const revalidate = 3600;
 
 type Entry = Pick<MetadataRoute.Sitemap[number], 'changeFrequency' | 'priority'>;
 
 const PAGES: Record<string, Entry> = {
-  '': { changeFrequency: 'hourly', priority: 1.0 },
+  '': { changeFrequency: 'daily', priority: 1.0 },
+  '/map': { changeFrequency: 'hourly', priority: 0.95 },
+  '/residenti': { changeFrequency: 'daily', priority: 0.95 },
   '/features': { changeFrequency: 'weekly', priority: 0.8 },
   '/layers': { changeFrequency: 'weekly', priority: 0.8 },
-  '/metrics': { changeFrequency: 'daily', priority: 0.6 },
-  '/residenti': { changeFrequency: 'weekly', priority: 0.9 },
+  '/metrics': { changeFrequency: 'daily', priority: 0.7 },
   '/sources': { changeFrequency: 'daily', priority: 0.5 },
-  '/mcp': { changeFrequency: 'monthly', priority: 0.5 },
+  '/mcp': { changeFrequency: 'monthly', priority: 0.6 },
   '/privacy': { changeFrequency: 'yearly', priority: 0.2 },
 };
 
@@ -26,9 +30,15 @@ const GUIDE_DEFAULT: Entry = { changeFrequency: 'weekly', priority: 0.7 };
 
 const abs = (path: string) => `${SITE_URL}${path}`;
 
-// lastModified omesso: i contenuti cambiano con i dati live, una data "adesso" a ogni build non dà informazione.
-export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = Object.entries(PAGES).map(([path, entry]) => ({ url: abs(path), ...entry }));
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const anpr = await getAnprResidents().catch(() => null);
+  const anprLastMod = anpr?.date ? new Date(`${anpr.date}T10:15:00Z`) : undefined;
+
+  const pages = Object.entries(PAGES).map(([path, entry]) => ({
+    url: abs(path),
+    ...entry,
+    ...(path === '/residenti' && anprLastMod ? { lastModified: anprLastMod } : {}),
+  }));
   // Ogni guida compare in entrambe le lingue, con le gemelle indicate come alternative (hreflang)
   const guides = allGuidePairs().flatMap((pair) => {
     const languages = { it: abs(pair.it), en: abs(pair.en), 'x-default': abs(pair.it) };

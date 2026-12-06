@@ -3,8 +3,8 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
   path: '/metrics',
-  title: 'Metriche e residenti per sestiere',
-  description: 'Indicatori su Venezia calcolati da dati aperti: residenti per sestiere e isola (censimento ISTAT 2021), abitazioni vuote, previsione della marea, accessibilità ai defibrillatori, opere pubbliche.',
+  title: 'Metriche urbane, turismo e ambiente di Venezia',
+  description: 'Indicatori open data su Venezia: pressione turistica e affitti brevi, qualità dell’aria e della laguna ARPAV, rifiuti, opere pubbliche, defibrillatori e censimento ISTAT.',
 });
 
 export default function Layout({ children }: { children: React.ReactNode }) {

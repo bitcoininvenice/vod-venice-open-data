@@ -109,7 +109,7 @@ export async function PlacePage({ lang, place }: { lang: GuideLang; place: Guide
   const routes = await guideRoutes(place, date);
   const { stops, lines } = linesAtStops(place.stopIds);
   const name = place.name[lang];
-  const plannerHref = relativeVodUrl(routes.find((r) => r.vodUrl)?.vodUrl ?? null, '/?open=planner');
+  const plannerHref = relativeVodUrl(routes.find((r) => r.vodUrl)?.vodUrl ?? null, '/map?open=planner');
 
   const schema = [
     {

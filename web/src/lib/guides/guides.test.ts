@@ -81,12 +81,14 @@ describe('indirizzi gemelli e hreflang', () => {
     expect(airport.alternates?.canonical).toBe(placePath('it', 'aeroporto-marco-polo'));
   });
 
-  it('la sitemap elenca le guide in entrambe le lingue con le alternative', () => {
-    const entries = sitemap();
+  it('la sitemap elenca le guide in entrambe le lingue con le alternative', async () => {
+    const entries = await sitemap();
     const tide = entries.find((e) => e.url.endsWith('/marea-venezia'));
     const tideEn = entries.find((e) => e.url.endsWith('/en/venice-tide'));
+    const residenti = entries.find((e) => e.url.endsWith('/residenti'));
     expect(tide?.alternates?.languages).toMatchObject({ en: expect.stringMatching(/\/en\/venice-tide$/) });
     expect(tideEn?.alternates?.languages).toMatchObject({ it: expect.stringMatching(/\/marea-venezia$/) });
+    expect(residenti?.lastModified).toBeInstanceOf(Date);
     expect(entries.filter((e) => e.url.includes('/come-arrivare/'))).toHaveLength(GUIDE_PLACES.length);
     const urls = entries.map((e) => e.url);
     expect(new Set(urls).size).toBe(urls.length);

@@ -190,7 +190,7 @@ export async function TidePage({ lang }: { lang: GuideLang }) {
         )}
       </section>
 
-      <MapCta href="/?preset=acqua-alta" label={t.ctaMap} note={t.ctaNote} />
+      <MapCta href="/map?preset=acqua-alta" label={t.ctaMap} note={t.ctaNote} />
 
       <Section id="previsione" title={t.forecast}>
         {forecast && upcoming.length > 0 ? (
@@ -245,7 +245,7 @@ export async function TidePage({ lang }: { lang: GuideLang }) {
             </tbody>
           </table>
         </div>
-        <MapCta href="/?open=tide" label={t.ctaSim} note={t.ctaSimNote} />
+        <MapCta href="/map?open=tide" label={t.ctaSim} note={t.ctaSimNote} />
       </Section>
 
       <Section id="come-leggere" title={t.how}>

@@ -1,0 +1,1402 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import {
+  Activity,
+  AlertTriangle,
+  Anchor,
+  ArrowRight,
+  ArrowUpRight,
+  BarChart3,
+  Bot,
+  Box,
+  Check,
+  Clock,
+  Code2,
+  Compass,
+  Construction,
+  Copy,
+  Database,
+  Download,
+  Droplets,
+  Globe,
+  Layers,
+  Map as MapIcon,
+  MapPin,
+  Navigation,
+  Package,
+  Palette,
+  Radio,
+  Route,
+  Search,
+  Share2,
+  ShieldCheck,
+  Ship,
+  Sparkles,
+  Sun,
+  Terminal,
+  Thermometer,
+  TrendingDown,
+  TrendingUp,
+  Users,
+  Waves,
+  type LucideIcon,
+} from 'lucide-react';
+import { VeniceLagoonCanvas } from './VeniceLagoonCanvas';
+import { useTranslation } from '@/lib/i18n';
+import { FEATURE_COUNT, FEATURE_GROUPS, type FeatureGroup, type FeatureIcon } from '@/lib/features';
+import { LAYER_CATALOG } from '@/lib/layerCatalog';
+import { MCP_DATASETS } from '@/lib/mcp/catalog';
+import { LATEST_MONTHLY_OFFICIAL, RESIDENTS_HISTORY } from '@/lib/residentsHistory';
+import { getFloodedGroundPercentage, getSirenTones } from '@/lib/flood';
+import { MOSE_THRESHOLD_CM } from '@/lib/tideCurve';
+import { formatSignedCm } from '@/lib/time';
+import { SITE_URL, SOURCE_CODE_URL } from '@/lib/site';
+import { GUIDE_PATHS, placePath } from '@/lib/guides/paths';
+import type { TideResponse } from '@/lib/contracts/tide';
+import type { AnprResidentsPayload } from '@/lib/anprResidents';
+
+const LAYER_COUNT = LAYER_CATALOG.length;
+const DATASET_COUNT = MCP_DATASETS.length;
+const MCP_ENDPOINT = `${SITE_URL}/api/mcp`;
+
+const MONTH_NAMES_IT = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+const MONTH_NAMES_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Contatore numerico fluido via requestAnimationFrame (rispetta prefers-reduced-motion). */
+function AnimatedMetricNumber({
+  target,
+  prefix = '',
+  locale,
+  className = '',
+}: {
+  target: number;
+  prefix?: string;
+  locale: string;
+  className?: string;
+}) {
+  const [display, setDisplay] = useState<number>(target);
+  const prevTargetRef = useRef<number>(0);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const from = prevTargetRef.current;
+    prevTargetRef.current = target;
+
+    if (prefersReduced || from === target) {
+      const raf = window.requestAnimationFrame(() => setDisplay(target));
+      return () => window.cancelAnimationFrame(raf);
+    }
+
+    const duration = from === 0 ? 1100 : 520;
+    const start = performance.now();
+    let rafId = 0;
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(from + (target - from) * eased));
+      if (progress < 1) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [target]);
+
+  return (
+    <span className={className}>
+      {prefix}
+      {display.toLocaleString(locale)}
+    </span>
+  );
+}
+
+/** Card Bento in vetro scuro lagunare con spotlight radiale che segue il cursore senza re-render React. */
+function BentoCard({
+  children,
+  className = '',
+  accent = 'cyan',
+  delayMs = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  accent?: 'cyan' | 'teal' | 'amber' | 'sky';
+  delayMs?: number;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      const raf = window.requestAnimationFrame(() => setRevealed(true));
+      return () => window.cancelAnimationFrame(raf);
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setRevealed(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  }, []);
+
+  const spotlightColor =
+    accent === 'amber'
+      ? 'rgba(245, 158, 11, 0.14)'
+      : accent === 'teal'
+        ? 'rgba(45, 212, 191, 0.15)'
+        : accent === 'sky'
+          ? 'rgba(56, 189, 248, 0.14)'
+          : 'rgba(56, 189, 248, 0.16)';
+
+  const topLineGradient =
+    accent === 'amber'
+      ? 'from-transparent via-amber-400/40 to-transparent'
+      : accent === 'teal'
+        ? 'from-transparent via-teal-400/40 to-transparent'
+        : 'from-transparent via-cyan-400/45 to-transparent';
+
+  return (
+    <div
+      ref={ref}
+      onPointerMove={handlePointerMove}
+      style={{
+        transitionDelay: `${delayMs}ms`,
+      }}
+      className={`group/bento relative overflow-hidden rounded-3xl border border-slate-300/[0.10] bg-[#091422]/80 backdrop-blur-xl shadow-[0_24px_70px_-28px_rgba(0,0,0,0.85)] transition-all duration-700 ease-out hover:border-cyan-400/30 ${
+        revealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+      } ${className}`}
+    >
+      {/* Linea speculare superiore */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r ${topLineGradient} opacity-70 group-hover/bento:opacity-100 transition-opacity`}
+      />
+      {/* Spotlight radiale dinamico sul puntatore */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 group-hover/bento:opacity-100 transition-opacity duration-300"
+        style={{
+          background: `radial-gradient(460px circle at var(--mx, 50%) var(--my, 35%), ${spotlightColor}, transparent 68%)`,
+        }}
+      />
+      <div className="relative z-10 h-full flex flex-col">{children}</div>
+    </div>
+  );
+}
+
+type McpTabId = 'plan_trip' | 'flood_simulation' | 'residents_history';
+type FeatureTabId = 'featured' | FeatureGroup['id'];
+
+const FEATURE_ICONS: Record<FeatureIcon, LucideIcon> = {
+  route: Route,
+  radio: Radio,
+  navigation: Navigation,
+  anchor: Anchor,
+  palette: Palette,
+  ship: Ship,
+  waves: Waves,
+  droplets: Droplets,
+  search: Search,
+  mapPin: MapPin,
+  clock: Clock,
+  layers: Layers,
+  sun: Sun,
+  box: Box,
+  thermometer: Thermometer,
+  share: Share2,
+  chart: BarChart3,
+  users: Users,
+  construction: Construction,
+  download: Download,
+  activity: Activity,
+  code: Code2,
+  bot: Bot,
+  package: Package,
+  shield: ShieldCheck,
+  alert: AlertTriangle,
+};
+
+const FEATURED_FEATURE_IDS = ['planner', 'civic', 'globalSearch', 'timeline', 'view3d', 'export'] as const;
+
+const ALL_FEATURES_WITH_GROUP = FEATURE_GROUPS.flatMap((group) =>
+  group.features.map((feat) => ({ ...feat, groupId: group.id }))
+);
+
+const FEATURED_FEATURES = FEATURED_FEATURE_IDS.map((id) =>
+  ALL_FEATURES_WITH_GROUP.find((f) => f.id === id)
+).filter((f): f is (typeof ALL_FEATURES_WITH_GROUP)[number] => Boolean(f));
+
+const MCP_SNIPPETS: Record<McpTabId, { tool: string; args: string; response: string }> = {
+  plan_trip: {
+    tool: 'plan_trip',
+    args: '{ "from": "Ferrovia", "to": "San Marco", "mode": "fastest" }',
+    response: `{
+  "minutes": 26,
+  "lines": ["ACTV Linea 2"],
+  "depart": "10:12",
+  "arrive": "10:38",
+  "estimatedEur": 9.5,
+  "vodUrl": "${SITE_URL}/map?open=planner&..."
+}`,
+  },
+  flood_simulation: {
+    tool: 'flood_simulation',
+    args: '{ "levelCm": 115, "place": "Piazza San Marco" }',
+    response: `{
+  "levelCm": 115,
+  "floodedHistoricCentrePercent": 21.8,
+  "sirenTones": 2,
+  "mose": "Soglia attivazione (>= +110 cm)",
+  "vodUrl": "${SITE_URL}/map?open=tide&marea=115"
+}`,
+  },
+  residents_history: {
+    tool: 'get_dataset',
+    args: '{ "id": "anpr_residents" }',
+    response: `{
+  "historicCentreEstimate": 47082,
+  "uncertaintyMargin": 70,
+  "latestOfficialMonthly": 47117,
+  "source": "ANPR + Comune di Venezia",
+  "vodUrl": "${SITE_URL}/residenti"
+}`,
+  },
+};
+
+export function LandingPage() {
+  const { language, toggleLanguage, t } = useTranslation();
+  const l = useCallback(
+    (key: string, params?: Record<string, string | number>) => t(`ui.landing.${key}`, params),
+    [t]
+  );
+
+  const locale = language === 'en' ? 'en-GB' : 'it-IT';
+
+  // Dati live idratati in background (valori di partenza reali da dati locali -> zero flash vuoto)
+  const [tideCm, setTideCm] = useState<number | null>(null);
+  const [tideTrend, setTideTrend] = useState<'IN_AUMENTO' | 'IN_CALO' | 'STABILE' | null>(null);
+  const [anprData, setAnprData] = useState<AnprResidentsPayload | null>(null);
+
+  // Stato interattivo del mini-simulatore acqua alta nella Bento card
+  const [simCm, setSimCm] = useState<number>(110);
+  // Tab interattivo del terminale MCP
+  const [mcpTab, setMcpTab] = useState<McpTabId>('plan_trip');
+  const [copiedMcp, setCopiedMcp] = useState(false);
+  // Tab interattivo della vetrina funzionalità
+  const [featureTab, setFeatureTab] = useState<FeatureTabId>('featured');
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch('/api/tide', { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: TideResponse | null) => {
+        if (!payload?.data?.reference) return;
+        setTideCm(payload.data.reference.levelCm);
+        setTideTrend(payload.data.trend);
+      })
+      .catch(() => {});
+
+    fetch('/api/anpr-residenti', { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: AnprResidentsPayload | null) => {
+        if (!payload?.estimate) return;
+        setAnprData(payload);
+      })
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, []);
+
+  const handleCopyMcp = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(MCP_ENDPOINT);
+      setCopiedMcp(true);
+      window.setTimeout(() => setCopiedMcp(false), 2200);
+    } catch {
+      setCopiedMcp(false);
+    }
+  }, []);
+
+  // Metriche residenti reali
+  const liveResidentsTarget = anprData?.estimate.estimatedResidents ?? LATEST_MONTHLY_OFFICIAL?.historicCentre ?? RESIDENTS_HISTORY.latest.historicCentre;
+  const isEstimate = Boolean(anprData?.estimate);
+  const officialMonthlyRecord = anprData?.latestMonthly ?? LATEST_MONTHLY_OFFICIAL;
+  const officialMonthLabel = officialMonthlyRecord
+    ? `${(language === 'en' ? MONTH_NAMES_EN : MONTH_NAMES_IT)[officialMonthlyRecord.month - 1]} ${officialMonthlyRecord.year}`
+    : `${RESIDENTS_HISTORY.latest.year}`;
+  const officialMonthlyCount = officialMonthlyRecord?.historicCentre ?? RESIDENTS_HISTORY.latest.historicCentre;
+  const peakPct = Math.round(RESIDENTS_HISTORY.peak.deltaFromPeakPct).toLocaleString(locale);
+
+  // Sparkline 1871–2025 dalla serie storica reale
+  const sparkline = useMemo(() => {
+    const pts = RESIDENTS_HISTORY.history;
+    const minYear = pts[0].year;
+    const maxYear = pts[pts.length - 1].year;
+    const maxVal = 185000;
+    const w = 360;
+    const h = 104;
+    const padTop = 10;
+    const padBottom = 8;
+
+    const coords = pts.map((p) => {
+      const x = ((p.year - minYear) / (maxYear - minYear)) * w;
+      const y = padTop + (1 - p.historicCentre / maxVal) * (h - padTop - padBottom);
+      return { x, y, year: p.year, value: p.historicCentre };
+    });
+
+    const line = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+    const area = `${line} L${w},${h} L0,${h} Z`;
+    const peakPoint = coords.reduce((best, cur) => (cur.value > best.value ? cur : best), coords[0]);
+    const lastPoint = coords[coords.length - 1];
+    return { w, h, line, area, peakPoint, lastPoint };
+  }, []);
+
+  // Calcoli reali del mini-simulatore marea
+  const simFloodedPct = getFloodedGroundPercentage(simCm);
+  const simSirens = getSirenTones(simCm);
+  const simMose = simCm >= MOSE_THRESHOLD_CM;
+  const waterFillPct = Math.max(12, Math.min(86, ((simCm - 40) / 130) * 100));
+
+  const guideLang = language === 'en' ? 'en' : 'it';
+  const guideLinks = useMemo(
+    () => [
+      {
+        href: placePath(guideLang, guideLang === 'en' ? 'marco-polo-airport' : 'aeroporto-marco-polo'),
+        label: l('guideLinkAirport'),
+      },
+      { href: GUIDE_PATHS.vaporetti[guideLang], label: l('guideLinkVaporetti') },
+      { href: GUIDE_PATHS.tide[guideLang], label: l('guideLinkTide') },
+      {
+        href: placePath(guideLang, guideLang === 'en' ? 'st-marks-square' : 'piazza-san-marco'),
+        label: l('guideLinkSanMarco'),
+      },
+      { href: GUIDE_PATHS.faq[guideLang], label: l('guideLinkFaq') },
+    ],
+    [guideLang, l]
+  );
+
+  const guidesHubHref = GUIDE_PATHS.hub[guideLang];
+  const tideGuideHref = GUIDE_PATHS.tide[guideLang];
+  const vaporettiGuideHref = GUIDE_PATHS.vaporetti[guideLang];
+  const gettingToHref = GUIDE_PATHS.gettingTo[guideLang];
+
+  const activeSnippet = MCP_SNIPPETS[mcpTab];
+
+  const visibleFeatures = useMemo(() => {
+    if (featureTab === 'featured') return FEATURED_FEATURES;
+    const group = FEATURE_GROUPS.find((g) => g.id === featureTab);
+    return group ? group.features.map((feat) => ({ ...feat, groupId: group.id })) : FEATURED_FEATURES;
+  }, [featureTab]);
+
+  return (
+    <div className="min-h-screen bg-[#050b13] text-[#f0f6fc] select-text overflow-x-clip relative selection:bg-cyan-500/30 selection:text-cyan-100">
+      {/* Atmosfera radiale lagunare fissa di sfondo */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div
+          className="absolute -top-48 left-1/2 -translate-x-1/2 w-[1100px] h-[640px] rounded-full opacity-55 blur-3xl"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(14, 165, 233, 0.22) 0%, rgba(20, 184, 166, 0.09) 42%, rgba(5, 11, 19, 0) 74%)',
+          }}
+        />
+        <div
+          className="absolute top-[42%] -right-40 w-[560px] h-[560px] rounded-full opacity-35 blur-3xl"
+          style={{
+            background: 'radial-gradient(circle, rgba(45, 212, 191, 0.16) 0%, rgba(5, 11, 19, 0) 70%)',
+          }}
+        />
+        <div
+          className="absolute bottom-0 -left-40 w-[520px] h-[520px] rounded-full opacity-25 blur-3xl"
+          style={{
+            background: 'radial-gradient(circle, rgba(245, 158, 11, 0.12) 0%, rgba(5, 11, 19, 0) 70%)',
+          }}
+        />
+      </div>
+
+      {/* NAVBAR VETRO SCURO */}
+      <header className="sticky top-0 z-40 border-b border-slate-300/[0.08] bg-[#050b13]/75 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#091422] ring-1 ring-cyan-400/25 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.18)] group-hover:scale-105 transition-transform overflow-hidden">
+              <Image src="/logo-mark.png" alt="" aria-hidden width={30} height={30} priority className="w-[82%] h-[82%] object-contain" />
+            </div>
+            <div className="leading-tight">
+              <span className="font-bold text-sm sm:text-base tracking-tight text-white block">VOD</span>
+              <span className="text-[10px] font-mono text-slate-400 tracking-wide uppercase block">{l('navTagline')}</span>
+            </div>
+          </Link>
+
+          <nav aria-label="Navigazione principale" className="hidden lg:flex items-center gap-1 text-xs font-mono text-slate-300">
+            {[
+              { href: '/map', label: l('navMap') },
+              { href: '/features', label: l('navFeatures') },
+              { href: '/residenti', label: l('navResidents') },
+              { href: tideGuideHref, label: l('navTide') },
+              { href: '/metrics', label: l('navMetrics') },
+              { href: '/sources', label: l('navSources') },
+              { href: '/mcp', label: l('navMcp') },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06] transition-colors"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-mono font-semibold text-slate-200 bg-white/[0.05] hover:bg-white/[0.10] border border-slate-300/[0.10] transition-colors cursor-pointer"
+              title={t('ui.layersPage.switchLanguage')}
+            >
+              <Globe className="w-3.5 h-3.5 text-cyan-400" aria-hidden />
+              <span>{language.toUpperCase()}</span>
+            </button>
+
+            <Link
+              href="/map"
+              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-[#04101a] bg-gradient-to-r from-cyan-300 via-sky-300 to-teal-300 hover:brightness-110 shadow-[0_0_28px_rgba(56,189,248,0.32)] transition-all active:scale-[0.98]"
+            >
+              <span>{l('navOpenMap')}</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="relative z-10">
+        {/* HERO CINEMATOGRAFICO CON ISOLE OSM REALI */}
+        <section className="relative overflow-hidden border-b border-slate-300/[0.07]">
+          {/* Tela di Venezia reale sullo sfondo dell'Hero */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-75">
+            <VeniceLagoonCanvas variant="hero" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#050b13]/70 via-[#050b13]/45 to-[#050b13]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,#050b13_86%)]" />
+          </div>
+
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-12 sm:pb-16">
+            <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
+              {/* Pill telemetria live */}
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-cyan-400/25 bg-[#091422]/85 backdrop-blur-md text-[11px] sm:text-xs font-mono text-cyan-200 shadow-[0_0_32px_rgba(56,189,248,0.16)] mb-7">
+                <span className="relative flex h-2 w-2">
+                  <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                </span>
+                <span>{l('heroBadgeLive')}</span>
+                {tideCm !== null && (
+                  <>
+                    <span className="text-slate-600">|</span>
+                    <span className="text-white font-semibold tabular-nums">{formatSignedCm(tideCm)}</span>
+                  </>
+                )}
+              </div>
+
+              <h1 className="text-4xl sm:text-6xl lg:text-[4.5rem] font-bold tracking-[-0.038em] leading-[1.03] text-white mb-6">
+                <span className="block">{l('heroTitleLead')}</span>
+                <span className="block bg-gradient-to-r from-cyan-300 via-sky-200 to-teal-300 bg-clip-text text-transparent">
+                  {l('heroTitleAccent')}
+                </span>
+              </h1>
+
+              <p className="text-sm sm:text-lg text-slate-300/90 max-w-2xl leading-relaxed mb-9 font-normal">
+                {l('heroSubtitle')}
+              </p>
+
+              {/* CTA Principali */}
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto mb-14">
+                <Link
+                  href="/map"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl text-sm sm:text-base font-bold text-[#04101a] bg-gradient-to-r from-cyan-300 via-sky-300 to-teal-300 hover:brightness-110 shadow-[0_12px_40px_-8px_rgba(56,189,248,0.55)] transition-all active:scale-[0.99]"
+                >
+                  <Compass className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden />
+                  <span>{l('heroCtaMap')}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                </Link>
+
+                <Link
+                  href="/residenti"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold text-slate-100 bg-[#0b1829]/80 hover:bg-[#102238] border border-slate-300/[0.14] hover:border-cyan-400/35 backdrop-blur-md transition-all"
+                >
+                  <Users className="w-4 h-4 text-cyan-300" aria-hidden />
+                  <span>{l('heroCtaResidents')}</span>
+                </Link>
+              </div>
+            </div>
+
+            {/* Barra telemetrica a 4 colonne */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-5xl mx-auto">
+              <Link
+                href={tideGuideHref}
+                className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/75 hover:border-cyan-400/35 backdrop-blur-xl px-4 py-3.5 transition-all flex flex-col gap-1"
+              >
+                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span>{l('statTideLabel')}</span>
+                  <Waves className="w-3.5 h-3.5 text-cyan-400" aria-hidden />
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">
+                    {tideCm !== null ? formatSignedCm(tideCm) : l('statTideFallback')}
+                  </span>
+                  {tideTrend === 'IN_AUMENTO' && <TrendingUp className="w-3.5 h-3.5 text-amber-400" aria-hidden />}
+                  {tideTrend === 'IN_CALO' && <TrendingDown className="w-3.5 h-3.5 text-cyan-400" aria-hidden />}
+                </div>
+                <span className="text-[11px] font-mono text-slate-400/90 group-hover:text-cyan-300 transition-colors">
+                  {l('statTideSub')}
+                </span>
+              </Link>
+
+              <Link
+                href="/residenti"
+                className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/75 hover:border-amber-400/35 backdrop-blur-xl px-4 py-3.5 transition-all flex flex-col gap-1"
+              >
+                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span>{l('statResidentsLabel')}</span>
+                  <Users className="w-3.5 h-3.5 text-amber-300" aria-hidden />
+                </div>
+                <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">
+                  <AnimatedMetricNumber target={liveResidentsTarget} prefix={isEstimate ? '~' : ''} locale={locale} />
+                </div>
+                <span className="text-[11px] font-mono text-slate-400/90 group-hover:text-amber-300 transition-colors">
+                  {l('statResidentsSub')}
+                </span>
+              </Link>
+
+              <Link
+                href="/layers"
+                className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/75 hover:border-teal-400/35 backdrop-blur-xl px-4 py-3.5 transition-all flex flex-col gap-1"
+              >
+                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span>{l('statLayersLabel')}</span>
+                  <Layers className="w-3.5 h-3.5 text-teal-300" aria-hidden />
+                </div>
+                <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">{LAYER_COUNT}</div>
+                <span className="text-[11px] font-mono text-slate-400/90 group-hover:text-teal-300 transition-colors">
+                  {l('statLayersSub')}
+                </span>
+              </Link>
+
+              <Link
+                href="/mcp"
+                className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/75 hover:border-sky-400/35 backdrop-blur-xl px-4 py-3.5 transition-all flex flex-col gap-1"
+              >
+                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span>{l('statDatasetsLabel')}</span>
+                  <Bot className="w-3.5 h-3.5 text-sky-300" aria-hidden />
+                </div>
+                <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">{DATASET_COUNT}</div>
+                <span className="text-[11px] font-mono text-slate-400/90 group-hover:text-sky-300 transition-colors">
+                  {l('statDatasetsSub')}
+                </span>
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* BENTO GRID ASIMMETRICA */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+          <div className="max-w-2xl mb-10 sm:mb-12">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-cyan-300 mb-3">
+              <Sparkles className="w-3.5 h-3.5" aria-hidden />
+              {l('bentoEyebrow')}
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mb-3">{l('bentoTitle')}</h2>
+            <p className="text-sm sm:text-base text-slate-400 leading-relaxed">{l('bentoSubtitle')}</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+            {/* CARD 1 (7 col): MAPPA INTERATTIVA LIVE CON TELA OSM REALE */}
+            <BentoCard accent="cyan" className="lg:col-span-7 p-6 sm:p-7" delayMs={0}>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-400/25">
+                  <MapIcon className="w-3.5 h-3.5" aria-hidden />
+                  {l('mapCardBadge')}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-300">
+                  <Radio className="w-3.5 h-3.5 motion-safe:animate-pulse" aria-hidden />
+                  ACTV · AIS · VCE
+                </span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2">
+                {l('mapCardTitle', { n: LAYER_COUNT })}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300/85 leading-relaxed mb-5 max-w-xl">
+                {l('mapCardDesc')}
+              </p>
+
+              {/* Radar live autentico con le 121 isole OSM di Venezia */}
+              <div className="relative rounded-2xl border border-cyan-400/15 bg-[#050d18] overflow-hidden h-56 sm:h-64 mb-5">
+                <VeniceLagoonCanvas variant="card" />
+                <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#050b13]/80 border border-slate-300/10 backdrop-blur-md text-[10px] font-mono text-slate-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+                  <span>45.4371° N · 12.3326° E</span>
+                </div>
+                <Link
+                  href="/map"
+                  aria-label={l('mapCardCta')}
+                  className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 border border-cyan-400/35 backdrop-blur-md text-xs font-mono font-semibold transition-all"
+                >
+                  <span>{l('mapCardCta')}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden />
+                </Link>
+              </div>
+
+              {/* Preset rapidi con deep link diretto su /map */}
+              <div className="mt-auto flex flex-wrap gap-2">
+                {[
+                  { href: '/map?layers=vaporetti_realtime,vaporetti_live,rotte_actv', label: l('mapPresetTransit') },
+                  { href: '/map?preset=acqua-alta', label: l('mapPresetTide') },
+                  { href: '/map?open=planner', label: l('mapPresetPlanner') },
+                  { href: '/map?preset=citta', label: l('mapPresetCity') },
+                ].map((preset) => (
+                  <Link
+                    key={preset.href}
+                    href={preset.href}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono text-slate-200 bg-white/[0.04] hover:bg-cyan-500/15 hover:text-cyan-200 border border-slate-300/[0.10] hover:border-cyan-400/35 transition-all"
+                  >
+                    <span>{preset.label}</span>
+                    <ArrowRight className="w-3 h-3 opacity-60" aria-hidden />
+                  </Link>
+                ))}
+              </div>
+            </BentoCard>
+
+            {/* CARD 2 (5 col): CONTATORE RESIDENTI 1871–2026 + SPARKLINE REALE */}
+            <BentoCard accent="amber" className="lg:col-span-5 p-6 sm:p-7" delayMs={80}>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-amber-300 bg-amber-500/10 border border-amber-400/25">
+                  <Users className="w-3.5 h-3.5" aria-hidden />
+                  {l('resCardBadge')}
+                </span>
+                <span className="text-[11px] font-mono text-slate-400 tabular-nums">ANPR + Comune</span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2">{l('resCardTitle')}</h3>
+              <p className="text-xs sm:text-sm text-slate-300/85 leading-relaxed mb-5">{l('resCardDesc')}</p>
+
+              {/* Display stile contatore San Bortolo */}
+              <div className="rounded-2xl border border-amber-400/20 bg-[#050c16] p-4 sm:p-5 mb-4">
+                <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+                  <span>{l('resCardEstimateTag')}</span>
+                  {anprData?.estimate && (
+                    <span className="text-amber-300/90 tabular-nums">±{anprData.estimate.uncertaintyMargin}</span>
+                  )}
+                </div>
+                <div className="text-4xl sm:text-5xl font-bold font-mono tabular-nums tracking-tight text-amber-300 drop-shadow-[0_0_24px_rgba(245,158,11,0.32)]">
+                  <AnimatedMetricNumber target={liveResidentsTarget} prefix={isEstimate ? '~' : ''} locale={locale} />
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-400">
+                  <span>
+                    {l('resCardOfficialTag', {
+                      month: officialMonthLabel,
+                      n: officialMonthlyCount.toLocaleString(locale),
+                    })}
+                  </span>
+                  <span className="text-rose-300/90">
+                    {l('resCardPeakTag', {
+                      pct: peakPct,
+                      peak: RESIDENTS_HISTORY.peak.historicCentre.toLocaleString(locale),
+                    })}
+                  </span>
+                </div>
+
+                {/* Curva storica reale 1871–2025 */}
+                <div className="mt-4 pt-3 border-t border-slate-300/[0.08]">
+                  <svg
+                    viewBox={`0 0 ${sparkline.w} ${sparkline.h}`}
+                    className="w-full h-24 overflow-visible"
+                    role="img"
+                    aria-label="Serie storica residenti Centro Storico 1871–2025"
+                  >
+                    <defs>
+                      <linearGradient id="landingResArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.34" />
+                        <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.01" />
+                      </linearGradient>
+                    </defs>
+                    <path d={sparkline.area} fill="url(#landingResArea)" />
+                    <path
+                      d={sparkline.line}
+                      fill="none"
+                      stroke="#fbbf24"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <circle
+                      cx={sparkline.peakPoint.x}
+                      cy={sparkline.peakPoint.y}
+                      r="3.2"
+                      fill="#f8fafc"
+                      stroke="#fbbf24"
+                      strokeWidth="1.5"
+                    />
+                    <text
+                      x={sparkline.peakPoint.x + 6}
+                      y={sparkline.peakPoint.y + 4}
+                      fill="#cbd5e1"
+                      fontSize="9.5"
+                      fontFamily="DM Mono, monospace"
+                    >
+                      1951 · 174.808
+                    </text>
+                    <circle
+                      cx={sparkline.lastPoint.x}
+                      cy={sparkline.lastPoint.y}
+                      r="3.6"
+                      fill="#fbbf24"
+                      stroke="#050c16"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+                  <div className="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                    <span>1871</span>
+                    <span>1951</span>
+                    <span>{RESIDENTS_HISTORY.latest.year}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-auto pt-1">
+                <Link
+                  href="/residenti"
+                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors"
+                >
+                  <span>{l('resCardCta')}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden />
+                </Link>
+              </div>
+            </BentoCard>
+
+            {/* CARD 3 (5 col): MAREA LIVE + MINI SIMULATORE ACQUA ALTA INTERATTIVO */}
+            <BentoCard accent="teal" className="lg:col-span-5 p-6 sm:p-7" delayMs={60}>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-teal-300 bg-teal-500/10 border border-teal-400/25">
+                  <Waves className="w-3.5 h-3.5" aria-hidden />
+                  {l('tideCardBadge')}
+                </span>
+                {tideCm !== null && (
+                  <span className="text-[11px] font-mono text-teal-200 tabular-nums">
+                    Live: {formatSignedCm(tideCm)}
+                  </span>
+                )}
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2">{l('tideCardTitle')}</h3>
+              <p className="text-xs sm:text-sm text-slate-300/85 leading-relaxed mb-5">{l('tideCardDesc')}</p>
+
+              {/* Mini-simulatore interattivo con onda dinamica */}
+              <div className="relative rounded-2xl border border-teal-400/20 bg-[#050d17] p-4 overflow-hidden mb-5">
+                {/* Livello d'acqua animato proporzionale allo slider */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 transition-all duration-300 ease-out"
+                  style={{
+                    height: `${waterFillPct}%`,
+                    background: simMose
+                      ? 'linear-gradient(180deg, rgba(244, 63, 94, 0.24) 0%, rgba(14, 116, 144, 0.22) 100%)'
+                      : 'linear-gradient(180deg, rgba(45, 212, 191, 0.22) 0%, rgba(14, 165, 233, 0.14) 100%)',
+                    borderTop: simMose ? '1px solid rgba(251, 113, 133, 0.45)' : '1px solid rgba(45, 212, 191, 0.45)',
+                  }}
+                />
+
+                <div className="relative z-10 flex flex-col gap-3">
+                  <div className="flex items-end justify-between gap-3">
+                    <div>
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">
+                        {l('tideSimLabel')}
+                      </span>
+                      <span className="text-3xl sm:text-4xl font-bold font-mono tabular-nums text-white">
+                        +{simCm} <span className="text-base font-normal text-slate-300">cm</span>
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">
+                        {l('tideSimFlooded')}
+                      </span>
+                      <span
+                        className={`text-2xl sm:text-3xl font-bold font-mono tabular-nums ${
+                          simFloodedPct >= 12 ? 'text-rose-300' : simFloodedPct > 0 ? 'text-amber-300' : 'text-teal-300'
+                        }`}
+                      >
+                        {simFloodedPct.toLocaleString(locale, { maximumFractionDigits: 1 })}%
+                      </span>
+                    </div>
+                  </div>
+
+                  <input
+                    type="range"
+                    min={60}
+                    max={150}
+                    step={5}
+                    value={simCm}
+                    onChange={(e) => setSimCm(Number(e.target.value))}
+                    aria-label={l('tideSimLabel')}
+                    className="w-full accent-teal-300"
+                  />
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                    <span
+                      className={`px-2 py-0.5 rounded-md border ${
+                        simMose
+                          ? 'bg-rose-500/20 text-rose-200 border-rose-400/35'
+                          : 'bg-teal-500/15 text-teal-200 border-teal-400/30'
+                      }`}
+                    >
+                      {simMose ? l('tideSimMoseActive') : l('tideSimMoseStandby')}
+                    </span>
+                    <span className="text-slate-300">
+                      {simSirens > 0 ? l('tideSimSirensTones', { n: simSirens }) : l('tideSimSirensNone')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+                <Link
+                  href={`/map?open=tide&marea=${simCm}`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#04101a] bg-teal-300 hover:bg-teal-200 transition-colors"
+                >
+                  <span>{l('tideCardCta', { cm: simCm })}</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden />
+                </Link>
+                <Link
+                  href={tideGuideHref}
+                  className="text-xs font-mono text-slate-300 hover:text-teal-300 transition-colors"
+                >
+                  {l('tideGuideLink')}
+                </Link>
+              </div>
+            </BentoCard>
+
+            {/* CARD 4 (7 col): SERVER MCP & API PER AGENTI AI */}
+            <BentoCard accent="sky" className="lg:col-span-7 p-6 sm:p-7" delayMs={120}>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-sky-300 bg-sky-500/10 border border-sky-400/25">
+                  <Terminal className="w-3.5 h-3.5" aria-hidden />
+                  {l('mcpCardBadge')}
+                </span>
+                <span className="text-[11px] font-mono text-slate-400">JSON-RPC · HTTP · Open</span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2">{l('mcpCardTitle')}</h3>
+              <p className="text-xs sm:text-sm text-slate-300/85 leading-relaxed mb-5 max-w-2xl">
+                {l('mcpCardDesc', { n: DATASET_COUNT })}
+              </p>
+
+              {/* Terminale interattivo con 3 esempi reali */}
+              <div className="rounded-2xl border border-slate-300/[0.11] bg-[#040a12] overflow-hidden mb-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-slate-300/[0.08] bg-[#07111e]">
+                  <div className="flex items-center gap-1.5">
+                    {(['plan_trip', 'flood_simulation', 'residents_history'] as McpTabId[]).map((tab) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => setMcpTab(tab)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors cursor-pointer ${
+                          mcpTab === tab
+                            ? 'bg-sky-500/20 text-sky-200 border border-sky-400/35'
+                            : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                        }`}
+                      >
+                        {tab}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyMcp}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono text-slate-300 hover:text-white bg-white/[0.05] hover:bg-white/[0.10] border border-slate-300/[0.10] transition-colors cursor-pointer"
+                  >
+                    {copiedMcp ? (
+                      <>
+                        <Check className="w-3 h-3 text-emerald-400" aria-hidden />
+                        <span className="text-emerald-300">{l('mcpCopiedBtn')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3 h-3 text-sky-300" aria-hidden />
+                        <span>{l('mcpCopyBtn')}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="p-4 font-mono text-[11px] sm:text-xs leading-relaxed overflow-x-auto">
+                  <div className="text-slate-400 mb-2">
+                    <span className="text-emerald-400">POST</span> <span className="text-slate-200">/api/mcp</span>{' '}
+                    <span className="text-slate-500">→</span>{' '}
+                    <span className="text-sky-300">{activeSnippet.tool}</span>
+                    <span className="text-slate-400">({activeSnippet.args})</span>
+                  </div>
+                  <pre className="text-cyan-100/90 whitespace-pre">{activeSnippet.response}</pre>
+                </div>
+              </div>
+
+              <div className="mt-auto flex flex-wrap items-center gap-4">
+                <Link
+                  href="/mcp"
+                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-sky-300 hover:text-sky-200 transition-colors"
+                >
+                  <span>{l('mcpDocsCta')}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden />
+                </Link>
+                <a
+                  href="/llms.txt"
+                  className="inline-flex items-center gap-1 text-xs font-mono text-slate-400 hover:text-slate-200 transition-colors"
+                >
+                  <span>{l('mcpLlmsCta')}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden />
+                </a>
+              </div>
+            </BentoCard>
+
+            {/* CARD 5 (6 col): METRICHE, TURISMO & AMBIENTE */}
+            <BentoCard accent="cyan" className="lg:col-span-6 p-6 sm:p-7" delayMs={80}>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-400/25">
+                  <BarChart3 className="w-3.5 h-3.5" aria-hidden />
+                  {l('metricsCardBadge')}
+                </span>
+                <span className="text-[11px] font-mono text-slate-400">ISTAT · ARPAV · BDSR</span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2">{l('metricsCardTitle')}</h3>
+              <p className="text-xs sm:text-sm text-slate-300/85 leading-relaxed mb-5">{l('metricsCardDesc')}</p>
+
+              <div className="grid grid-cols-2 gap-2.5 mb-6">
+                {[
+                  { label: l('metricsPill1'), href: '/residenti' },
+                  { label: l('metricsPill2'), href: '/metrics' },
+                  { label: l('metricsPill3'), href: '/metrics' },
+                  { label: l('metricsPill4'), href: '/map?layers=velocita_orario' },
+                ].map((pill) => (
+                  <Link
+                    key={pill.label}
+                    href={pill.href}
+                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-cyan-500/10 border border-slate-300/[0.09] hover:border-cyan-400/30 text-xs text-slate-200 transition-all"
+                  >
+                    <span className="truncate">{pill.label}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-cyan-400 shrink-0" aria-hidden />
+                  </Link>
+                ))}
+              </div>
+
+              <div className="mt-auto flex flex-wrap items-center gap-4">
+                <Link
+                  href="/metrics"
+                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-cyan-300 hover:text-cyan-200 transition-colors"
+                >
+                  <span>{l('metricsCardCta')}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden />
+                </Link>
+                <Link
+                  href="/layers"
+                  className="text-xs font-mono text-slate-400 hover:text-slate-200 transition-colors"
+                >
+                  {l('metricsLayersLink')}
+                </Link>
+              </div>
+            </BentoCard>
+
+            {/* CARD 6 (6 col): GUIDE PRATICHE & COME ARRIVARE */}
+            <BentoCard accent="teal" className="lg:col-span-6 p-6 sm:p-7" delayMs={140}>
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-teal-300 bg-teal-500/10 border border-teal-400/25">
+                  <Route className="w-3.5 h-3.5" aria-hidden />
+                  {l('guidesCardBadge')}
+                </span>
+                <span className="text-[11px] font-mono text-slate-400">IT / EN</span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2">{l('guidesCardTitle')}</h3>
+              <p className="text-xs sm:text-sm text-slate-300/85 leading-relaxed mb-5">{l('guidesCardDesc')}</p>
+
+              <ul className="divide-y divide-slate-300/[0.08] border-y border-slate-300/[0.08] mb-5">
+                {guideLinks.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="flex items-center justify-between gap-3 py-2.5 text-xs sm:text-sm text-slate-200 hover:text-teal-300 transition-colors group"
+                    >
+                      <span>{item.label}</span>
+                      <ArrowRight
+                        className="w-3.5 h-3.5 text-slate-500 group-hover:text-teal-300 group-hover:translate-x-0.5 transition-all shrink-0"
+                        aria-hidden
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-auto">
+                <Link
+                  href={guidesHubHref}
+                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-teal-300 hover:text-teal-200 transition-colors"
+                >
+                  <span>{l('guidesCardCta')}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden />
+                </Link>
+              </div>
+            </BentoCard>
+          </div>
+        </section>
+
+        {/* VETRINA FUNZIONALITÀ (26 STRUMENTI FILTRABILI PER CATEGORIA) */}
+        <section id="features" className="border-t border-slate-300/[0.08] bg-[#060f1b]/65">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 sm:mb-10">
+              <div className="max-w-2xl">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-teal-300 mb-3">
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden />
+                  {l('featuresEyebrow', { n: FEATURE_COUNT })}
+                </span>
+                <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mb-3">
+                  {l('featuresTitle')}
+                </h2>
+                <p className="text-sm sm:text-base text-slate-400 leading-relaxed">{l('featuresSubtitle')}</p>
+              </div>
+
+              <Link
+                href="/features"
+                className="inline-flex items-center gap-2 self-start lg:self-end px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-cyan-200 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/25 hover:border-cyan-400/45 transition-all shrink-0"
+              >
+                <span>{l('featuresViewAll', { n: FEATURE_COUNT })}</span>
+                <ArrowRight className="w-4 h-4" aria-hidden />
+              </Link>
+            </div>
+
+            {/* Filtro categorie */}
+            <div
+              role="tablist"
+              aria-label={l('navFeatures')}
+              className="flex items-center gap-2 overflow-x-auto pb-2 mb-6 sm:mb-8 no-scrollbar"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={featureTab === 'featured'}
+                onClick={() => setFeatureTab('featured')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
+                  featureTab === 'featured'
+                    ? 'bg-cyan-400/15 text-cyan-200 border-cyan-400/40 shadow-[0_0_20px_rgba(56,189,248,0.16)]'
+                    : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.07] border-slate-300/[0.09]'
+                }`}
+              >
+                <span>{l('featuresTabHighlights')}</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-white/[0.07] text-slate-300 tabular-nums">
+                  {FEATURED_FEATURES.length}
+                </span>
+              </button>
+
+              {FEATURE_GROUPS.map((group) => {
+                const active = featureTab === group.id;
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFeatureTab(group.id)}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
+                      active
+                        ? 'bg-cyan-400/15 text-cyan-200 border-cyan-400/40 shadow-[0_0_20px_rgba(56,189,248,0.16)]'
+                        : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.07] border-slate-300/[0.09]'
+                    }`}
+                  >
+                    <span>{t(`ui.featuresPage.group_${group.id}`)}</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-white/[0.07] text-slate-300 tabular-nums">
+                      {group.features.length}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Griglia funzionalità */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {visibleFeatures.map((feat) => {
+                const Icon = FEATURE_ICONS[feat.icon];
+                const external =
+                  feat.href.startsWith('/api') || feat.href.startsWith('/downloads') || feat.href.endsWith('.txt');
+                const isMapAction = feat.href.startsWith('/map');
+                const actionLabel = isMapAction ? l('featuresTryCta') : l('featuresOpenCta');
+
+                return (
+                  <article
+                    key={feat.id}
+                    className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/80 hover:border-cyan-400/35 backdrop-blur-xl p-5 flex flex-col gap-3 transition-all"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/25 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        <Icon className="w-4.5 h-4.5 text-cyan-300" aria-hidden />
+                      </div>
+                      {featureTab === 'featured' && (
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono text-slate-300 bg-white/[0.05] border border-slate-300/[0.09]">
+                          {t(`ui.featuresPage.group_${feat.groupId}`)}
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
+                      {t(`ui.featuresPage.${feat.id}_title`)}
+                    </h3>
+
+                    <p className="text-xs sm:text-sm text-slate-300/80 leading-relaxed line-clamp-3 flex-1">
+                      {t(`ui.featuresPage.${feat.id}_desc`)}
+                    </p>
+
+                    <div className="pt-1 flex items-center justify-between gap-3 flex-wrap">
+                      {external ? (
+                        <a
+                          href={feat.href}
+                          className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-cyan-300 hover:text-cyan-200 transition-colors"
+                        >
+                          <span>{actionLabel}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden />
+                        </a>
+                      ) : (
+                        <Link
+                          href={feat.href}
+                          className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-cyan-300 hover:text-cyan-200 transition-colors"
+                        >
+                          <span>{actionLabel}</span>
+                          <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                        </Link>
+                      )}
+
+                      {feat.more && (
+                        <Link
+                          href={feat.more}
+                          className="text-[11px] font-mono text-slate-400 hover:text-slate-200 transition-colors"
+                        >
+                          {l('featuresMoreCta')}
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* STRISCIA DI FIDUCIA OPEN DATA ("ZERO SCATOLE NERE") */}
+        <section className="border-y border-slate-300/[0.08] bg-[#07111e]/60">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+            <div className="max-w-2xl mb-10">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-emerald-300 mb-3">
+                <ShieldCheck className="w-3.5 h-3.5" aria-hidden />
+                {l('trustEyebrow')}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">{l('trustTitle')}</h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {[
+                {
+                  icon: Activity,
+                  tone: 'text-emerald-300',
+                  title: l('trust1Title'),
+                  desc: l('trust1Desc'),
+                  href: '/sources',
+                  cta: l('trust1Link'),
+                },
+                {
+                  icon: Database,
+                  tone: 'text-cyan-300',
+                  title: l('trust2Title'),
+                  desc: l('trust2Desc'),
+                  href: '/layers',
+                  cta: l('trust2Link', { n: LAYER_COUNT }),
+                },
+                {
+                  icon: ShieldCheck,
+                  tone: 'text-sky-300',
+                  title: l('trust3Title'),
+                  desc: l('trust3Desc'),
+                  href: '/privacy',
+                  cta: l('trust3Link'),
+                },
+              ].map((pillar) => {
+                const Icon = pillar.icon;
+                return (
+                  <div
+                    key={pillar.title}
+                    className="rounded-2xl border border-slate-300/[0.09] bg-[#091422]/75 p-6 flex flex-col gap-3"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-300/[0.10] flex items-center justify-center">
+                      <Icon className={`w-5 h-5 ${pillar.tone}`} aria-hidden />
+                    </div>
+                    <h3 className="text-base font-bold text-white">{pillar.title}</h3>
+                    <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{pillar.desc}</p>
+                    <Link
+                      href={pillar.href}
+                      className="mt-auto pt-2 inline-flex items-center gap-1.5 text-xs font-mono text-cyan-300 hover:text-cyan-200 transition-colors"
+                    >
+                      <span>{pillar.cta}</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden />
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* BANNER CTA DI CHIUSURA */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+          <div className="relative overflow-hidden rounded-[2rem] border border-cyan-400/25 bg-gradient-to-br from-[#0b1b2e] via-[#091525] to-[#06111c] p-8 sm:p-14 text-center shadow-[0_32px_90px_-30px_rgba(14,165,233,0.32)]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[260px] rounded-full blur-3xl opacity-55"
+              style={{
+                background: 'radial-gradient(ellipse, rgba(56, 189, 248, 0.35), rgba(45, 212, 191, 0.08), transparent 72%)',
+              }}
+            />
+
+            <div className="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
+              <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-cyan-300 mb-3">
+                {l('closingEyebrow')}
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4">{l('closingTitle')}</h2>
+              <p className="text-sm sm:text-base text-slate-300/90 leading-relaxed mb-8">{l('closingDesc')}</p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+                <Link
+                  href="/map"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-sm sm:text-base font-bold text-[#04101a] bg-gradient-to-r from-cyan-300 via-sky-300 to-teal-300 hover:brightness-110 shadow-[0_12px_40px_-8px_rgba(56,189,248,0.5)] transition-all"
+                >
+                  <span>{l('closingCtaMap')}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden />
+                </Link>
+                <Link
+                  href="/features"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-semibold text-slate-100 bg-white/[0.05] hover:bg-white/[0.10] border border-slate-300/[0.14] transition-all"
+                >
+                  <span>{l('closingCtaFeatures')}</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* FOOTER STRUTTURATO SEO */}
+      <footer className="relative z-10 border-t border-slate-300/[0.08] bg-[#040910]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-slate-300/[0.08]">
+            <div className="md:col-span-5 flex flex-col gap-3">
+              <Link href="/" className="flex items-center gap-2.5 w-max">
+                <div className="w-8 h-8 rounded-xl bg-[#091422] ring-1 ring-white/10 flex items-center justify-center overflow-hidden">
+                  <Image src="/logo-mark.png" alt="" aria-hidden width={26} height={26} className="w-[82%] h-[82%] object-contain" />
+                </div>
+                <span className="font-bold text-base tracking-tight text-white">VOD – Venice Open Data</span>
+              </Link>
+              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">{l('footerTagline')}</p>
+              <span className="text-[11px] font-mono text-slate-500 mt-1">{l('footerCoords')}</span>
+            </div>
+
+            <div className="md:col-span-2 flex flex-col gap-2.5 text-xs">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">
+                {l('footerColExplore')}
+              </span>
+              <Link href="/map" className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkMap')}
+              </Link>
+              <Link href="/residenti" className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkResidents')}
+              </Link>
+              <Link href="/metrics" className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkMetrics')}
+              </Link>
+              <Link href="/features" className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkFeatures')}
+              </Link>
+            </div>
+
+            <div className="md:col-span-2 flex flex-col gap-2.5 text-xs">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">
+                {l('footerColGuides')}
+              </span>
+              <Link href={guidesHubHref} className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkGuides')}
+              </Link>
+              <Link href={tideGuideHref} className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkTide')}
+              </Link>
+              <Link href={vaporettiGuideHref} className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkVaporetti')}
+              </Link>
+              <Link href={gettingToHref} className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkGettingTo')}
+              </Link>
+            </div>
+
+            <div className="md:col-span-3 flex flex-col gap-2.5 text-xs">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">
+                {l('footerColDev')}
+              </span>
+              <Link href="/layers" className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkLayers')}
+              </Link>
+              <Link href="/sources" className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkSources')}
+              </Link>
+              <Link href="/mcp" className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkMcp')}
+              </Link>
+              <Link href="/privacy" className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkPrivacy')}
+              </Link>
+              <a
+                href={SOURCE_CODE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-300 hover:text-cyan-300 transition-colors"
+              >
+                {l('footerLinkGithub')}
+              </a>
+            </div>
+          </div>
+
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono text-slate-500">
+            <p>{t('ui.metricsPage.footer')}</p>
+            <div className="flex items-center gap-4">
+              <a href="/llms.txt" className="hover:text-cyan-300 transition-colors">
+                llms.txt
+              </a>
+              <a href="/sitemap.xml" className="hover:text-cyan-300 transition-colors">
+                sitemap.xml
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

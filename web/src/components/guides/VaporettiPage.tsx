@@ -73,7 +73,7 @@ export function VaporettiPage({ lang }: { lang: GuideLang }) {
         <p className="text-sm text-[var(--ink-2)] leading-relaxed">{t.lead}</p>
       </section>
 
-      <MapCta href="/?layers=vaporetti_realtime,vaporetti_live,rotte_actv" label={t.cta} note={t.ctaNote} />
+      <MapCta href="/map?layers=vaporetti_realtime,vaporetti_live,rotte_actv" label={t.cta} note={t.ctaNote} />
 
       {realtime && (
         <Section id="tempo-reale" title={t.how}>
@@ -122,7 +122,7 @@ export function VaporettiPage({ lang }: { lang: GuideLang }) {
             </li>
           ))}
         </ul>
-        <MapCta href="/?open=planner" label={t.plannerCta} note={t.plannerNote} />
+        <MapCta href="/map?open=planner" label={t.plannerCta} note={t.plannerNote} />
       </Section>
 
       <SourceList lang={lang} sources={[providerCitation('actvRealtime'), providerCitation('actvGtfs'), providerCitation('actvFares')]} />

@@ -150,7 +150,7 @@ function plannerUrl(from: ResolvedPlace, to: ResolvedPlace, ctx: TripContext, mo
     ...(ctx.isNow ? {} : { ora: ctx.timeLabel }),
     ...(mode !== 'fastest' ? { modo: mode } : {}),
   });
-  return `${VOD_BASE_URL}/?${q.toString()}`;
+  return `${VOD_BASE_URL}/map?${q.toString()}`;
 }
 
 const FARE_PROFILE_NAMES: Record<FareProfile, string> = { ordinary: 'biglietto ordinario', veneziaUnica: 'tessera Venezia Unica', pass: 'abbonamento ACTV' };
@@ -498,7 +498,7 @@ export async function departuresService(input: DeparturesInput): Promise<Service
       ...(nextRun ? { nextRun } : {}),
       caveat: 'Orario teorico ufficiale, senza ritardi: per i ritardi in tempo reale c\'è il dataset realtime_vehicles e la scheda della fermata su VOD.',
       sources: [SOURCES.actv, ...(alilagunaUsed ? [SOURCES.alilaguna] : []), SOURCES.vod],
-      vodUrl: `${VOD_BASE_URL}/?${new URLSearchParams({ open: 'search', q: place.label }).toString()}`,
+      vodUrl: `${VOD_BASE_URL}/map?${new URLSearchParams({ open: 'search', q: place.label }).toString()}`,
     },
   };
 }
@@ -559,7 +559,7 @@ export async function floodService(input: FloodInput): Promise<ServiceResult> {
   body.caveat =
     'Stima: la percentuale di città allagata viene dalla tabella ufficiale CPSM; le quote delle singole calli sono stimate (non esiste un rilievo altimetrico open data) e i tracciati delle passerelle sono indicativi.';
   body.sources = [...sources, SOURCES.vod];
-  body.vodUrl = `${VOD_BASE_URL}/?${new URLSearchParams({ open: 'tide', marea: String(Math.round(level)) }).toString()}`;
+  body.vodUrl = `${VOD_BASE_URL}/map?${new URLSearchParams({ open: 'tide', marea: String(Math.round(level)) }).toString()}`;
   return { ok: true, body };
 }
 

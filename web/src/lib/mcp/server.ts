@@ -185,7 +185,7 @@ export function createVodMcpServer(): McpServer {
     async () =>
       run(async () => {
         const body = (await (await airportGET()).json()) as Record<string, unknown>;
-        return { ok: true as const, body: { ...body, vodUrl: `${SITE_URL}/?open=aeroporto` } };
+        return { ok: true as const, body: { ...body, vodUrl: `${SITE_URL}/map?open=aeroporto` } };
       }),
   );
 

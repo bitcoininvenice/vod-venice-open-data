@@ -78,12 +78,18 @@ describe('residentsHistory', () => {
     }
   });
 
-  it('genera FAQ coerenti in italiano e inglese con i numeri ufficiali', () => {
+  it('genera FAQ coerenti in italiano e inglese con stima VOD giornaliera e numeri ufficiali', () => {
     const itFaq = getResidentsFaq('it');
     const enFaq = getResidentsFaq('en');
-    expect(itFaq.length).toBeGreaterThanOrEqual(6);
+    expect(itFaq.length).toBeGreaterThanOrEqual(7);
     expect(enFaq.length).toBe(itFaq.length);
+    expect(itFaq[0].answer).toContain('~');
+    expect(itFaq[0].answer).toContain('±');
+    expect(itFaq[0].answer).toContain('ANPR');
     expect(itFaq[0].answer).toContain('47.625');
+    expect(enFaq[0].answer).toContain('~');
+    expect(enFaq[0].answer).toContain('±');
+    expect(enFaq[0].answer).toContain('ANPR');
     expect(enFaq[0].answer).toContain('47,625');
     for (const item of [...itFaq, ...enFaq]) {
       expect(item.question.length).toBeGreaterThan(10);

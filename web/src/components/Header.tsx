@@ -53,12 +53,12 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="w-full border-b border-[var(--rule)] bg-[var(--ground)]/90 backdrop-blur-md px-3 sm:px-4 py-1.5 sm:py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-1.5 sm:gap-3 relative z-[45] shrink-0">
       {/* Top row: Brand & Mobile Action Buttons */}
       <div className="flex items-center justify-between w-full md:w-auto gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0a0f1d] ring-1 ring-white/10 flex items-center justify-center shadow-lg shadow-cyan-500/10 shrink-0 overflow-hidden">
+        <Link href="/" className="flex items-center gap-2 min-w-0 group cursor-pointer" title="VOD – Venice Open Data">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0a0f1d] ring-1 ring-white/10 flex items-center justify-center shadow-lg shadow-cyan-500/10 shrink-0 overflow-hidden group-hover:scale-105 transition-transform">
             <Image src="/logo-mark.png" alt="" aria-hidden width={28} height={28} priority className="w-[85%] h-[85%] object-contain" />
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <h1 className="text-base sm:text-lg font-bold tracking-tight text-[var(--ink)] whitespace-nowrap">
+            <h1 className="text-base sm:text-lg font-bold tracking-tight text-[var(--ink)] group-hover:text-cyan-400 transition-colors whitespace-nowrap">
               <span className="min-[400px]:hidden md:inline xl:hidden" aria-hidden>VOD</span>
               <span className="hidden min-[400px]:inline md:hidden xl:inline">{t('header.title')}</span>
               <span className="sr-only min-[400px]:hidden md:inline xl:hidden">{t('header.title')}</span>
@@ -67,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
             </h1>
             <p className="sr-only">{t('header.seoIntro')}</p>
           </div>
-        </div>
+        </Link>
 
         {/* Mobile: azioni principali sempre visibili + menu "Altro" per le secondarie */}
         <div className="flex items-center gap-1.5 md:hidden shrink-0">

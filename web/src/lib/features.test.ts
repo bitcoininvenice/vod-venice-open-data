@@ -25,12 +25,13 @@ describe('pagina /features', () => {
 
   it('i link «Prova» aprono strumenti esistenti e livelli o scenari validi', () => {
     for (const f of FEATURE_GROUPS.flatMap((g) => g.features)) {
-      if (!f.href.startsWith('/?')) continue;
-      const params = new URLSearchParams(f.href.slice(1));
+      if (!f.href.startsWith('/map?')) continue;
+      const search = f.href.slice('/map'.length);
+      const params = new URLSearchParams(search);
       const tool = params.get('open');
       if (tool) expect(OPEN_TOOLS, f.id).toContain(tool);
       if (params.has('layers') || params.has('preset')) {
-        const initial = initialLayersFromSearch(f.href.slice(1));
+        const initial = initialLayersFromSearch(search);
         expect(initial, f.id).not.toBeNull();
         const active = initial!.preset ?? Object.values(initial!.layers).filter(Boolean).length;
         expect(active, f.id).toBeTruthy();

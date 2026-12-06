@@ -18,14 +18,16 @@ const L = {
       { href: GUIDE_PATHS.tide.it, label: 'Marea' },
       { href: GUIDE_PATHS.vaporetti.it, label: 'Vaporetti' },
       { href: GUIDE_PATHS.gettingTo.it, label: 'Come arrivare' },
+      { href: '/residenti', label: 'Residenti' },
       { href: GUIDE_PATHS.faq.it, label: 'FAQ' },
     ],
     other: 'English',
-    home: 'Mappa',
+    home: 'Home',
     guides: 'Guide',
     footer: 'Progetto indipendente e non ufficiale. Ogni dato indica fonte e licenza.',
     footerLinks: [
       { href: '/guide', label: 'Guide' },
+      { href: '/residenti', label: 'Residenti 1871–2026' },
       { href: '/glossario', label: 'Glossario' },
       { href: '/layers', label: 'Catalogo dei dati' },
       { href: '/sources', label: 'Stato delle fonti' },
@@ -41,14 +43,16 @@ const L = {
       { href: GUIDE_PATHS.tide.en, label: 'Tide' },
       { href: GUIDE_PATHS.vaporetti.en, label: 'Waterbuses' },
       { href: GUIDE_PATHS.gettingTo.en, label: 'Getting there' },
+      { href: '/residenti', label: 'Residents' },
       { href: GUIDE_PATHS.faq.en, label: 'FAQ' },
     ],
     other: 'Italiano',
-    home: 'Map',
+    home: 'Home',
     guides: 'Guides',
     footer: 'Independent, unofficial project. Every value states its source and licence.',
     footerLinks: [
       { href: '/en/guides', label: 'Guides' },
+      { href: '/residenti', label: 'Residents 1871–2026' },
       { href: '/en/glossary', label: 'Glossary' },
       { href: '/layers', label: 'Data catalogue' },
       { href: '/sources', label: 'Source status' },
@@ -105,7 +109,7 @@ export function GuideShell({ lang, alternatePath, crumbs, schema = [], children 
             <Link href={alternatePath} hrefLang={lang === 'it' ? 'en' : 'it'} className="px-2.5 py-1.5 rounded-lg text-[var(--ink-2)] hover:text-[var(--ink)] border border-[var(--rule)]">
               {t.other}
             </Link>
-            <Link href="/" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-semibold">
+            <Link href="/map" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-semibold">
               <MapIcon className="w-3.5 h-3.5" aria-hidden /> {t.map}
             </Link>
           </nav>
@@ -184,7 +188,7 @@ export function SourceList({ lang, sources }: { lang: GuideLang; sources: { name
 }
 
 /** Indirizzo relativo da un vodUrl assoluto del planner (resta sul dominio che serve la pagina) */
-export function relativeVodUrl(vodUrl: string | null, fallback = '/'): string {
+export function relativeVodUrl(vodUrl: string | null, fallback = '/map'): string {
   if (!vodUrl) return fallback;
   try {
     const u = new URL(vodUrl, SITE_URL);

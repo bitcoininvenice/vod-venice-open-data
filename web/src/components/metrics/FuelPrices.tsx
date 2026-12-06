@@ -139,7 +139,7 @@ export const FuelPrices: React.FC = () => {
 
       <p className="text-[11px] text-[var(--ink-3)] leading-relaxed">{f('metricsNote')}</p>
       <div className="flex flex-wrap gap-4 text-[11px] font-mono">
-        <Link href="/?layers=carburanti" className="text-cyan-400 hover:underline">{f('openMap')}</Link>
+        <Link href="/map?layers=carburanti" className="text-cyan-400 hover:underline">{f('openMap')}</Link>
         <a href={PROVIDERS.mimitFuel.url} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline inline-flex items-center gap-1">
           {f('source')} <ExternalLink className="w-3 h-3" />
         </a>

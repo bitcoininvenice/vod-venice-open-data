@@ -56,6 +56,18 @@ const nextConfig: NextConfig = {
     "/come-arrivare/[luogo]": PLANNING_FILES,
     "/en/getting-to/[place]": PLANNING_FILES,
   },
+  async redirects() {
+    // Tutti i vecchi link diretti alla mappa sulla root (/?open=..., /?layers=..., /?preset=..., ecc.)
+    // reindirizzano 308 verso /map conservando automaticamente l'intera query string.
+    // Le richieste a "/" senza questi parametri restano servite staticamente dalla Landing Page.
+    const mapQueryKeys = ["open", "layers", "layer", "preset", "marea", "da", "a"];
+    return mapQueryKeys.map((key) => ({
+      source: "/",
+      has: [{ type: "query" as const, key }],
+      destination: "/map",
+      permanent: true,
+    }));
+  },
   async headers() {
     // La cache condivisa (CDN) delle API è governata da `revalidate` in ogni route. Qui si aggiunge la
     // cache del browser, proporzionata a quanto spesso cambia il dato: tornando sul sito o riattivando

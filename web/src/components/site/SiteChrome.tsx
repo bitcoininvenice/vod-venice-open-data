@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Activity, ArrowLeft, BarChart3, Bot, Globe, Layers, Sparkles } from 'lucide-react';
+import { Activity, ArrowLeft, BarChart3, Bot, Globe, Layers, Sparkles, Users } from 'lucide-react';
 import { ALL_LAYER_KEYS } from '@/lib/urlLayers';
 import { useTranslation } from '@/lib/i18n';
 import Image from 'next/image';
@@ -25,8 +25,9 @@ const ACTIVE_CLS: Record<'cyan' | 'emerald', string> = {
 function useNavItems() {
   const { t } = useTranslation();
   return [
-    { page: null, href: '/', icon: <ArrowLeft className="w-3.5 h-3.5 text-cyan-400" />, label: t('ui.metricsPage.navMap'), tone: 'cyan' as const },
+    { page: null, href: '/map', icon: <ArrowLeft className="w-3.5 h-3.5 text-cyan-400" />, label: t('ui.metricsPage.navMap'), tone: 'cyan' as const },
     { page: 'features' as const, href: '/features', icon: <Sparkles className="w-3.5 h-3.5 text-cyan-400" />, label: t('ui.featuresPage.navLabel'), tone: 'cyan' as const },
+    { page: null, href: '/residenti', icon: <Users className="w-3.5 h-3.5 text-amber-400" />, label: t('ui.landing.navResidents'), tone: 'cyan' as const },
     { page: 'layers' as const, href: '/layers', icon: <Layers className="w-3.5 h-3.5 text-cyan-400" />, label: t('ui.metricsPage.navLayers', { n: LAYER_COUNT }), tone: 'cyan' as const },
     { page: 'metrics' as const, href: '/metrics', icon: <BarChart3 className="w-3.5 h-3.5 text-cyan-400" />, label: t('ui.metricsPage.navMetrics'), tone: 'cyan' as const },
     { page: 'sources' as const, href: '/sources', icon: <Activity className="w-3.5 h-3.5 text-emerald-400" />, label: t('ui.metricsPage.navSources'), tone: 'emerald' as const },

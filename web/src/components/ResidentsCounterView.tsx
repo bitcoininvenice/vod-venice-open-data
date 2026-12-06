@@ -147,7 +147,11 @@ function getServerTheme(): 'notte' | 'carta' {
   return 'notte';
 }
 
-export const ResidentsCounterView: React.FC = () => {
+interface ResidentsCounterViewProps {
+  initialAnpr?: AnprResidentsPayload;
+}
+
+export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ initialAnpr }) => {
   const { t, language, toggleLanguage } = useTranslation();
   const locale = language === 'it' ? 'it-IT' : 'en-GB';
   const r = (key: string, params?: Record<string, string | number>) => t(`ui.residentsPage.${key}`, params);
@@ -161,7 +165,7 @@ export const ResidentsCounterView: React.FC = () => {
   const [mapHistoryIdx, setMapHistoryIdx] = useState<number>(DATA.history.length - 1);
   const [mapScope, setMapScope] = useState<ResidentsMapScope>('centre');
   const [sestieriViewMode, setSestieriViewMode] = useState<'lines' | 'map'>('map');
-  const [anpr, setAnpr] = useState<AnprResidentsPayload>(ANPR_FALLBACK_PAYLOAD);
+  const [anpr, setAnpr] = useState<AnprResidentsPayload>(initialAnpr ?? ANPR_FALLBACK_PAYLOAD);
   const [formulaOpen, setFormulaOpen] = useState(false);
 
   useEffect(() => {
@@ -225,7 +229,7 @@ export const ResidentsCounterView: React.FC = () => {
       <header className="w-full px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-2 max-w-7xl mx-auto">
         <div className="flex items-center gap-2">
           <Link
-            href="/"
+            href="/map"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono text-[var(--ink-2)] hover:text-[var(--ink)] bg-[var(--surface)] border border-[var(--rule)] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[var(--c-vaporetto)]" />
@@ -1002,12 +1006,12 @@ export const ResidentsCounterView: React.FC = () => {
               {r('faqTitle')}
             </h2>
             <p className="text-xs sm:text-sm text-[var(--ink-3)] mt-1">
-              {r('faqSubtitle', { year: DATA.referenceYear })}
+              {r('faqSubtitle', { year: Number(anpr.date.slice(0, 4)) || DATA.referenceYear })}
             </p>
           </div>
 
           <div className="flex flex-col divide-y divide-[var(--rule)] rounded-xl border border-[var(--rule)] bg-[var(--ground)]/50 overflow-hidden">
-            {getResidentsFaq(language).map((item, idx) => (
+            {getResidentsFaq(language, anpr).map((item, idx) => (
               <details key={item.question} open={idx === 0} className="group">
                 <summary className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm sm:text-base font-semibold text-[var(--ink)] cursor-pointer list-none hover:bg-[var(--rule)]/25 transition-colors [&::-webkit-details-marker]:hidden">
                   <span>{item.question}</span>

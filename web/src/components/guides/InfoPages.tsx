@@ -94,7 +94,7 @@ export function GuidesHubPage({ lang }: { lang: GuideLang }) {
         {t.moveBody.map((p) => <p key={p} className="text-sm text-[var(--ink-2)] leading-relaxed">{p}</p>)}
       </Section>
       <PlacesGrid lang={lang} />
-      <MapCta href="/" label={t.cta} note={t.ctaNote} />
+      <MapCta href="/map" label={t.cta} note={t.ctaNote} />
     </GuideShell>
   );
 }
@@ -133,7 +133,7 @@ export function GettingToHubPage({ lang }: { lang: GuideLang }) {
   return (
     <GuideShell lang={lang} alternatePath={GUIDE_PATHS.gettingTo[other(lang)]} crumbs={[{ name: t.title, path: GUIDE_PATHS.gettingTo[lang] }]}>
       <Lead h1={t.h1} lead={t.lead} />
-      <MapCta href="/?open=planner" label={t.cta} note={t.ctaNote} />
+      <MapCta href="/map?open=planner" label={t.cta} note={t.ctaNote} />
       <PlacesGrid lang={lang} />
     </GuideShell>
   );

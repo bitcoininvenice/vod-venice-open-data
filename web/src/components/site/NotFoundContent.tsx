@@ -41,7 +41,7 @@ function NotFound() {
 
         <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
           <Link
-            href="/"
+            href="/map"
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-white font-mono text-sm font-semibold shadow-lg shadow-cyan-500/20 transition-all cursor-pointer"
           >
             <Compass className="w-4 h-4" />

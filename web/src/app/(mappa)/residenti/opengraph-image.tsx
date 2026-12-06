@@ -2,16 +2,17 @@ import { ImageResponse } from 'next/og';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RESIDENTS_HISTORY } from '@/lib/residentsHistory';
+import { formatIsoDateShort, formatYearMonth } from '@/lib/anprResidents';
+import { getAnprResidents } from '@/server/sources/anprResidents';
+
+export const revalidate = 3600;
 
 const LOGO = `data:image/png;base64,${readFileSync(join(process.cwd(), 'public', 'logo-mark.png')).toString('base64')}`;
 
 const DATA = RESIDENTS_HISTORY;
-const LATEST_STR = DATA.latest.historicCentre.toLocaleString('it-IT');
 const PEAK_STR = DATA.peak.historicCentre.toLocaleString('it-IT');
-const DELTA_STR = `−${Math.abs(DATA.latest.deltaHistoricCentre).toLocaleString('it-IT')}`;
-const PEAK_PCT = `−${Math.abs(DATA.peak.deltaFromPeakPct).toLocaleString('it-IT', { maximumFractionDigits: 1 })}%`;
 
-export const alt = `Residenti a Venezia Centro Storico: ${LATEST_STR} al 31 dicembre ${DATA.referenceYear} – Serie storica 1871–${DATA.referenceYear}`;
+export const alt = 'Contatore residenti a Venezia Centro Storico: stima giornaliera VOD su ANPR e serie storica 1871–2026';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -30,7 +31,19 @@ function sparklinePoints(): string {
     .join(' ');
 }
 
-export default function ResidentiOpengraphImage() {
+export default async function ResidentiOpengraphImage() {
+  const anpr = await getAnprResidents();
+  const est = anpr.estimate;
+  const estYear = Number(anpr.date.slice(0, 4)) || DATA.referenceYear;
+  const estStr = `~${est.estimatedResidents.toLocaleString('it-IT')}`;
+  const marginStr = `±${est.uncertaintyMargin.toLocaleString('it-IT')}`;
+  const dateStr = formatIsoDateShort(anpr.date, 'it-IT');
+  const anchorMonth = formatYearMonth(est.anchorYear, est.anchorMonth, 'it-IT');
+  const anchorCs = est.anchorHistoricCentre.toLocaleString('it-IT');
+  const peakPct = `−${Math.abs(
+    ((est.estimatedResidents - DATA.peak.historicCentre) / DATA.peak.historicCentre) * 100,
+  ).toLocaleString('it-IT', { maximumFractionDigits: 1 })}%`;
+
   const line = sparklinePoints();
   return new ImageResponse(
     (
@@ -68,31 +81,47 @@ export default function ResidentiOpengraphImage() {
             style={{
               display: 'flex',
               fontSize: 22,
-              color: '#8fd2e8',
-              border: '1px solid rgba(92,200,255,0.35)',
-              background: 'rgba(92,200,255,0.12)',
+              color: '#fcd34d',
+              border: '1px solid rgba(251,191,36,0.4)',
+              background: 'rgba(251,191,36,0.12)',
               padding: '8px 18px',
               borderRadius: 999,
             }}
           >
-            {`Anagrafe Comune di Venezia · 31/12/${DATA.referenceYear}`}
+            {`Stima giornaliera VOD · ${dateStr}`}
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', fontSize: 138, fontWeight: 800, lineHeight: 0.92, letterSpacing: -4, color: '#ffffff' }}>
-            {LATEST_STR}
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 22 }}>
+            <div style={{ display: 'flex', fontSize: 138, fontWeight: 800, lineHeight: 0.92, letterSpacing: -4, color: '#ffffff' }}>
+              {estStr}
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                fontSize: 34,
+                fontWeight: 700,
+                color: '#fcd34d',
+                background: 'rgba(251,191,36,0.14)',
+                border: '1px solid rgba(251,191,36,0.35)',
+                padding: '6px 18px',
+                borderRadius: 999,
+              }}
+            >
+              {marginStr}
+            </div>
           </div>
           <div style={{ display: 'flex', fontSize: 38, fontWeight: 700, color: '#d8eef4', letterSpacing: -0.5 }}>
-            Residenti a Venezia Centro Storico
+            Residenti stimati a Venezia Centro Storico
           </div>
           <div style={{ display: 'flex', gap: 20, marginTop: 8, fontSize: 24 }}>
-            <span style={{ color: '#fb7185', fontWeight: 700 }}>
-              {`${DELTA_STR} rispetto al ${DATA.referenceYear - 1}`}
+            <span style={{ color: '#8fd2e8', fontWeight: 700 }}>
+              {`Ufficiale ${anchorMonth}: ${anchorCs}`}
             </span>
             <span style={{ color: '#9ab3bd' }}>·</span>
-            <span style={{ color: '#a5d8e2' }}>
-              {`${PEAK_PCT} dal picco del ${DATA.peak.year} (${PEAK_STR})`}
+            <span style={{ color: '#fb7185', fontWeight: 700 }}>
+              {`${peakPct} dal picco ${DATA.peak.year} (${PEAK_STR})`}
             </span>
           </div>
         </div>
@@ -103,8 +132,8 @@ export default function ResidentiOpengraphImage() {
           </svg>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 20, color: '#8b989c' }}>
             <span>1871</span>
-            <span>{`Serie storica 1871–${DATA.referenceYear} · Sestieri, Murano, Burano, Lido, Pellestrina`}</span>
-            <span>{String(DATA.referenceYear)}</span>
+            <span>{`Serie storica 1871–${estYear} · ANPR + Anagrafe Comune di Venezia`}</span>
+            <span>{String(estYear)}</span>
           </div>
         </div>
       </div>

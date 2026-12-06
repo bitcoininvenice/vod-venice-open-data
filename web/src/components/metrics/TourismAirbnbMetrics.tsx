@@ -99,14 +99,14 @@ export const TourismAirbnbMetrics: React.FC<{ badge?: React.ReactNode }> = ({ ba
         </div>
         <div className="flex items-center gap-2 flex-wrap shrink-0">
           <Link
-            href="/?layers=strutture_ricettive"
+            href="/map?layers=strutture_ricettive"
             className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition-colors flex items-center gap-1.5"
           >
             <Building2 className="w-3.5 h-3.5 text-rose-400" />
             <span>{a('openMapPoints', { n: int(AIRBNB_DATA.totalListings) })}</span>
           </Link>
           <Link
-            href="/?layers=pressione_turistica"
+            href="/map?layers=pressione_turistica"
             className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-300 border border-fuchsia-500/30 transition-colors flex items-center gap-1.5"
           >
             <Layers className="w-3.5 h-3.5 text-fuchsia-400" />

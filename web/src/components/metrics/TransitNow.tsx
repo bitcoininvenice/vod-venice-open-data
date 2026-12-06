@@ -150,7 +150,7 @@ export const ScheduleSpeedTable: React.FC = () => {
         </div>
       )}
       <p className="text-[10px] text-[var(--ink-3)] leading-relaxed">{v('tableNote')}</p>
-      <Link href="/?layers=velocita_orario" className="text-[11px] text-cyan-400 hover:underline self-start">{v('openMap')}</Link>
+      <Link href="/map?layers=velocita_orario" className="text-[11px] text-cyan-400 hover:underline self-start">{v('openMap')}</Link>
     </div>
   );
 };
