@@ -1,6 +1,6 @@
 // Venice Open Data – service worker essenziale per l'uso offline.
 // Incrementare CACHE_VERSION quando cambiano strategie o risorse precaricate.
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const PAGE_CACHE = `vod-pages-${CACHE_VERSION}`;
 const STATIC_CACHE = `vod-static-${CACHE_VERSION}`;
 const DATA_CACHE = `vod-data-${CACHE_VERSION}`;

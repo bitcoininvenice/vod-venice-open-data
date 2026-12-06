@@ -16,11 +16,20 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   icons: {
     icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/favicon.ico", sizes: "16x16 32x32 48x48 64x64" },
       { url: "/favicon-96.png", type: "image/png", sizes: "96x96" },
       { url: "/icon-192.png", type: "image/png", sizes: "192x192" }
     ],
-    apple: "/apple-touch-icon.png"
+    shortcut: "/favicon.ico",
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }
+    ]
+  },
+  appleWebApp: {
+    capable: true,
+    title: "VOD",
+    statusBarStyle: "black-translucent"
   },
   title: {
     default: "VOD – Venice Open Data | Mappa di Venezia: vaporetti in tempo reale, marea e open data",

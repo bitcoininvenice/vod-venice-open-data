@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#051126"/>
+      <stop offset="55%" stop-color="#092143"/>
+      <stop offset="100%" stop-color="#0d315c"/>
+    </linearGradient>
+    <radialGradient id="liveGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34f5a8" stop-opacity="1"/>
+      <stop offset="45%" stop-color="#10b981" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="waveFront" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="waveBack" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.75"/>
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.45"/>
+    </linearGradient>
+    <clipPath id="squircle">
+      <rect x="0" y="0" width="512" height="512" rx="112" ry="112"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <rect x="0" y="0" width="512" height="512" fill="url(#bg)"/>
+
+    <!-- Onde lagunari in basso (stessa palette di Logo Proposta A Live) -->
+    <path d="M-20 422 C 95 390, 210 385, 310 420 C 405 452, 470 434, 532 414 L 532 444 C 460 462, 390 472, 298 442 C 202 410, 95 416, -20 446 Z" fill="url(#waveBack)"/>
+    <path d="M-20 432 C 88 452, 198 446, 286 418 C 378 388, 456 404, 532 426 L 532 460 C 452 438, 378 424, 290 452 C 194 482, 86 484, -20 460 Z" fill="url(#waveFront)"/>
+    <path d="M-20 474 C 110 458, 225 492, 355 466 C 430 452, 485 456, 532 468 L 532 486 C 482 474, 428 470, 354 484 C 222 508, 108 476, -20 490 Z" fill="#0ea5e9" fill-opacity="0.62"/>
+
+    <!-- Pallino verde "Live" in alto a destra con alone radar -->
+    <circle cx="394" cy="118" r="54" fill="url(#liveGlow)"/>
+    <circle cx="394" cy="118" r="46" fill="none" stroke="#34d399" stroke-opacity="0.45" stroke-width="5" stroke-dasharray="7 10"/>
+    <circle cx="394" cy="118" r="22" fill="#10b981"/>
+    <circle cx="394" cy="118" r="10" fill="#ecfdf5"/>
+
+    <!-- Monogramma V nitido e leggibile anche a 16x16 -->
+    <path d="M104 128 L174 128 L234 294 L294 128 L362 128 L266 364 L200 364 Z" fill="#ffffff"/>
+
+    <!-- Sottile bordo speculare -->
+    <rect x="4" y="4" width="504" height="504" rx="108" ry="108" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="8"/>
+  </g>
+</svg>
