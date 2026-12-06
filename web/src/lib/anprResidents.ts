@@ -1,5 +1,9 @@
 import { PROVIDERS, providerLicense } from './provenance/providers';
-import { RESIDENTS_HISTORY } from './residentsHistory';
+import {
+  LATEST_MONTHLY_OFFICIAL,
+  RESIDENTS_HISTORY,
+  type ResidentsMonthlyRecord,
+} from './residentsHistory';
 
 export interface AnprMonthlyPoint {
   year: number;
@@ -18,16 +22,28 @@ export interface AnprMunicipalityRow {
 export interface HistoricCentreEstimate {
   /** Flag esplicito: non è un dato anagrafico ufficiale ma una stima VOD */
   isEstimate: true;
+  /** Tipo di base ufficiale usata come ancora ('monthly' = bilancio mensile .ods, 'annual' = serie annuale .ods) */
+  anchorKind: 'monthly' | 'annual';
+  anchorDate: string;
+  anchorYear: number;
+  anchorMonth: number;
+  anchorHistoricCentre: number;
+  anchorMunicipality: number;
+  anchorSharePct: number;
+  anchorFileUrl: string;
   estimatedResidents: number;
   uncertaintyMargin: number;
   rangeLow: number;
   rangeHigh: number;
-  deltaVsOfficial: number;
-  deltaVsOfficialPct: number;
+  deltaVsAnchor: number;
+  deltaVsAnchorPct: number;
+  deltaVsAnnualOfficial: number;
+  deltaVsAnnualOfficialPct: number;
   projectedSharePct: number;
   shareDriftPpPerYear: number;
   anprStatisticalOffset: number;
   adjustedMunicipalityTotal: number;
+  elapsedDays: number;
   elapsedYears: number;
   referenceOfficialYear: number;
   referenceOfficialDate: string;
@@ -47,16 +63,22 @@ export interface AnprResidentsPayload {
     deltaSinceRefYearEnd: number | null;
     deltaSinceRefYearEndPct: number | null;
   };
+  /** Ultimo bilancio mensile ufficiale del Comune di Venezia (.ods da /it/content/mensili) */
+  latestMonthly: ResidentsMonthlyRecord | null;
+  /** Serie completa dei bilanci mensili ufficiali disponibili per l'anno in corso */
+  monthlyHistory: ResidentsMonthlyRecord[];
   estimate: HistoricCentreEstimate;
   monthlySeries: AnprMonthlyPoint[];
   metropolitanMunicipalities: AnprMunicipalityRow[];
   meta: {
     source: string;
     sourceUrl: string;
+    monthlySourceUrl: string;
     license: string;
     attribution: string;
     updateSchedule: string;
     live: boolean;
+    monthlyLive: boolean;
     retrievedAt: string;
     caveat: string;
   };
@@ -141,6 +163,12 @@ export function formatIsoDateShort(iso: string, locale: string): string {
   return d.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
 }
 
+/** Formatta YYYY-MM in mese e anno leggibili (es. "ottobre 2026"). */
+export function formatYearMonth(year: number, month: number, locale: string): string {
+  const d = new Date(Date.UTC(year, month - 1, 15));
+  return d.toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
 /**
  * Analizza `popolazione_residente_export.csv` di ANPR estraendo la data di elaborazione,
  * il Comune di Venezia (027042) e tutti i comuni della Città Metropolitana di Venezia.
@@ -160,7 +188,6 @@ export function parseAnprVeniceCsv(csvText: string): {
   for (let i = 1; i < lines.length; i++) {
     const line = lines[i];
     if (!line) continue;
-    // Formato: DATA_ELABORAZIONE,REGIONE,PROVINCIA,COD_ISTAT_COMUNE,COMUNE,RESIDENTI
     const parts = line.split(',');
     if (parts.length < 6) continue;
 
@@ -201,70 +228,120 @@ function formatMunicipalityName(raw: string): string {
     .join('');
 }
 
-/**
- * Stima ipotetica dei residenti nel Centro Storico di Venezia alla data ANPR:
- * 1) riallinea il totale comunale ANPR allo scarto statistico misurato a fine anno tra ANPR e Comune di Venezia;
- * 2) proietta la quota Centro Storico / Totale Comune usando il trend lineare medio dal 2001
- *    (primo censimento a confini comunali stabili dopo il distacco di Cavallino-Treporti nel 1999).
- * Backtest su 20 anni ufficiali (2006-2025): errore assoluto mediano ~95 abitanti, massimo ~303 abitanti.
- */
 const DRIFT_BASE_YEAR = 2001;
 
+/**
+ * Stima ipotetica dei residenti nel Centro Storico di Venezia alla data ANPR:
+ * 1) si ancora all'ultimo dato ufficiale del Comune di Venezia (bilancio mensile .ods se più recente
+ *    del consolidato annuale, altrimenti serie storica annuale);
+ * 2) riallinea il totale comunale ANPR allo scarto statistico misurato nello stesso mese/anno tra ANPR e Comune;
+ * 3) proietta la quota Centro Storico / Totale Comune per i soli giorni trascorsi usando il trend lineare
+ *    medio dal 2001 (primo censimento a confini comunali stabili dopo il distacco di Cavallino-Treporti nel 1999).
+ * Backtest 2026 a 1 mese (ancoraggio mensile): errore assoluto mediano ~22 ab., massimo ~66 ab.
+ * Backtest 2006-2025 a 1 anno (ancoraggio annuale): errore assoluto mediano ~95 ab., massimo ~303 ab.
+ */
 export function estimateHistoricCentreFromAnpr(
   anprVeniceResidents: number,
   anprDateIso: string,
+  monthlyAnchor: ResidentsMonthlyRecord | null = LATEST_MONTHLY_OFFICIAL,
 ): HistoricCentreEstimate {
-  const latest = RESIDENTS_HISTORY.latest;
+  const latestAnnual = RESIDENTS_HISTORY.latest;
   const history = RESIDENTS_HISTORY.history;
   const refYear = RESIDENTS_HISTORY.referenceYear;
 
-  const refDateMs = Date.parse(`${RESIDENTS_HISTORY.referenceDate}T00:00:00Z`);
-  const anprDateMs = Date.parse(`${anprDateIso}T00:00:00Z`);
-  const rawElapsedYears =
-    Number.isFinite(refDateMs) && Number.isFinite(anprDateMs)
-      ? (anprDateMs - refDateMs) / (365.25 * 86_400_000)
-      : 0;
-  const elapsedYears = Math.max(0, Math.min(3, rawElapsedYears));
+  const useMonthly =
+    monthlyAnchor !== null && monthlyAnchor.endDate > RESIDENTS_HISTORY.referenceDate;
 
-  // Scarto anagrafico fisso ANPR vs consolidato Comune misurato al 31/12 dell'anno di riferimento
-  const anprRefPoint = ANPR_MONTHLY_SERIES.find((p) => p.year === refYear && p.month === 12);
-  const anprStatisticalOffset = anprRefPoint ? anprRefPoint.residents - latest.municipality : 0;
+  const anchorKind: 'monthly' | 'annual' = useMonthly ? 'monthly' : 'annual';
+  const anchorDate = useMonthly ? monthlyAnchor.endDate : RESIDENTS_HISTORY.referenceDate;
+  const anchorYear = useMonthly ? monthlyAnchor.year : refYear;
+  const anchorMonth = useMonthly ? monthlyAnchor.month : 12;
+  const anchorHistoricCentre = useMonthly
+    ? monthlyAnchor.historicCentre
+    : latestAnnual.historicCentre;
+  const anchorMunicipality = useMonthly
+    ? monthlyAnchor.municipality
+    : latestAnnual.municipality;
+  const anchorFileUrl = useMonthly
+    ? monthlyAnchor.fileUrl
+    : RESIDENTS_HISTORY.files.zones;
+
+  const anchorDateMs = Date.parse(`${anchorDate}T00:00:00Z`);
+  const anprDateMs = Date.parse(`${anprDateIso}T00:00:00Z`);
+  const rawElapsedDays =
+    Number.isFinite(anchorDateMs) && Number.isFinite(anprDateMs)
+      ? Math.round((anprDateMs - anchorDateMs) / 86_400_000)
+      : 0;
+  const elapsedDays = Math.max(0, Math.min(1095, rawElapsedDays));
+  const elapsedYears = elapsedDays / 365.25;
+
+  // Scarto statistico ANPR vs Comune nel mese dell'ancora (fallback all'ultimo mese ANPR disponibile)
+  const exactAnprPoint = ANPR_MONTHLY_SERIES.find(
+    (p) => p.year === anchorYear && p.month === anchorMonth,
+  );
+  const anprBaselineResidents =
+    exactAnprPoint?.residents ??
+    ANPR_MONTHLY_SERIES[ANPR_MONTHLY_SERIES.length - 1]?.residents ??
+    anchorMunicipality;
+  const anprStatisticalOffset = anprBaselineResidents - anchorMunicipality;
   const adjustedMunicipalityTotal = anprVeniceResidents - anprStatisticalOffset;
 
-  // Deriva annua della quota Centro Storico / Totale Comune dal 2001 all'ultimo anno ufficiale
+  // Deriva strutturale annua della quota Centro Storico / Totale Comune dal 2001 all'ultimo consolidato
   const refPoint = history.find((h) => h.year === refYear) ?? history[history.length - 1];
   const basePoint = history.find((h) => h.year === DRIFT_BASE_YEAR) ?? history[0];
   const spanYears = Math.max(1, refPoint.year - basePoint.year);
+  const shareDriftPerYear =
+    (refPoint.historicCentre / refPoint.municipality -
+      basePoint.historicCentre / basePoint.municipality) /
+    spanYears;
 
-  const shareAtRef = refPoint.historicCentre / refPoint.municipality;
-  const shareAtBase = basePoint.historicCentre / basePoint.municipality;
-  const shareDriftPerYear = (shareAtRef - shareAtBase) / spanYears;
-
-  const projectedShare = Math.max(0.05, Math.min(0.5, shareAtRef + shareDriftPerYear * elapsedYears));
+  const anchorShare = anchorHistoricCentre / anchorMunicipality;
+  const projectedShare = Math.max(
+    0.05,
+    Math.min(0.5, anchorShare + shareDriftPerYear * elapsedYears),
+  );
   const estimatedResidents = Math.round(adjustedMunicipalityTotal * projectedShare);
 
-  // Fascia di incertezza coerente col backtest 2006-2025 (20 anni: mediano 95 ab., massimo 303 ab.)
-  const uncertaintyMargin = Math.round((180 + 130 * Math.max(0.5, elapsedYears)) / 10) * 10;
-  const deltaVsOfficial = estimatedResidents - latest.historicCentre;
-  const deltaVsOfficialPct = Number(((deltaVsOfficial / latest.historicCentre) * 100).toFixed(2));
+  // Margine unificato coerente con entrambi i backtest:
+  // ~±70 ab. a ~1 mese (backtest 2026 max 66), ~±300 ab. a 1 anno (backtest 2006-2025 max 303)
+  const uncertaintyMargin =
+    Math.round((50 + 250 * Math.min(1.5, elapsedYears)) / 10) * 10;
+
+  const deltaVsAnchor = estimatedResidents - anchorHistoricCentre;
+  const deltaVsAnchorPct = Number(((deltaVsAnchor / anchorHistoricCentre) * 100).toFixed(2));
+  const deltaVsAnnualOfficial = estimatedResidents - latestAnnual.historicCentre;
+  const deltaVsAnnualOfficialPct = Number(
+    ((deltaVsAnnualOfficial / latestAnnual.historicCentre) * 100).toFixed(2),
+  );
 
   return {
     isEstimate: true,
+    anchorKind,
+    anchorDate,
+    anchorYear,
+    anchorMonth,
+    anchorHistoricCentre,
+    anchorMunicipality,
+    anchorSharePct: Number((anchorShare * 100).toFixed(2)),
+    anchorFileUrl,
     estimatedResidents,
     uncertaintyMargin,
     rangeLow: Math.max(0, estimatedResidents - uncertaintyMargin),
     rangeHigh: estimatedResidents + uncertaintyMargin,
-    deltaVsOfficial,
-    deltaVsOfficialPct,
+    deltaVsAnchor,
+    deltaVsAnchorPct,
+    deltaVsAnnualOfficial,
+    deltaVsAnnualOfficialPct,
     projectedSharePct: Number((projectedShare * 100).toFixed(2)),
     shareDriftPpPerYear: Number((shareDriftPerYear * 100).toFixed(2)),
     anprStatisticalOffset,
     adjustedMunicipalityTotal,
+    elapsedDays,
     elapsedYears: Number(elapsedYears.toFixed(2)),
     referenceOfficialYear: refYear,
     referenceOfficialDate: RESIDENTS_HISTORY.referenceDate,
-    referenceOfficialResidents: latest.historicCentre,
-    backtestMedianAbsError: 95,
+    referenceOfficialResidents: latestAnnual.historicCentre,
+    backtestMedianAbsError: useMonthly ? 22 : 95,
   };
 }
 
@@ -272,7 +349,9 @@ export function buildAnprPayload(params: {
   date: string;
   veniceResidents: number;
   metropolitanMunicipalities: AnprMunicipalityRow[];
+  monthlyHistory?: ResidentsMonthlyRecord[];
   live: boolean;
+  monthlyLive?: boolean;
   retrievedAt: string;
 }): AnprResidentsPayload {
   const refYear = RESIDENTS_HISTORY.referenceYear;
@@ -285,7 +364,15 @@ export function buildAnprPayload(params: {
       ? Number(((deltaSinceRefYearEnd / refYearEndResidents) * 100).toFixed(2))
       : null;
 
-  const estimate = estimateHistoricCentreFromAnpr(params.veniceResidents, params.date);
+  const monthlyHistory = params.monthlyHistory ?? RESIDENTS_HISTORY.monthly;
+  const latestMonthly =
+    monthlyHistory.length > 0 ? monthlyHistory[monthlyHistory.length - 1] : null;
+
+  const estimate = estimateHistoricCentreFromAnpr(
+    params.veniceResidents,
+    params.date,
+    latestMonthly,
+  );
 
   return {
     date: params.date,
@@ -297,19 +384,23 @@ export function buildAnprPayload(params: {
       deltaSinceRefYearEnd,
       deltaSinceRefYearEndPct,
     },
+    latestMonthly,
+    monthlyHistory,
     estimate,
     monthlySeries: ANPR_MONTHLY_SERIES,
     metropolitanMunicipalities: params.metropolitanMunicipalities,
     meta: {
       source: PROVIDERS.anpr.name,
       sourceUrl: PROVIDERS.anpr.url,
+      monthlySourceUrl: RESIDENTS_HISTORY.monthlySourceUrl,
       license: providerLicense('anpr'),
       attribution: PROVIDERS.anpr.attribution,
-      updateSchedule: 'Ogni giorno intorno alle 10:15 (ora italiana)',
+      updateSchedule: 'ANPR ogni giorno (~10:15) · Bilanci mensili Comune ogni mese',
       live: params.live,
+      monthlyLive: params.monthlyLive ?? false,
       retrievedAt: params.retrievedAt,
       caveat:
-        'ANPR pubblica il totale giornaliero dell’intero Comune di Venezia (Centro Storico + Estuario + Terraferma), non suddiviso per sestieri o isole. La cifra del Centro Storico è una stima ipotetica di VOD basata sulla quota storica proiettata col trend medio dal 2001 e NON sostituisce il dato ufficiale consolidato del Comune di Venezia.',
+        'ANPR pubblica il totale giornaliero dell’intero Comune di Venezia (Centro Storico + Estuario + Terraferma). Il Comune pubblica ogni mese il bilancio demografico ufficiale per Centro Storico, Estuario e Terraferma (/it/content/mensili). La cifra giornaliera odierna del Centro Storico è una stima VOD ancorata all’ultimo bilancio mensile ufficiale e NON sostituisce il dato anagrafico ufficiale.',
     },
   };
 }
@@ -325,6 +416,8 @@ export const ANPR_FALLBACK_PAYLOAD: AnprResidentsPayload = buildAnprPayload({
     { istatCode: '027023', name: 'Mira', residents: 37612 },
     { istatCode: '027038', name: 'Spinea', residents: 27996 },
   ],
+  monthlyHistory: RESIDENTS_HISTORY.monthly,
   live: false,
+  monthlyLive: false,
   retrievedAt: '2026-12-06T10:55:49Z',
 });

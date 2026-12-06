@@ -6,7 +6,7 @@ import {
   parseAnprDate,
   parseAnprVeniceCsv,
 } from './anprResidents';
-import { RESIDENTS_HISTORY } from './residentsHistory';
+import { RESIDENTS_HISTORY, LATEST_MONTHLY_OFFICIAL } from './residentsHistory';
 
 describe('anprResidents', () => {
   it('converte correttamente le date DD-MM-YYYY di ANPR in ISO YYYY-MM-DD', () => {
@@ -35,16 +35,28 @@ describe('anprResidents', () => {
     ]);
   });
 
-  it('stima i residenti del Centro Storico tenendo conto dello scarto ANPR e del trend della quota', () => {
+  it('stima i residenti del Centro Storico ancorandosi all’ultimo bilancio mensile ufficiale', () => {
+    expect(LATEST_MONTHLY_OFFICIAL).not.toBeNull();
+    expect(LATEST_MONTHLY_OFFICIAL?.ym).toBe('2026-10');
+    expect(LATEST_MONTHLY_OFFICIAL?.historicCentre).toBe(47117);
+
     const est = estimateHistoricCentreFromAnpr(252568, '2026-12-06');
     expect(est.isEstimate).toBe(true);
-    expect(est.anprStatisticalOffset).toBe(251684 - RESIDENTS_HISTORY.latest.municipality);
-    // Anche se il Comune intero cresce per effetto della Terraferma, la quota del Centro Storico scende
-    expect(est.estimatedResidents).toBeLessThan(RESIDENTS_HISTORY.latest.historicCentre);
-    expect(est.estimatedResidents).toBeGreaterThan(46000);
+    expect(est.anchorKind).toBe('monthly');
+    expect(est.anchorDate).toBe('2026-10-31');
+    expect(est.anprStatisticalOffset).toBe(252478 - 251859);
+    expect(est.estimatedResidents).toBeLessThan(LATEST_MONTHLY_OFFICIAL!.historicCentre);
+    expect(est.estimatedResidents).toBeGreaterThan(46900);
+    expect(est.uncertaintyMargin).toBeLessThanOrEqual(80);
     expect(est.rangeLow).toBeLessThan(est.estimatedResidents);
     expect(est.rangeHigh).toBeGreaterThan(est.estimatedResidents);
     expect(est.shareDriftPpPerYear).toBeLessThan(0);
+
+    // Verifica anche il fallback annuale se non ci fosse un mese più recente
+    const annualFallback = estimateHistoricCentreFromAnpr(252568, '2026-12-06', null);
+    expect(annualFallback.anchorKind).toBe('annual');
+    expect(annualFallback.anprStatisticalOffset).toBe(251684 - RESIDENTS_HISTORY.latest.municipality);
+    expect(annualFallback.uncertaintyMargin).toBeGreaterThanOrEqual(250);
   });
 
   it('espone una serie mensile ordinata e un payload di fallback coerente', () => {

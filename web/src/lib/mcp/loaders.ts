@@ -363,6 +363,23 @@ export const MCP_LOADERS: Record<string, () => Promise<LoadedDataset>> = {
     const data = await getAnprResidents();
     const year = Number(data.date.slice(0, 4)) || RESIDENTS_HISTORY.referenceYear;
     const items: Row[] = [
+      ...data.monthlyHistory.map((m) => ({
+        recordType: 'bilancio_mensile_comune',
+        name: `Bilancio ufficiale Comune ${m.ym}`,
+        endDate: m.endDate,
+        year: m.year,
+        month: m.month,
+        ym: m.ym,
+        historicCentre: m.historicCentre,
+        deltaHistoricCentre: m.deltaHistoricCentre,
+        estuary: m.estuary,
+        mainland: m.mainland,
+        municipality: m.municipality,
+        q1: m.q1,
+        q2: m.q2,
+        flows: m.flows,
+        fileUrl: m.fileUrl,
+      })),
       ...data.metropolitanMunicipalities.map((m) => ({
         recordType: 'comune_giornaliero',
         date: data.date,
@@ -373,7 +390,7 @@ export const MCP_LOADERS: Record<string, () => Promise<LoadedDataset>> = {
       })),
       ...data.monthlySeries.map((p) => ({
         recordType: 'venezia_mensile',
-        name: `Venezia ${p.ym}`,
+        name: `Venezia ANPR ${p.ym}`,
         istatCode: data.venice.istatCode,
         year: p.year,
         month: p.month,
@@ -387,11 +404,14 @@ export const MCP_LOADERS: Record<string, () => Promise<LoadedDataset>> = {
       meta: {
         date: data.date,
         venice: data.venice,
+        latestMonthlyOfficial: data.latestMonthly,
         historicCentreEstimate: data.estimate,
         source: data.meta.source,
         sourceUrl: data.meta.sourceUrl,
+        monthlySourceUrl: data.meta.monthlySourceUrl,
         license: data.meta.license,
         live: data.meta.live,
+        monthlyLive: data.meta.monthlyLive,
         updateSchedule: data.meta.updateSchedule,
         caveat: data.meta.caveat,
         vodUrl: `${SITE_URL}/residenti`,

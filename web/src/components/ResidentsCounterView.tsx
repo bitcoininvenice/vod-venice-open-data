@@ -21,6 +21,7 @@ import { useTranslation } from '@/lib/i18n';
 import {
   ANPR_FALLBACK_PAYLOAD,
   formatIsoDateShort,
+  formatYearMonth,
   type AnprMonthlyPoint,
   type AnprResidentsPayload,
 } from '@/lib/anprResidents';
@@ -311,9 +312,9 @@ export const ResidentsCounterView: React.FC = () => {
             >
               <TrendingDown className="w-3.5 h-3.5 shrink-0" />
               {r('anprEstimateDelta', {
-                delta: signedInt(anpr.estimate.deltaVsOfficial, locale),
-                official: formatInt(anpr.estimate.referenceOfficialResidents),
-                refYear: anpr.estimate.referenceOfficialYear,
+                delta: signedInt(anpr.estimate.deltaVsAnchor, locale),
+                official: formatInt(anpr.estimate.anchorHistoricCentre),
+                anchorDate: formatIsoDateShort(anpr.estimate.anchorDate, locale),
               })}
             </span>
 
@@ -385,9 +386,9 @@ export const ResidentsCounterView: React.FC = () => {
             </div>
 
             <div className="p-3 rounded-xl bg-[var(--ground)] border border-[var(--rule)] font-mono text-[11px] sm:text-xs text-[var(--ink)] overflow-x-auto leading-relaxed">
-              <div>{r('formulaSymbolic', { refYear: anpr.estimate.referenceOfficialYear })}</div>
+              <div>{r('formulaSymbolic', { anchorDate: formatIsoDateShort(anpr.estimate.anchorDate, locale) })}</div>
               <div className={`mt-1.5 tabular-nums font-semibold ${theme === 'carta' ? 'text-amber-800' : 'text-amber-300'}`}>
-                {`= (${formatInt(anpr.venice.residents)} ${anpr.estimate.anprStatisticalOffset >= 0 ? '−' : '+'} ${formatInt(Math.abs(anpr.estimate.anprStatisticalOffset))}) × (${DATA.latest.historicCentreSharePct.toLocaleString(locale, { maximumFractionDigits: 2 })}% ${signedPct(anpr.estimate.shareDriftPpPerYear, locale, 2)}% × ${anpr.estimate.elapsedYears.toLocaleString(locale, { maximumFractionDigits: 2 })}) = ${formatInt(anpr.estimate.adjustedMunicipalityTotal)} × ${anpr.estimate.projectedSharePct.toLocaleString(locale, { maximumFractionDigits: 2 })}% ≈ ${formatInt(anpr.estimate.estimatedResidents)}`}
+                {`= (${formatInt(anpr.venice.residents)} ${anpr.estimate.anprStatisticalOffset >= 0 ? '−' : '+'} ${formatInt(Math.abs(anpr.estimate.anprStatisticalOffset))}) × (${anpr.estimate.anchorSharePct.toLocaleString(locale, { maximumFractionDigits: 2 })}% ${signedPct(anpr.estimate.shareDriftPpPerYear, locale, 2)}% × ${anpr.estimate.elapsedYears.toLocaleString(locale, { maximumFractionDigits: 2 })}) = ${formatInt(anpr.estimate.adjustedMunicipalityTotal)} × ${anpr.estimate.projectedSharePct.toLocaleString(locale, { maximumFractionDigits: 2 })}% ≈ ${formatInt(anpr.estimate.estimatedResidents)}`}
               </div>
             </div>
 
@@ -395,16 +396,17 @@ export const ResidentsCounterView: React.FC = () => {
               <li>
                 {r('formulaStep1', {
                   anpr: formatInt(anpr.venice.residents),
-                  refYear: anpr.estimate.referenceOfficialYear,
+                  anchorDate: formatIsoDateShort(anpr.estimate.anchorDate, locale),
                   offset: signedInt(anpr.estimate.anprStatisticalOffset, locale),
                   adjusted: formatInt(anpr.estimate.adjustedMunicipalityTotal),
                 })}
               </li>
               <li>
                 {r('formulaStep2', {
-                  refYear: anpr.estimate.referenceOfficialYear,
-                  baseShare: DATA.latest.historicCentreSharePct.toLocaleString(locale, { maximumFractionDigits: 2 }),
+                  anchorDate: formatIsoDateShort(anpr.estimate.anchorDate, locale),
+                  baseShare: anpr.estimate.anchorSharePct.toLocaleString(locale, { maximumFractionDigits: 2 }),
                   drift: signedPct(anpr.estimate.shareDriftPpPerYear, locale, 2),
+                  days: formatInt(anpr.estimate.elapsedDays),
                   years: anpr.estimate.elapsedYears.toLocaleString(locale, { maximumFractionDigits: 2 }),
                   projShare: anpr.estimate.projectedSharePct.toLocaleString(locale, { maximumFractionDigits: 2 }),
                 })}
@@ -498,71 +500,106 @@ export const ResidentsCounterView: React.FC = () => {
               />
             </div>
 
-            {/* Colonna destra: Dato ufficiale consolidato dal file .ods del Comune di Venezia */}
-            <div className="p-4 rounded-xl bg-[var(--ground)]/70 border border-[var(--rule)] flex flex-col justify-between gap-4">
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[var(--c-vaporetto)]/12 text-[var(--c-vaporetto)] border border-[var(--c-vaporetto)]/30">
-                    {r('odsOfficialBadge')}
-                  </span>
-                  <a
-                    href={DATA.files.zones}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--c-vaporetto)] hover:underline"
-                  >
-                    <span>{r('odsSourceLink')}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
+            {/* Colonna destra: Dato ufficiale mensile dal file .ods del Comune di Venezia (/it/content/mensili) */}
+            {(() => {
+              const m = anpr.latestMonthly;
+              const officialCs = m ? m.historicCentre : DATA.latest.historicCentre;
+              const officialEst = m ? m.estuary : DATA.latest.estuary;
+              const officialMainland = m ? m.mainland : DATA.latest.mainland;
+              const officialTotal = m ? m.municipality : DATA.latest.municipality;
+              const officialUrl = m ? m.fileUrl : DATA.files.zones;
+              const monthLabel = m
+                ? formatYearMonth(m.year, m.month, locale)
+                : String(DATA.referenceYear);
+              const deltaYtd = officialCs - DATA.latest.historicCentre;
 
-                <span className="text-xs font-mono uppercase tracking-wider text-[var(--ink-3)] mt-1">
-                  {r('odsCentreLabel')}
-                </span>
+              return (
+                <div className="p-4 rounded-xl bg-[var(--ground)]/70 border border-[var(--rule)] flex flex-col justify-between gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[var(--c-vaporetto)]/12 text-[var(--c-vaporetto)] border border-[var(--c-vaporetto)]/30">
+                        {r('odsOfficialBadge')}
+                      </span>
+                      <a
+                        href={officialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--c-vaporetto)] hover:underline"
+                      >
+                        <span>{r('odsSourceLink')}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
 
-                <div className="flex items-baseline gap-3 flex-wrap">
-                  <strong
-                    data-testid="official-ods-centre-number"
-                    className="text-3xl sm:text-4xl font-bold tabular-nums text-[var(--ink)] tracking-tight"
-                  >
-                    {formatInt(DATA.latest.historicCentre)}
-                  </strong>
-                  <span className="inline-flex items-center gap-1 text-xs font-mono tabular-nums px-2 py-0.5 rounded-md border bg-rose-500/10 text-rose-400 border-rose-500/25">
-                    <TrendingDown className="w-3 h-3 shrink-0" />
-                    {r('deltaYear', {
-                      delta: signedInt(DATA.latest.deltaHistoricCentre, locale),
-                      prevYear: DATA.referenceYear - 1,
-                      pct: signedPct(DATA.latest.deltaHistoricCentrePct, locale, 2),
-                    })}
-                  </span>
-                </div>
+                    <span className="text-xs font-mono uppercase tracking-wider text-[var(--ink-3)] mt-1">
+                      {r('odsCentreLabel', { monthLabel })}
+                    </span>
 
-                <p className="text-xs font-mono text-[var(--ink-3)]">
-                  {r('odsAsOf', { year: DATA.referenceYear })}
-                </p>
-              </div>
+                    <div className="flex items-baseline gap-3 flex-wrap">
+                      <strong
+                        data-testid="official-ods-centre-number"
+                        className="text-3xl sm:text-4xl font-bold tabular-nums text-[var(--ink)] tracking-tight"
+                      >
+                        {formatInt(officialCs)}
+                      </strong>
+                      <span
+                        className={`inline-flex items-center gap-1 text-xs font-mono tabular-nums px-2 py-0.5 rounded-md border ${
+                          theme === 'carta'
+                            ? 'bg-rose-600/10 text-rose-800 border-rose-600/25'
+                            : 'bg-rose-500/10 text-rose-400 border-rose-500/25'
+                        }`}
+                      >
+                        <TrendingDown className="w-3 h-3 shrink-0" />
+                        {m
+                          ? r('odsDeltaMonth', {
+                              deltaMonth: signedInt(m.deltaHistoricCentre, locale),
+                              deltaYtd: signedInt(deltaYtd, locale),
+                              refYear: DATA.referenceYear,
+                            })
+                          : r('deltaYear', {
+                              delta: signedInt(DATA.latest.deltaHistoricCentre, locale),
+                              prevYear: DATA.referenceYear - 1,
+                              pct: signedPct(DATA.latest.deltaHistoricCentrePct, locale, 2),
+                            })}
+                      </span>
+                    </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[var(--rule)]">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[10px] font-mono uppercase text-[var(--ink-3)]">{r('zoneEstuary')}</span>
-                  <strong className="text-sm sm:text-base font-mono font-bold tabular-nums text-[var(--ink)]">
-                    {formatInt(DATA.latest.estuary)}
-                  </strong>
+                    <p className="text-xs font-mono text-[var(--ink-3)] tabular-nums">
+                      {m
+                        ? r('odsAsOf', {
+                            date: formatIsoDateShort(m.endDate, locale),
+                            births: formatInt(m.flows.births),
+                            deaths: formatInt(m.flows.deaths),
+                            ext: signedInt(m.flows.externalMigrationBalance, locale),
+                            internal: signedInt(m.flows.internalBalance, locale),
+                          })
+                        : r('heroDate', { year: DATA.referenceYear })}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 pt-3 border-t border-[var(--rule)]">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-mono uppercase text-[var(--ink-3)]">{r('zoneEstuary')}</span>
+                      <strong className="text-sm sm:text-base font-mono font-bold tabular-nums text-[var(--ink)]">
+                        {formatInt(officialEst)}
+                      </strong>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-mono uppercase text-[var(--ink-3)]">{r('zoneMainland')}</span>
+                      <strong className="text-sm sm:text-base font-mono font-bold tabular-nums text-[var(--ink)]">
+                        {formatInt(officialMainland)}
+                      </strong>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] font-mono uppercase text-[var(--ink-3)]">{r('zoneTotal')}</span>
+                      <strong className="text-sm sm:text-base font-mono font-bold tabular-nums text-[var(--ink)]">
+                        {formatInt(officialTotal)}
+                      </strong>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[10px] font-mono uppercase text-[var(--ink-3)]">{r('zoneMainland')}</span>
-                  <strong className="text-sm sm:text-base font-mono font-bold tabular-nums text-[var(--ink)]">
-                    {formatInt(DATA.latest.mainland)}
-                  </strong>
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[10px] font-mono uppercase text-[var(--ink-3)]">{r('zoneTotal')}</span>
-                  <strong className="text-sm sm:text-base font-mono font-bold tabular-nums text-[var(--ink)]">
-                    {formatInt(DATA.latest.municipality)}
-                  </strong>
-                </div>
-              </div>
-            </div>
+              );
+            })()}
           </div>
         </section>
 

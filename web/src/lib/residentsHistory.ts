@@ -29,10 +29,40 @@ export interface ResidentsMinorIslands {
   series: number[];
 }
 
+export interface ResidentsMonthlyFlows {
+  births: number;
+  deaths: number;
+  naturalBalance: number;
+  immigrants: number;
+  emigrants: number;
+  externalMigrationBalance: number;
+  internalIn: number;
+  internalOut: number;
+  internalBalance: number;
+}
+
+export interface ResidentsMonthlyRecord {
+  year: number;
+  month: number;
+  ym: string;
+  endDate: string;
+  fileUrl: string;
+  historicCentre: number;
+  historicCentreInitial: number;
+  deltaHistoricCentre: number;
+  estuary: number;
+  mainland: number;
+  municipality: number;
+  q1: number | null;
+  q2: number | null;
+  flows: ResidentsMonthlyFlows;
+}
+
 export interface ResidentsHistoryDataset {
   generatedAt: string;
   source: string;
   sourceUrl: string;
+  monthlySourceUrl: string;
   license: string;
   files: { zones: string; localities: string };
   referenceYear: number;
@@ -53,14 +83,24 @@ export interface ResidentsHistoryDataset {
   sestieri: ResidentsSestiereSeries[];
   estuaryIslands: ResidentsSestiereSeries[];
   minorIslands: ResidentsMinorIslands;
+  monthly: ResidentsMonthlyRecord[];
 }
 
+const RAW = rawData as Omit<ResidentsHistoryDataset, 'source' | 'sourceUrl' | 'monthlySourceUrl' | 'license'>;
+
 export const RESIDENTS_HISTORY: ResidentsHistoryDataset = {
-  ...(rawData as Omit<ResidentsHistoryDataset, 'source' | 'sourceUrl' | 'license'>),
+  ...RAW,
+  monthly: RAW.monthly ?? [],
   source: PROVIDERS.comuneStatistica.name,
   sourceUrl: PROVIDERS.comuneStatistica.url,
+  monthlySourceUrl: PROVIDERS.comuneStatistica.datasetUrl,
   license: providerLicense('comuneStatistica'),
 };
+
+export const LATEST_MONTHLY_OFFICIAL: ResidentsMonthlyRecord | null =
+  RESIDENTS_HISTORY.monthly.length > 0
+    ? RESIDENTS_HISTORY.monthly[RESIDENTS_HISTORY.monthly.length - 1]
+    : null;
 
 export type HistoryRange = 'all' | 'since1951' | 'since2001';
 export type ResidentsMapScope = 'centre' | 'lagoon';

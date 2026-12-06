@@ -39,6 +39,21 @@ CIVICI_FILE = os.path.join(BASE_DIR, "..", "web", "src", "data", "osm-civici.jso
 PUBLIC_DATA_DIR = os.path.join(BASE_DIR, "..", "web", "public", "data")
 
 INDEX_URL = "https://www.comune.venezia.it/it/content/serie-storiche"
+MONTHLY_INDEX_URL = "https://www.comune.venezia.it/it/content/mensili"
+ITALIAN_MONTHS = {
+    "gennaio": 1,
+    "febbraio": 2,
+    "marzo": 3,
+    "aprile": 4,
+    "maggio": 5,
+    "giugno": 6,
+    "luglio": 7,
+    "agosto": 8,
+    "settembre": 9,
+    "ottobre": 10,
+    "novembre": 11,
+    "dicembre": 12,
+}
 FALLBACK_ZONE_URL = (
     "https://www.comune.venezia.it/sites/comune.venezia.it/files/page/files/"
     "A01_T01_ST_Pop_zone_1871_2025.ods"
@@ -132,6 +147,100 @@ def discover_ods_urls(html: str) -> tuple[str, str]:
         elif "localit" in low or "b02_t05_st_l" in low:
             loc_url = full
     return zone_url, loc_url
+
+
+def discover_monthly_ods_urls(html: str) -> list[tuple[int, int, str]]:
+    """Individua tutti i file .ods mensili nella pagina /it/content/mensili (ordinati cronologicamente)."""
+    found: dict[tuple[int, int], str] = {}
+    for href, label_html in re.findall(r'href=["\']([^"\']+\.ods)["\'][^>]*>(.*?)</a>', html, re.IGNORECASE | re.DOTALL):
+        full = urllib.parse.urljoin(MONTHLY_INDEX_URL, href)
+        clean = re.sub(r"<[^>]+>", "", label_html).strip().lower()
+        m = re.search(r"([a-zàèéìòù]+)\s+(\d{4})", clean)
+        if not m:
+            m = re.search(r"([a-z]+)[%20_\s-]+(\d{4})", urllib.parse.unquote(full).lower())
+        if not m:
+            continue
+        month_num = ITALIAN_MONTHS.get(m.group(1))
+        year_num = int(m.group(2))
+        if month_num and 2020 <= year_num <= 2100:
+            found[(year_num, month_num)] = full
+    return [(y, mo, found[(y, mo)]) for (y, mo) in sorted(found)]
+
+
+def parse_monthly_ods(ods_bytes: bytes, year: int, month: int, file_url: str) -> dict | None:
+    """Estrae popolazione finale e movimenti demografici del mese (Centro Storico, Estuario, Terraferma, Comune)."""
+    rows = parse_ods_rows(ods_bytes, max_cols=30)
+    if not rows:
+        return None
+
+    end_date = None
+    for cell in rows[0]:
+        dm = re.search(r"(\d{2})/(\d{2})/(\d{4})", cell)
+        if dm:
+            end_date = f"{dm.group(3)}-{dm.group(2)}-{dm.group(1)}"
+    if not end_date:
+        import calendar
+        last_day = calendar.monthrange(year, month)[1]
+        end_date = f"{year}-{month:02d}-{last_day:02d}"
+
+    cs = est = tf = tot = q1 = q2 = None
+    initial_cs = births = deaths = immigrants = emigrants = internal_in = internal_out = None
+    for row in rows:
+        if len(row) < 25:
+            continue
+        k = row[0].strip().lower()
+        final_mf = to_int(row[24])
+        if final_mf is None:
+            continue
+        if k == "centro storico":
+            cs = final_mf
+            initial_cs = to_int(row[3])
+            births = to_int(row[6]) or 0
+            deaths = to_int(row[9]) or 0
+            immigrants = to_int(row[12]) or 0
+            emigrants = to_int(row[15]) or 0
+            internal_in = to_int(row[18]) or 0
+            internal_out = to_int(row[21]) or 0
+        elif k == "estuario":
+            est = final_mf
+        elif k == "terraferma":
+            tf = final_mf
+        elif k == "comune":
+            tot = final_mf
+        elif k.startswith("s.marco-castello"):
+            q1 = final_mf
+        elif k.startswith("dorsoduro-s.polo"):
+            q2 = final_mf
+
+    if cs is None or est is None or tf is None or tot is None:
+        return None
+
+    return {
+        "year": year,
+        "month": month,
+        "ym": f"{year}-{month:02d}",
+        "endDate": end_date,
+        "fileUrl": file_url,
+        "historicCentre": cs,
+        "historicCentreInitial": initial_cs if initial_cs is not None else cs,
+        "deltaHistoricCentre": cs - initial_cs if initial_cs is not None else 0,
+        "estuary": est,
+        "mainland": tf,
+        "municipality": tot,
+        "q1": q1,
+        "q2": q2,
+        "flows": {
+            "births": births or 0,
+            "deaths": deaths or 0,
+            "naturalBalance": (births or 0) - (deaths or 0),
+            "immigrants": immigrants or 0,
+            "emigrants": emigrants or 0,
+            "externalMigrationBalance": (immigrants or 0) - (emigrants or 0),
+            "internalIn": internal_in or 0,
+            "internalOut": internal_out or 0,
+            "internalBalance": (internal_in or 0) - (internal_out or 0),
+        },
+    }
 
 
 def parse_ods_rows(ods_bytes: bytes, max_cols: int = 60) -> list[list[str]]:
@@ -308,7 +417,13 @@ def parse_locality_series(ods_bytes: bytes) -> tuple[list[int], list[dict], dict
     return years, sestieri, minor, estuary_islands
 
 
-def build(zone_ods: bytes, locality_ods: bytes, zone_url: str, locality_url: str) -> dict:
+def build(
+    zone_ods: bytes,
+    locality_ods: bytes,
+    zone_url: str,
+    locality_url: str,
+    monthly: list[dict] | None = None,
+) -> dict:
     history = parse_zone_series(zone_ods)
     locality_years, sestieri, minor, estuary_islands = parse_locality_series(locality_ods)
 
@@ -353,6 +468,8 @@ def build(zone_ods: bytes, locality_ods: bytes, zone_url: str, locality_url: str
         "sestieri": sestieri,
         "estuaryIslands": estuary_islands,
         "minorIslands": minor,
+        "monthlySourceUrl": MONTHLY_INDEX_URL,
+        "monthly": monthly or [],
     }
 
 
@@ -662,7 +779,24 @@ def main() -> int:
         zone_ods = fetch_bytes(zone_url, retries=2)
         logging.info("Scarico serie per località: %s", loc_url)
         loc_ods = fetch_bytes(loc_url, retries=2)
-        out = build(zone_ods, loc_ods, zone_url, loc_url)
+
+        monthly_records: list[dict] = []
+        try:
+            monthly_html = fetch_text(MONTHLY_INDEX_URL, retries=2)
+            monthly_urls = discover_monthly_ods_urls(monthly_html)
+            logging.info("Trovati %d bilanci mensili su %s", len(monthly_urls), MONTHLY_INDEX_URL)
+            for yr, mo, m_url in monthly_urls:
+                try:
+                    m_bytes = fetch_bytes(m_url, retries=2)
+                    rec = parse_monthly_ods(m_bytes, yr, mo, m_url)
+                    if rec:
+                        monthly_records.append(rec)
+                except Exception as me:  # noqa: BLE001
+                    logging.warning("Bilancio mensile %04d-%02d saltato (%s)", yr, mo, me)
+        except Exception as me:  # noqa: BLE001
+            logging.warning("Indice bilanci mensili non letto (%s)", me)
+
+        out = build(zone_ods, loc_ods, zone_url, loc_url, monthly=monthly_records)
     except Exception as e:  # noqa: BLE001
         logging.error("Serie storiche residenti Comune di Venezia non aggiornate: %s", e)
         return 1

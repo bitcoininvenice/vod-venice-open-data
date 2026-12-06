@@ -87,8 +87,9 @@ export const ResidentsCensus: React.FC<{ badge?: React.ReactNode }> = ({ badge }
           })}
           href="/residenti"
           linkLabel={c('openResidentsPage', {
+            date: formatIsoDateShort(anpr.estimate.anchorDate, locale),
+            n: int(anpr.estimate.anchorHistoricCentre),
             year: RESIDENTS_HISTORY.referenceYear,
-            n: int(RESIDENTS_HISTORY.latest.historicCentre),
           })}
         />
         <Kpi label={c('kpiOld')} value={pct(centre.pct65plus)} note={c('kpiOldNote', { city: pct(CENSUS.city.pct65plus) })} />

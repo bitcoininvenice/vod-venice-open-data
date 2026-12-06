@@ -48,6 +48,7 @@ export const PROVIDERS = {
     name: `${COMUNE} – Servizio Statistica e Ricerca (Anagrafe Comunale)`,
     short: `${COMUNE} (Anagrafe)`,
     url: 'https://www.comune.venezia.it/it/content/serie-storiche',
+    datasetUrl: 'https://www.comune.venezia.it/it/content/mensili',
     portalName: 'comune.venezia.it/it/content/serie-storiche',
     license: 'cad-art52',
     attribution: `Fonte: ${COMUNE} – Servizio Statistica e Ricerca su dati di Anagrafe Comunale`,
