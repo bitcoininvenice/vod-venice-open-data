@@ -92,8 +92,8 @@ export function GuideShell({ lang, alternatePath, crumbs, schema = [], children 
       <header className="border-b border-[var(--rule)] bg-[var(--ground)]/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-6 py-3">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <Link href={lang === 'en' ? '/en/guides' : '/guide'} className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-[#0a0f1d] ring-1 ring-white/10 flex items-center justify-center overflow-hidden shrink-0">
-              <Image src="/logo-mark.png" alt="" aria-hidden width={32} height={32} className="w-[85%] h-[85%] object-contain" />
+            <span className="w-9 h-9 rounded-xl bg-[#051126] ring-1 ring-cyan-400/25 flex items-center justify-center overflow-hidden shrink-0">
+              <Image src="/logo-mark.png" alt="" aria-hidden width={36} height={36} className="w-full h-full object-cover" />
             </span>
             <span className="min-w-0">
               <span className="font-bold text-base tracking-tight block">VOD – Venice Open Data</span>

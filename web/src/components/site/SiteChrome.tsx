@@ -52,8 +52,8 @@ export function SiteHeader({ page, subtitle, actions }: SiteHeaderProps) {
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link href="/" className="flex items-center gap-2.5 group cursor-pointer">
-            <div className="w-9 h-9 rounded-xl bg-[#0a0f1d] ring-1 ring-white/10 flex items-center justify-center shadow-lg shadow-cyan-500/10 group-hover:scale-105 transition-transform overflow-hidden">
-              <Image src="/logo-mark.png" alt="" aria-hidden width={32} height={32} priority className="w-[85%] h-[85%] object-contain" />
+            <div className="w-9 h-9 rounded-xl bg-[#051126] ring-1 ring-cyan-400/25 flex items-center justify-center shadow-lg shadow-cyan-500/10 group-hover:scale-105 transition-transform overflow-hidden">
+              <Image src="/logo-mark.png" alt="" aria-hidden width={36} height={36} priority className="w-full h-full object-cover" />
             </div>
             <div>
               <span className="font-bold text-base tracking-tight block text-[var(--ink)]">VOD – Venice Open Data</span>

@@ -54,8 +54,8 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Top row: Brand & Mobile Action Buttons */}
       <div className="flex items-center justify-between w-full md:w-auto gap-2">
         <Link href="/" className="flex items-center gap-2 min-w-0 group cursor-pointer" title="VOD – Venice Open Data">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0a0f1d] ring-1 ring-white/10 flex items-center justify-center shadow-lg shadow-cyan-500/10 shrink-0 overflow-hidden group-hover:scale-105 transition-transform">
-            <Image src="/logo-mark.png" alt="" aria-hidden width={28} height={28} priority className="w-[85%] h-[85%] object-contain" />
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#051126] ring-1 ring-cyan-400/25 flex items-center justify-center shadow-lg shadow-cyan-500/10 shrink-0 overflow-hidden group-hover:scale-105 transition-transform">
+            <Image src="/logo-mark.png" alt="" aria-hidden width={36} height={36} priority className="w-full h-full object-cover" />
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2">
             <h1 className="text-base sm:text-lg font-bold tracking-tight text-[var(--ink)] group-hover:text-cyan-400 transition-colors whitespace-nowrap">

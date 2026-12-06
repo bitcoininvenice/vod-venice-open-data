@@ -38,7 +38,7 @@ export default function OpengraphImage() {
               justifyContent: 'center',
             }}
           >
-            <img src={LOGO} width={62} height={62} alt="" />
+            <img src={LOGO} width={72} height={72} alt="" />
           </div>
           <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: -0.5 }}>VOD – Venice Open Data</div>
         </div>

@@ -438,8 +438,8 @@ export function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-slate-300/[0.08] bg-[#050b13]/75 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-[#091422] ring-1 ring-cyan-400/25 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.18)] group-hover:scale-105 transition-transform overflow-hidden">
-              <Image src="/logo-mark.png" alt="" aria-hidden width={30} height={30} priority className="w-[82%] h-[82%] object-contain" />
+            <div className="w-9 h-9 rounded-xl bg-[#051126] ring-1 ring-cyan-400/30 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.22)] group-hover:scale-105 transition-transform overflow-hidden">
+              <Image src="/logo-mark.png" alt="" aria-hidden width={36} height={36} priority className="w-full h-full object-cover" />
             </div>
             <div className="leading-tight">
               <span className="font-bold text-sm sm:text-base tracking-tight text-white block">VOD</span>
@@ -1312,8 +1312,8 @@ export function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-slate-300/[0.08]">
             <div className="md:col-span-5 flex flex-col gap-3">
               <Link href="/" className="flex items-center gap-2.5 w-max">
-                <div className="w-8 h-8 rounded-xl bg-[#091422] ring-1 ring-white/10 flex items-center justify-center overflow-hidden">
-                  <Image src="/logo-mark.png" alt="" aria-hidden width={26} height={26} className="w-[82%] h-[82%] object-contain" />
+                <div className="w-8 h-8 rounded-xl bg-[#051126] ring-1 ring-cyan-400/25 flex items-center justify-center overflow-hidden">
+                  <Image src="/logo-mark.png" alt="" aria-hidden width={32} height={32} className="w-full h-full object-cover" />
                 </div>
                 <span className="font-bold text-base tracking-tight text-white">VOD – Venice Open Data</span>
               </Link>

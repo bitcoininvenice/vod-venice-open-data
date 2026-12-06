@@ -73,7 +73,7 @@ export default async function ResidentiOpengraphImage() {
                 justifyContent: 'center',
               }}
             >
-              <img src={LOGO} width={50} height={50} alt="" />
+              <img src={LOGO} width={60} height={60} alt="" />
             </div>
             <div style={{ fontSize: 28, fontWeight: 700, letterSpacing: -0.4 }}>VOD – Venice Open Data</div>
           </div>
