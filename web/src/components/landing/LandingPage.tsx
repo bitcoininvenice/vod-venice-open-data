@@ -79,10 +79,17 @@ export interface LandingResidentsSnapshot {
   sparklinePoints: [number, number][];
 }
 
+export interface LandingExternalSource {
+  name: string;
+  portal: string;
+  url: string;
+}
+
 export interface LandingPageProps {
   layerCount: number;
   datasetCount: number;
   residentsSnapshot: LandingResidentsSnapshot;
+  externalSources: LandingExternalSource[];
   i18n: LandingI18nBundle;
 }
 
@@ -257,7 +264,13 @@ const MCP_SNIPPETS: Record<McpTabId, { tool: string; args: string; response: str
   },
 };
 
-export function LandingPage({ layerCount, datasetCount, residentsSnapshot, i18n }: LandingPageProps) {
+export function LandingPage({
+  layerCount,
+  datasetCount,
+  residentsSnapshot,
+  externalSources,
+  i18n,
+}: LandingPageProps) {
   const storedLang = usePreference(LANGUAGE_KEY, 'it');
   const language: 'it' | 'en' = storedLang === 'en' ? 'en' : 'it';
 
@@ -1248,7 +1261,7 @@ export function LandingPage({ layerCount, datasetCount, residentsSnapshot, i18n 
         </section>
 
         {/* STRISCIA DI FIDUCIA OPEN DATA ("ZERO SCATOLE NERE") */}
-        <section className="border-y border-slate-300/[0.08] bg-[#07111e]/60">
+        <section id="about" className="border-y border-slate-300/[0.08] bg-[#07111e]/60 scroll-mt-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
             <div className="max-w-2xl mb-10">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-emerald-300 mb-3">
@@ -1308,6 +1321,56 @@ export function LandingPage({ layerCount, datasetCount, residentsSnapshot, i18n 
                 );
               })}
             </div>
+
+            {/* Citazioni dirette alle fonti istituzionali ufficiali */}
+            <div className="mt-8 pt-6 border-t border-slate-300/[0.08] flex flex-wrap items-center gap-2.5 text-xs font-mono">
+              <span className="text-slate-400 mr-1">{l('trustSourcesLabel')}</span>
+              {externalSources.map((src) => (
+                <a
+                  key={src.url}
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`${src.name} (${src.portal})`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-emerald-500/15 text-slate-200 hover:text-emerald-200 border border-slate-300/[0.10] hover:border-emerald-400/35 transition-colors"
+                >
+                  <span>{src.name}</span>
+                  <ArrowUpRight className="w-3 h-3 text-emerald-300" aria-hidden />
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* DOMANDE FREQUENTI (FAQ VISIBILI + FAQPAGE JSON-LD) */}
+        <section id="faq" className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 scroll-mt-20">
+          <div className="max-w-2xl mb-8 sm:mb-10">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-cyan-300 mb-3">
+              <Sparkles className="w-3.5 h-3.5" aria-hidden />
+              {l('faqEyebrow')}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mb-2">{l('faqTitle')}</h2>
+            <p className="text-sm text-slate-400 leading-relaxed">{l('faqSubtitle')}</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              { q: l('faq1Q'), a: l('faq1A') },
+              { q: l('faq2Q'), a: l('faq2A') },
+              { q: l('faq3Q'), a: l('faq3A') },
+              { q: l('faq4Q'), a: l('faq4A') },
+              { q: l('faq5Q'), a: l('faq5A') },
+            ].map((item, idx) => (
+              <article
+                key={item.q}
+                className={`rounded-2xl border border-slate-300/[0.09] bg-[#091422]/75 p-5 sm:p-6 flex flex-col gap-2.5 ${
+                  idx === 4 ? 'md:col-span-2' : ''
+                }`}
+              >
+                <h3 className="text-sm sm:text-base font-bold text-white leading-snug">{item.q}</h3>
+                <p className="text-xs sm:text-sm text-slate-300/90 leading-relaxed">{item.a}</p>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -1423,6 +1486,18 @@ export function LandingPage({ layerCount, datasetCount, residentsSnapshot, i18n 
               <Link href="/privacy" title={l('footerLinkPrivacy')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkPrivacy')}
               </Link>
+              <Link href="/#about" title={l('footerLinkAbout')} className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkAbout')}
+              </Link>
+              <a
+                href={`${SOURCE_CODE_URL}/issues`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={l('footerLinkContact')}
+                className="text-slate-300 hover:text-cyan-300 transition-colors"
+              >
+                {l('footerLinkContact')}
+              </a>
               <a
                 href={SOURCE_CODE_URL}
                 target="_blank"
@@ -1440,6 +1515,9 @@ export function LandingPage({ layerCount, datasetCount, residentsSnapshot, i18n 
             <div className="flex items-center gap-4">
               <a href="/llms.txt" title="llms.txt – Indice AI VOD" className="hover:text-cyan-300 transition-colors">
                 llms.txt
+              </a>
+              <a href="/llms-full.txt" title="llms-full.txt – Riferimento completo AI VOD" className="hover:text-cyan-300 transition-colors">
+                llms-full.txt
               </a>
               <a href="/sitemap.xml" title="Sitemap XML di VOD – Venice Open Data" className="hover:text-cyan-300 transition-colors">
                 sitemap.xml

@@ -1,11 +1,17 @@
 import type { Metadata } from 'next';
-import { LandingPage, type LandingI18nBundle, type LandingResidentsSnapshot } from '@/components/landing/LandingPage';
+import {
+  LandingPage,
+  type LandingExternalSource,
+  type LandingI18nBundle,
+  type LandingResidentsSnapshot,
+} from '@/components/landing/LandingPage';
 import { SITE_NAME, jsonLd } from '@/lib/seo';
 import { SITE_URL } from '@/lib/site';
 import { GUIDE_PATHS } from '@/lib/guides/paths';
 import { LAYER_CATALOG } from '@/lib/layerCatalog';
 import { MCP_DATASETS } from '@/lib/mcp/catalog';
 import { LATEST_MONTHLY_OFFICIAL, RESIDENTS_HISTORY } from '@/lib/residentsHistory';
+import { PROVIDERS } from '@/lib/provenance/providers';
 import { itUi } from '@/lib/i18n/ui.it';
 import { enUi } from '@/lib/i18n/ui.en';
 
@@ -72,7 +78,25 @@ function buildResidentsSnapshot(): LandingResidentsSnapshot {
   };
 }
 
+function buildExternalSources(): LandingExternalSource[] {
+  return [
+    { name: 'Comune di Venezia Open Data', portal: PROVIDERS.comuneOpenData.portalName, url: PROVIDERS.comuneOpenData.url },
+    { name: 'ANPR – Ministero dell’Interno', portal: PROVIDERS.anpr.portalName, url: PROVIDERS.anpr.url },
+    { name: 'ACTV / AVM Open Data', portal: PROVIDERS.actvGtfs.portalName, url: PROVIDERS.actvGtfs.url },
+    { name: 'ARPAV Open Data', portal: PROVIDERS.arpav.portalName, url: PROVIDERS.arpav.url },
+    { name: 'OpenStreetMap', portal: PROVIDERS.osm.portalName, url: PROVIDERS.osm.url },
+  ];
+}
+
 export default function HomeLandingPage() {
+  const faqItems = [
+    { q: itUi.landing.faq1Q, a: itUi.landing.faq1A },
+    { q: itUi.landing.faq2Q, a: itUi.landing.faq2A },
+    { q: itUi.landing.faq3Q, a: itUi.landing.faq3A },
+    { q: itUi.landing.faq4Q, a: itUi.landing.faq4A },
+    { q: itUi.landing.faq5Q, a: itUi.landing.faq5A },
+  ];
+
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -103,6 +127,18 @@ export default function HomeLandingPage() {
           { '@type': 'ListItem', position: 6, name: 'Server MCP e API open data di Venezia', url: `${SITE_URL}/mcp` },
         ],
       },
+      {
+        '@type': 'FAQPage',
+        '@id': `${SITE_URL}/#faq`,
+        mainEntity: faqItems.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a,
+          },
+        })),
+      },
     ],
   };
 
@@ -113,6 +149,7 @@ export default function HomeLandingPage() {
         layerCount={LAYER_CATALOG.length}
         datasetCount={MCP_DATASETS.length}
         residentsSnapshot={buildResidentsSnapshot()}
+        externalSources={buildExternalSources()}
         i18n={buildLandingI18n()}
       />
     </>

@@ -46,10 +46,6 @@ const PLANNING_FILES = [...SIM_FILES, "./public/data/walk-*.json", "./public/dat
 const nextConfig: NextConfig = {
   reactStrictMode: false,
   poweredByHeader: false,
-  experimental: {
-    // Incorpora il CSS critico inline nell'HTML eliminando le richieste CSS render-blocking
-    inlineCss: true,
-  },
   outputFileTracingIncludes: {
     "/api/realtime/vehicles": SIM_FILES,
     "/api/mcp": PLANNING_FILES,
@@ -96,6 +92,7 @@ const nextConfig: NextConfig = {
           '</.well-known/mcp/server-card.json>; rel="describedby"; type="application/json"',
           '</.well-known/agent-skills/index.json>; rel="agent-skills"; type="application/json"',
           '</llms.txt>; rel="alternate"; type="text/markdown"',
+          '</llms-full.txt>; rel="alternate"; type="text/plain"',
           '</sitemap.xml>; rel="sitemap"; type="application/xml"',
         ].join(", "),
       },
