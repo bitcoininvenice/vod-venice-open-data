@@ -33,6 +33,7 @@ import {
   averageAnnualChange,
   colorForSestiere,
   filterHistoryByRange,
+  withLatestMonthlyPoint,
   type HistoryRange,
   type ResidentsMapScope,
   type ResidentsSestiereSeries,
@@ -163,10 +164,16 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
   const [selectedHistoryIdx, setSelectedHistoryIdx] = useState<number | null>(null);
   const [selectedSestiereId, setSelectedSestiereId] = useState<string | null>(null);
   const [selectedLocalityIdx, setSelectedLocalityIdx] = useState<number>(DATA.localityYears.length - 1);
-  const [mapHistoryIdx, setMapHistoryIdx] = useState<number>(DATA.history.length - 1);
+  const [anpr, setAnpr] = useState<AnprResidentsPayload>(initialAnpr ?? ANPR_FALLBACK_PAYLOAD);
+  const extendedHistory = useMemo(
+    () => withLatestMonthlyPoint(DATA.history, anpr.latestMonthly),
+    [anpr.latestMonthly],
+  );
+  const [mapHistoryIdx, setMapHistoryIdx] = useState<number>(() =>
+    withLatestMonthlyPoint(DATA.history, (initialAnpr ?? ANPR_FALLBACK_PAYLOAD).latestMonthly).length - 1,
+  );
   const [mapScope, setMapScope] = useState<ResidentsMapScope>('centre');
   const [sestieriViewMode, setSestieriViewMode] = useState<'lines' | 'map'>('map');
-  const [anpr, setAnpr] = useState<AnprResidentsPayload>(initialAnpr ?? ANPR_FALLBACK_PAYLOAD);
   const [formulaOpen, setFormulaOpen] = useState(false);
 
   useEffect(() => {
@@ -202,25 +209,43 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
     }
   };
 
-  const filteredHistory = useMemo(() => filterHistoryByRange(DATA.history, range), [range]);
+  const filteredHistory = useMemo(() => filterHistoryByRange(extendedHistory, range), [extendedHistory, range]);
+  const latestMapPoint = extendedHistory[extendedHistory.length - 1] ?? DATA.latest;
+  const latestMapYear = latestMapPoint.year;
 
   const activeHistoryIdx =
     selectedHistoryIdx !== null && selectedHistoryIdx >= 0 && selectedHistoryIdx < filteredHistory.length
       ? selectedHistoryIdx
       : filteredHistory.length - 1;
-  const activePoint: ResidentsYearPoint = filteredHistory[activeHistoryIdx] ?? DATA.latest;
+  const activePoint: ResidentsYearPoint = filteredHistory[activeHistoryIdx] ?? latestMapPoint;
 
-  const activeMapYear = DATA.history[mapHistoryIdx]?.year ?? DATA.referenceYear;
+  const safeMapIdx = Math.min(mapHistoryIdx, Math.max(0, extendedHistory.length - 1));
+  const activeMapPoint = extendedHistory[safeMapIdx] ?? latestMapPoint;
+  const activeMapYear = activeMapPoint.year;
   const syncedLocalityIdx = useMemo(() => {
     if (sestieriViewMode === 'lines') return selectedLocalityIdx;
     const found = DATA.localityYears.indexOf(activeMapYear);
-    return found >= 0 ? found : 0;
+    if (found >= 0) return found;
+    // Se la mappa e sull'anno parziale 2026 mostra i dati 2025 nelle chip/tabella; prima del 2001 mostra il 2001
+    return activeMapYear > DATA.localityYears[DATA.localityYears.length - 1]
+      ? DATA.localityYears.length - 1
+      : 0;
   }, [sestieriViewMode, selectedLocalityIdx, activeMapYear]);
 
   const activeLocalityYear = DATA.localityYears[syncedLocalityIdx] ?? DATA.referenceYear;
   const activeAreas: ResidentsSestiereSeries[] = mapScope === 'centre' ? DATA.sestieri : DATA.estuaryIslands;
   const maxAreaLatest = activeAreas[0]?.latest || 1;
-  const isMapPre2001 = sestieriViewMode === 'map' && activeMapYear < DATA.localityYears[0];
+  const isMapWithoutLocality = sestieriViewMode === 'map' && !DATA.localityYears.includes(activeMapYear);
+
+  const formatPointYearLabel = (pt: ResidentsYearPoint) =>
+    pt.partial && pt.partialEndDate
+      ? r('partialYearTag', { year: pt.year, date: formatIsoDateShort(pt.partialEndDate, locale) })
+      : r('selectedYearLabel', { year: pt.year });
+
+  const formatShortEndYear = (pt: ResidentsYearPoint) =>
+    pt.partial && pt.partialMonth
+      ? formatYearMonth(pt.year, pt.partialMonth, locale)
+      : String(pt.year);
 
   const formatInt = (n: number) => n.toLocaleString(locale);
 
@@ -621,7 +646,7 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-[var(--ink)] tracking-tight">
-                {r('sestieriTitle', { year: DATA.referenceYear })}
+                {r('sestieriTitle', { year: latestMapYear })}
               </h2>
               <p className="text-xs sm:text-sm text-[var(--ink-3)] mt-1">
                 {r('sestieriSubtitle')}
@@ -703,19 +728,20 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
 
           {/* Chip interattive per isolare un sestiere o un'isola (scorrevoli orizzontalmente su mobile) */}
           <div
-            className={`flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto sm:overflow-visible -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-opacity ${isMapPre2001 ? 'opacity-50' : 'opacity-100'}`}
+            className={`flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto sm:overflow-visible -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transition-opacity ${isMapWithoutLocality ? 'opacity-55' : 'opacity-100'}`}
           >
             {activeAreas.map((s) => {
               const color = colorForSestiere(s.id);
-              const isSelected = !isMapPre2001 && selectedSestiereId === s.id;
-              const isDimmed = !isMapPre2001 && selectedSestiereId !== null && !isSelected;
+              const isSelected = !isMapWithoutLocality && selectedSestiereId === s.id;
+              const isDimmed = !isMapWithoutLocality && selectedSestiereId !== null && !isSelected;
               return (
                 <button
                   key={s.id}
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => {
-                    if (isMapPre2001) {
+                    if (isMapWithoutLocality) {
+                      // Salta all'ultimo anno consolidato con dettaglio per singolo sestiere (2025)
                       setMapHistoryIdx(DATA.history.length - 1);
                     }
                     setSelectedSestiereId(isSelected ? null : s.id);
@@ -736,15 +762,15 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
             })}
           </div>
 
-          {/* Visualizzazione selezionata: mappa a omini 1871–2025 o grafico a linee 2001–2025 */}
+          {/* Visualizzazione selezionata: mappa a omini 1871–2026 o grafico a linee 2001–2025 */}
           {sestieriViewMode === 'map' ? (
             <ResidentsDotMap
               scope={mapScope}
-              history={DATA.history}
+              history={extendedHistory}
               localityYears={DATA.localityYears}
               sestieri={DATA.sestieri}
               estuaryIslands={DATA.estuaryIslands}
-              selectedHistoryIdx={mapHistoryIdx}
+              selectedHistoryIdx={safeMapIdx}
               onSelectHistoryIdx={setMapHistoryIdx}
               selectedZoneId={selectedSestiereId}
               onSelectZoneId={setSelectedSestiereId}
@@ -762,24 +788,24 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
             />
           )}
 
-          {/* Slider anno: 1871–2025 in modalità mappa, 2001–2025 in modalità linee */}
+          {/* Slider anno: 1871–2026 in modalità mappa, 2001–2025 in modalità linee */}
           {sestieriViewMode === 'map' ? (
             <div className="flex flex-col gap-1.5">
               <input
                 type="range"
                 min={0}
-                max={Math.max(0, DATA.history.length - 1)}
-                value={mapHistoryIdx}
+                max={Math.max(0, extendedHistory.length - 1)}
+                value={safeMapIdx}
                 onChange={(e) => setMapHistoryIdx(Number(e.target.value))}
-                aria-label={r('selectedYearLabel', { year: activeMapYear })}
+                aria-label={formatPointYearLabel(activeMapPoint)}
                 className="w-full h-2 rounded-full bg-[var(--track-bg)]"
               />
               <div className="flex items-center justify-between text-[11px] font-mono text-[var(--ink-3)]">
-                <span>{DATA.history[0]?.year}</span>
+                <span>{extendedHistory[0]?.year}</span>
                 <span className="text-[var(--ink)] font-semibold">
-                  {r('selectedYearLabel', { year: activeMapYear })}
+                  {formatPointYearLabel(activeMapPoint)}
                 </span>
-                <span>{DATA.history[DATA.history.length - 1]?.year}</span>
+                <span>{formatShortEndYear(latestMapPoint)}</span>
               </div>
             </div>
           ) : (
@@ -817,13 +843,13 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
               const color = colorForSestiere(s.id);
               const valAtYear = s.series[syncedLocalityIdx] ?? s.latest;
               const barPct = Math.max(4, Math.round((valAtYear / maxAreaLatest) * 100));
-              const isSelected = !isMapPre2001 && selectedSestiereId === s.id;
+              const isSelected = !isMapWithoutLocality && selectedSestiereId === s.id;
               return (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => {
-                    if (isMapPre2001) {
+                    if (isMapWithoutLocality) {
                       setMapHistoryIdx(DATA.history.length - 1);
                     }
                     setSelectedSestiereId(isSelected ? null : s.id);
@@ -899,14 +925,14 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                 {r('historyTitle')}
               </h2>
               <p className="text-xs sm:text-sm text-[var(--ink-3)] mt-1">
-                {r('historySubtitle', { year: DATA.referenceYear })}
+                {r('historySubtitle', { year: latestMapYear })}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
-                  ['all', r('rangeAll', { year: DATA.referenceYear })],
+                  ['all', r('rangeAll', { year: latestMapYear })],
                   ['since1951', r('range1951')],
                   ['since2001', r('range2001')],
                 ] as [HistoryRange, string][]
@@ -934,7 +960,7 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-[var(--ground)]/70 border border-[var(--rule)]">
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
               <span className="text-xs font-mono uppercase tracking-wider text-[var(--ink-3)]">
-                {r('selectedYearLabel', { year: activePoint.year })}
+                {formatPointYearLabel(activePoint)}
               </span>
               <span className="text-sm sm:text-base font-mono font-bold text-[var(--c-vaporetto)] tabular-nums">
                 {r('zoneCentre')}: {formatInt(activePoint.historicCentre)}
@@ -992,7 +1018,7 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
             <div className="flex items-center justify-between text-[11px] font-mono text-[var(--ink-3)]">
               <span>{filteredHistory[0]?.year}</span>
               <span>{r('sliderHint')}</span>
-              <span>{filteredHistory[filteredHistory.length - 1]?.year}</span>
+              <span>{formatShortEndYear(filteredHistory[filteredHistory.length - 1] ?? latestMapPoint)}</span>
             </div>
           </div>
         </section>
@@ -1167,11 +1193,17 @@ const HistoryLineChart: React.FC<HistoryLineChartProps> = ({
   const xOf = (year: number) => PAD.left + ((year - minYear) / yearSpan) * plotW;
   const yOf = (val: number) => PAD.top + plotH - (val / maxVal) * plotH;
 
-  const linePath = (getter: (p: ResidentsYearPoint) => number) =>
-    points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xOf(p.year).toFixed(1)} ${yOf(getter(p)).toFixed(1)}`).join(' ');
+  const hasPartialTail = points.length >= 2 && Boolean(points[points.length - 1].partial);
+  const solidPoints = hasPartialTail ? points.slice(0, -1) : points;
+  const tailStart = hasPartialTail ? points[points.length - 2] : null;
+  const tailEnd = hasPartialTail ? points[points.length - 1] : null;
 
-  const csPath = linePath((p) => p.historicCentre);
-  const csAreaPath = `${csPath} L ${xOf(maxYear).toFixed(1)} ${(PAD.top + plotH).toFixed(1)} L ${xOf(minYear).toFixed(1)} ${(PAD.top + plotH).toFixed(1)} Z`;
+  const linePath = (getter: (p: ResidentsYearPoint) => number, pts: ResidentsYearPoint[] = points) =>
+    pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xOf(p.year).toFixed(1)} ${yOf(getter(p)).toFixed(1)}`).join(' ');
+
+  const csPathSolid = linePath((p) => p.historicCentre, solidPoints);
+  const csPathFull = linePath((p) => p.historicCentre, points);
+  const csAreaPath = `${csPathFull} L ${xOf(maxYear).toFixed(1)} ${(PAD.top + plotH).toFixed(1)} L ${xOf(minYear).toFixed(1)} ${(PAD.top + plotH).toFixed(1)} Z`;
 
   const yTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(maxVal * f));
   const xTickStep = yearSpan > 80 ? 25 : yearSpan > 35 ? 10 : 5;
@@ -1299,9 +1331,30 @@ const HistoryLineChart: React.FC<HistoryLineChartProps> = ({
           </>
         )}
 
-        {/* Area e linea principale Centro Storico */}
+        {/* Area e linea principale Centro Storico (segmento finale tratteggiato se anno parziale) */}
         <path d={csAreaPath} fill="url(#vod-cs-area)" />
-        <path d={csPath} fill="none" stroke="var(--c-vaporetto)" strokeWidth="2.8" strokeLinejoin="round" />
+        <path d={csPathSolid} fill="none" stroke="var(--c-vaporetto)" strokeWidth="2.8" strokeLinejoin="round" />
+        {tailStart && tailEnd && (
+          <>
+            <line
+              x1={xOf(tailStart.year)}
+              y1={yOf(tailStart.historicCentre)}
+              x2={xOf(tailEnd.year)}
+              y2={yOf(tailEnd.historicCentre)}
+              stroke="var(--c-vaporetto)"
+              strokeWidth="2.6"
+              strokeDasharray="4 3"
+            />
+            <circle
+              cx={xOf(tailEnd.year)}
+              cy={yOf(tailEnd.historicCentre)}
+              r="4"
+              fill="var(--ground)"
+              stroke="var(--c-vaporetto)"
+              strokeWidth="2"
+            />
+          </>
+        )}
 
         {/* Cursore anno attivo */}
         <line

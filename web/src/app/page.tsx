@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
-import { LandingPage } from '@/components/landing/LandingPage';
+import { LandingPage, type LandingI18nBundle, type LandingResidentsSnapshot } from '@/components/landing/LandingPage';
 import { SITE_NAME, jsonLd } from '@/lib/seo';
 import { SITE_URL } from '@/lib/site';
 import { GUIDE_PATHS } from '@/lib/guides/paths';
+import { LAYER_CATALOG } from '@/lib/layerCatalog';
+import { MCP_DATASETS } from '@/lib/mcp/catalog';
+import { LATEST_MONTHLY_OFFICIAL, RESIDENTS_HISTORY } from '@/lib/residentsHistory';
+import { itUi } from '@/lib/i18n/ui.it';
+import { enUi } from '@/lib/i18n/ui.en';
 
 const HOME_TITLE = 'VOD – Venice Open Data | Mappa di Venezia, marea e residenti';
 const HOME_DESCRIPTION =
@@ -35,6 +40,37 @@ export const metadata: Metadata = {
     images: ['/opengraph-image'],
   },
 };
+
+function buildLandingI18n(): LandingI18nBundle {
+  return {
+    it: {
+      landing: itUi.landing,
+      featuresPage: itUi.featuresPage,
+      footerNotice: itUi.metricsPage.footer,
+      switchLanguage: itUi.layersPage.switchLanguage,
+    },
+    en: {
+      landing: enUi.landing,
+      featuresPage: enUi.featuresPage,
+      footerNotice: enUi.metricsPage.footer,
+      switchLanguage: enUi.layersPage.switchLanguage,
+    },
+  };
+}
+
+function buildResidentsSnapshot(): LandingResidentsSnapshot {
+  return {
+    latestYear: RESIDENTS_HISTORY.latest.year,
+    latestCount: RESIDENTS_HISTORY.latest.historicCentre,
+    peakYear: RESIDENTS_HISTORY.peak.year,
+    peakCount: RESIDENTS_HISTORY.peak.historicCentre,
+    peakDeltaPct: RESIDENTS_HISTORY.peak.deltaFromPeakPct,
+    officialMonth: LATEST_MONTHLY_OFFICIAL?.month ?? null,
+    officialYear: LATEST_MONTHLY_OFFICIAL?.year ?? RESIDENTS_HISTORY.latest.year,
+    officialCount: LATEST_MONTHLY_OFFICIAL?.historicCentre ?? RESIDENTS_HISTORY.latest.historicCentre,
+    sparklinePoints: RESIDENTS_HISTORY.history.map((p) => [p.year, p.historicCentre]),
+  };
+}
 
 export default function HomeLandingPage() {
   const structuredData = {
@@ -73,7 +109,12 @@ export default function HomeLandingPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
-      <LandingPage />
+      <LandingPage
+        layerCount={LAYER_CATALOG.length}
+        datasetCount={MCP_DATASETS.length}
+        residentsSnapshot={buildResidentsSnapshot()}
+        i18n={buildLandingI18n()}
+      />
     </>
   );
 }

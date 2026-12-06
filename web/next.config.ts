@@ -46,6 +46,10 @@ const PLANNING_FILES = [...SIM_FILES, "./public/data/walk-*.json", "./public/dat
 const nextConfig: NextConfig = {
   reactStrictMode: false,
   poweredByHeader: false,
+  experimental: {
+    // Incorpora il CSS critico inline nell'HTML eliminando le richieste CSS render-blocking
+    inlineCss: true,
+  },
   outputFileTracingIncludes: {
     "/api/realtime/vehicles": SIM_FILES,
     "/api/mcp": PLANNING_FILES,
@@ -69,7 +73,34 @@ const nextConfig: NextConfig = {
       permanent: true,
     }));
   },
+  async rewrites() {
+    // Markdown Negotiation (Accept: text/markdown): gli agenti AI che chiedono Markdown sulla home
+    // ricevono /md (text/markdown) senza impattare i browser normali.
+    return {
+      beforeFiles: [
+        {
+          source: "/",
+          has: [{ type: "header" as const, key: "accept", value: "(.*text/markdown.*)" }],
+          destination: "/md",
+        },
+      ],
+    };
+  },
   async headers() {
+    // Header RFC 8288 per discovery automatica di API Catalog, MCP Server Card, Agent Skills e Markdown
+    const agentDiscoveryHeaders = [
+      {
+        key: "Link",
+        value: [
+          '</.well-known/api-catalog>; rel="api-catalog"',
+          '</.well-known/mcp/server-card.json>; rel="describedby"; type="application/json"',
+          '</.well-known/agent-skills/index.json>; rel="agent-skills"; type="application/json"',
+          '</llms.txt>; rel="alternate"; type="text/markdown"',
+          '</sitemap.xml>; rel="sitemap"; type="application/xml"',
+        ].join(", "),
+      },
+      { key: "Vary", value: "Accept" },
+    ];
     // La cache condivisa (CDN) delle API è governata da `revalidate` in ogni route. Qui si aggiunge la
     // cache del browser, proporzionata a quanto spesso cambia il dato: tornando sul sito o riattivando
     // un livello la risposta arriva dal browser senza richiesta di rete.
@@ -81,6 +112,7 @@ const nextConfig: NextConfig = {
     const security = [
       { source: NOT_EMBED, headers: securityHeaders },
       { source: "/embed/:path*", headers: embedHeaders },
+      { source: "/", headers: agentDiscoveryHeaders },
     ];
     if (isDev) return security;
     return [

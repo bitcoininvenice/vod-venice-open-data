@@ -45,118 +45,95 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { VeniceLagoonCanvas } from './VeniceLagoonCanvas';
-import { useTranslation } from '@/lib/i18n';
 import { FEATURE_COUNT, FEATURE_GROUPS, type FeatureGroup, type FeatureIcon } from '@/lib/features';
-import { LAYER_CATALOG } from '@/lib/layerCatalog';
-import { MCP_DATASETS } from '@/lib/mcp/catalog';
-import { LATEST_MONTHLY_OFFICIAL, RESIDENTS_HISTORY } from '@/lib/residentsHistory';
 import { getFloodedGroundPercentage, getSirenTones } from '@/lib/flood';
 import { MOSE_THRESHOLD_CM } from '@/lib/tideCurve';
 import { formatSignedCm } from '@/lib/time';
 import { SITE_URL, SOURCE_CODE_URL } from '@/lib/site';
 import { GUIDE_PATHS, placePath } from '@/lib/guides/paths';
+import { usePreference, writePreference } from '@/lib/localPreference';
 import type { TideResponse } from '@/lib/contracts/tide';
 import type { AnprResidentsPayload } from '@/lib/anprResidents';
 
-const LAYER_COUNT = LAYER_CATALOG.length;
-const DATASET_COUNT = MCP_DATASETS.length;
+export interface LandingLocaleStrings {
+  landing: Record<string, string>;
+  featuresPage: Record<string, string>;
+  footerNotice: string;
+  switchLanguage: string;
+}
+
+export interface LandingI18nBundle {
+  it: LandingLocaleStrings;
+  en: LandingLocaleStrings;
+}
+
+export interface LandingResidentsSnapshot {
+  latestYear: number;
+  latestCount: number;
+  peakYear: number;
+  peakCount: number;
+  peakDeltaPct: number;
+  officialMonth: number | null;
+  officialYear: number;
+  officialCount: number;
+  sparklinePoints: [number, number][];
+}
+
+export interface LandingPageProps {
+  layerCount: number;
+  datasetCount: number;
+  residentsSnapshot: LandingResidentsSnapshot;
+  i18n: LandingI18nBundle;
+}
+
+const LANGUAGE_KEY = 'vod_language';
 const MCP_ENDPOINT = `${SITE_URL}/api/mcp`;
 
 const MONTH_NAMES_IT = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
 const MONTH_NAMES_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** Contatore numerico fluido via requestAnimationFrame (rispetta prefers-reduced-motion). */
-function AnimatedMetricNumber({
-  target,
-  prefix = '',
-  locale,
-  className = '',
-}: {
-  target: number;
-  prefix?: string;
-  locale: string;
-  className?: string;
-}) {
-  const [display, setDisplay] = useState<number>(target);
-  const prevTargetRef = useRef<number>(0);
-
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-    const from = prevTargetRef.current;
-    prevTargetRef.current = target;
-
-    if (prefersReduced || from === target) {
-      const raf = window.requestAnimationFrame(() => setDisplay(target));
-      return () => window.cancelAnimationFrame(raf);
-    }
-
-    const duration = from === 0 ? 1100 : 520;
-    const start = performance.now();
-    let rafId = 0;
-
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(Math.round(from + (target - from) * eased));
-      if (progress < 1) {
-        rafId = window.requestAnimationFrame(step);
-      }
-    };
-
-    rafId = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [target]);
-
-  return (
-    <span className={className}>
-      {prefix}
-      {display.toLocaleString(locale)}
-    </span>
-  );
+function interpolate(template: string, params?: Record<string, string | number>): string {
+  if (!params) return template;
+  let out = template;
+  for (const [k, v] of Object.entries(params)) {
+    out = out.replace(new RegExp(`{${k}}`, 'g'), String(v));
+  }
+  return out;
 }
 
-/** Card Bento in vetro scuro lagunare con spotlight radiale che segue il cursore senza re-render React. */
+/**
+ * Card Bento in vetro scuro lagunare con spotlight radiale che segue il puntatore.
+ * Cache del rect su pointerenter -> zero forced reflow durante pointermove.
+ */
 function BentoCard({
   children,
   className = '',
   accent = 'cyan',
-  delayMs = 0,
 }: {
   children: React.ReactNode;
   className?: string;
   accent?: 'cyan' | 'teal' | 'amber' | 'sky';
-  delayMs?: number;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [revealed, setRevealed] = useState(false);
+  const rectRef = useRef<{ left: number; top: number } | null>(null);
 
-  useEffect(() => {
+  const handlePointerEnter = useCallback(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      const raf = window.requestAnimationFrame(() => setRevealed(true));
-      return () => window.cancelAnimationFrame(raf);
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setRevealed(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    rectRef.current = { left: r.left, top: r.top };
   }, []);
 
   const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
+    const rect = rectRef.current;
+    if (!el || !rect) return;
     el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
     el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  }, []);
+
+  const handlePointerLeave = useCallback(() => {
+    rectRef.current = null;
   }, []);
 
   const spotlightColor =
@@ -178,13 +155,10 @@ function BentoCard({
   return (
     <div
       ref={ref}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
-      style={{
-        transitionDelay: `${delayMs}ms`,
-      }}
-      className={`group/bento relative overflow-hidden rounded-3xl border border-slate-300/[0.10] bg-[#091422]/80 backdrop-blur-xl shadow-[0_24px_70px_-28px_rgba(0,0,0,0.85)] transition-all duration-700 ease-out hover:border-cyan-400/30 ${
-        revealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
-      } ${className}`}
+      onPointerLeave={handlePointerLeave}
+      className={`group/bento relative overflow-hidden rounded-3xl border border-slate-300/[0.10] bg-[#091422]/80 backdrop-blur-xl shadow-[0_24px_70px_-28px_rgba(0,0,0,0.85)] transition-colors duration-300 hover:border-cyan-400/30 ${className}`}
     >
       {/* Linea speculare superiore */}
       <div
@@ -283,49 +257,80 @@ const MCP_SNIPPETS: Record<McpTabId, { tool: string; args: string; response: str
   },
 };
 
-export function LandingPage() {
-  const { language, toggleLanguage, t } = useTranslation();
+export function LandingPage({ layerCount, datasetCount, residentsSnapshot, i18n }: LandingPageProps) {
+  const storedLang = usePreference(LANGUAGE_KEY, 'it');
+  const language: 'it' | 'en' = storedLang === 'en' ? 'en' : 'it';
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const toggleLanguage = useCallback(() => {
+    writePreference(LANGUAGE_KEY, language === 'it' ? 'en' : 'it');
+  }, [language]);
+
+  const bundle = i18n[language];
   const l = useCallback(
-    (key: string, params?: Record<string, string | number>) => t(`ui.landing.${key}`, params),
-    [t]
+    (key: string, params?: Record<string, string | number>) =>
+      interpolate(bundle.landing[key] ?? i18n.it.landing[key] ?? key, params),
+    [bundle, i18n]
+  );
+  const fp = useCallback(
+    (key: string) => bundle.featuresPage[key] ?? i18n.it.featuresPage[key] ?? key,
+    [bundle, i18n]
   );
 
   const locale = language === 'en' ? 'en-GB' : 'it-IT';
 
-  // Dati live idratati in background (valori di partenza reali da dati locali -> zero flash vuoto)
+  // Dati live idratati in background dopo il primo paint per non allungare la catena critica
   const [tideCm, setTideCm] = useState<number | null>(null);
   const [tideTrend, setTideTrend] = useState<'IN_AUMENTO' | 'IN_CALO' | 'STABILE' | null>(null);
   const [anprData, setAnprData] = useState<AnprResidentsPayload | null>(null);
 
-  // Stato interattivo del mini-simulatore acqua alta nella Bento card
   const [simCm, setSimCm] = useState<number>(110);
-  // Tab interattivo del terminale MCP
   const [mcpTab, setMcpTab] = useState<McpTabId>('plan_trip');
   const [copiedMcp, setCopiedMcp] = useState(false);
-  // Tab interattivo della vetrina funzionalità
   const [featureTab, setFeatureTab] = useState<FeatureTabId>('featured');
 
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch('/api/tide', { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload: TideResponse | null) => {
-        if (!payload?.data?.reference) return;
-        setTideCm(payload.data.reference.levelCm);
-        setTideTrend(payload.data.trend);
-      })
-      .catch(() => {});
+    const fetchLiveTelemetry = () => {
+      fetch('/api/tide', { signal: controller.signal })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload: TideResponse | null) => {
+          if (!payload?.data?.reference) return;
+          setTideCm(payload.data.reference.levelCm);
+          setTideTrend(payload.data.trend);
+        })
+        .catch(() => {});
 
-    fetch('/api/anpr-residenti', { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload: AnprResidentsPayload | null) => {
-        if (!payload?.estimate) return;
-        setAnprData(payload);
-      })
-      .catch(() => {});
+      fetch('/api/anpr-residenti', { signal: controller.signal })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload: AnprResidentsPayload | null) => {
+          if (!payload?.estimate) return;
+          setAnprData(payload);
+        })
+        .catch(() => {});
+    };
 
-    return () => controller.abort();
+    let idleId = 0;
+    let timerId = 0;
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(fetchLiveTelemetry, { timeout: 900 });
+    } else {
+      timerId = globalThis.setTimeout(fetchLiveTelemetry, 400) as unknown as number;
+    }
+
+    return () => {
+      controller.abort();
+      if (idleId && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId) {
+        globalThis.clearTimeout(timerId);
+      }
+    };
   }, []);
 
   const handleCopyMcp = useCallback(async () => {
@@ -339,30 +344,31 @@ export function LandingPage() {
   }, []);
 
   // Metriche residenti reali
-  const liveResidentsTarget = anprData?.estimate.estimatedResidents ?? LATEST_MONTHLY_OFFICIAL?.historicCentre ?? RESIDENTS_HISTORY.latest.historicCentre;
+  const liveResidentsTarget = anprData?.estimate.estimatedResidents ?? residentsSnapshot.officialCount;
   const isEstimate = Boolean(anprData?.estimate);
-  const officialMonthlyRecord = anprData?.latestMonthly ?? LATEST_MONTHLY_OFFICIAL;
-  const officialMonthLabel = officialMonthlyRecord
-    ? `${(language === 'en' ? MONTH_NAMES_EN : MONTH_NAMES_IT)[officialMonthlyRecord.month - 1]} ${officialMonthlyRecord.year}`
-    : `${RESIDENTS_HISTORY.latest.year}`;
-  const officialMonthlyCount = officialMonthlyRecord?.historicCentre ?? RESIDENTS_HISTORY.latest.historicCentre;
-  const peakPct = Math.round(RESIDENTS_HISTORY.peak.deltaFromPeakPct).toLocaleString(locale);
+  const officialMonth = anprData?.latestMonthly?.month ?? residentsSnapshot.officialMonth;
+  const officialYear = anprData?.latestMonthly?.year ?? residentsSnapshot.officialYear;
+  const officialMonthLabel = officialMonth
+    ? `${(language === 'en' ? MONTH_NAMES_EN : MONTH_NAMES_IT)[officialMonth - 1]} ${officialYear}`
+    : `${residentsSnapshot.latestYear}`;
+  const officialMonthlyCount = anprData?.latestMonthly?.historicCentre ?? residentsSnapshot.officialCount;
+  const peakPct = Math.round(residentsSnapshot.peakDeltaPct).toLocaleString(locale);
 
-  // Sparkline 1871–2025 dalla serie storica reale
+  // Sparkline 1871–2025 dalla serie storica reale passata dal server
   const sparkline = useMemo(() => {
-    const pts = RESIDENTS_HISTORY.history;
-    const minYear = pts[0].year;
-    const maxYear = pts[pts.length - 1].year;
+    const pts = residentsSnapshot.sparklinePoints;
+    const minYear = pts[0][0];
+    const maxYear = pts[pts.length - 1][0];
     const maxVal = 185000;
     const w = 360;
     const h = 104;
     const padTop = 10;
     const padBottom = 8;
 
-    const coords = pts.map((p) => {
-      const x = ((p.year - minYear) / (maxYear - minYear)) * w;
-      const y = padTop + (1 - p.historicCentre / maxVal) * (h - padTop - padBottom);
-      return { x, y, year: p.year, value: p.historicCentre };
+    const coords = pts.map(([year, value]) => {
+      const x = ((year - minYear) / (maxYear - minYear)) * w;
+      const y = padTop + (1 - value / maxVal) * (h - padTop - padBottom);
+      return { x, y, year, value };
     });
 
     const line = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
@@ -370,7 +376,7 @@ export function LandingPage() {
     const peakPoint = coords.reduce((best, cur) => (cur.value > best.value ? cur : best), coords[0]);
     const lastPoint = coords[coords.length - 1];
     return { w, h, line, area, peakPoint, lastPoint };
-  }, []);
+  }, [residentsSnapshot.sparklinePoints]);
 
   // Calcoli reali del mini-simulatore marea
   const simFloodedPct = getFloodedGroundPercentage(simCm);
@@ -437,9 +443,20 @@ export function LandingPage() {
       {/* NAVBAR VETRO SCURO */}
       <header className="sticky top-0 z-40 border-b border-slate-300/[0.08] bg-[#050b13]/75 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+          <Link
+            href="/"
+            title="VOD – Venice Open Data Home"
+            className="flex items-center gap-2.5 group shrink-0"
+          >
             <div className="w-9 h-9 rounded-xl bg-[#051126] ring-1 ring-cyan-400/30 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.22)] group-hover:scale-105 transition-transform overflow-hidden">
-              <Image src="/logo-mark.png" alt="" aria-hidden width={36} height={36} priority className="w-full h-full object-cover" />
+              <Image
+                src="/logo-mark.png"
+                alt="VOD – Venice Open Data"
+                width={36}
+                height={36}
+                priority
+                className="w-full h-full object-cover"
+              />
             </div>
             <div className="leading-tight">
               <span className="font-bold text-sm sm:text-base tracking-tight text-white block">VOD</span>
@@ -449,17 +466,18 @@ export function LandingPage() {
 
           <nav aria-label="Navigazione principale" className="hidden lg:flex items-center gap-1 text-xs font-mono text-slate-300">
             {[
-              { href: '/map', label: l('navMap') },
-              { href: '/features', label: l('navFeatures') },
-              { href: '/residenti', label: l('navResidents') },
-              { href: tideGuideHref, label: l('navTide') },
-              { href: '/metrics', label: l('navMetrics') },
-              { href: '/sources', label: l('navSources') },
-              { href: '/mcp', label: l('navMcp') },
+              { href: '/map', label: l('navMap'), title: l('heroCtaMap') },
+              { href: '/features', label: l('navFeatures'), title: l('closingCtaFeatures') },
+              { href: '/residenti', label: l('navResidents'), title: l('heroCtaResidents') },
+              { href: tideGuideHref, label: l('navTide'), title: l('tideGuideLink') },
+              { href: '/metrics', label: l('navMetrics'), title: l('metricsCardCta') },
+              { href: '/sources', label: l('navSources'), title: l('trust1Link') },
+              { href: '/mcp', label: l('navMcp'), title: l('mcpDocsCta') },
             ].map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
+                title={item.title}
                 className="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06] transition-colors"
               >
                 {item.label}
@@ -472,7 +490,7 @@ export function LandingPage() {
               type="button"
               onClick={toggleLanguage}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-mono font-semibold text-slate-200 bg-white/[0.05] hover:bg-white/[0.10] border border-slate-300/[0.10] transition-colors cursor-pointer"
-              title={t('ui.layersPage.switchLanguage')}
+              title={bundle.switchLanguage}
             >
               <Globe className="w-3.5 h-3.5 text-cyan-400" aria-hidden />
               <span>{language.toUpperCase()}</span>
@@ -480,6 +498,7 @@ export function LandingPage() {
 
             <Link
               href="/map"
+              title={l('heroCtaMap')}
               className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-[#04101a] bg-gradient-to-r from-cyan-300 via-sky-300 to-teal-300 hover:brightness-110 shadow-[0_0_28px_rgba(56,189,248,0.32)] transition-all active:scale-[0.98]"
             >
               <span>{l('navOpenMap')}</span>
@@ -531,6 +550,7 @@ export function LandingPage() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto mb-14">
                 <Link
                   href="/map"
+                  title={l('heroCtaMap')}
                   className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl text-sm sm:text-base font-bold text-[#04101a] bg-gradient-to-r from-cyan-300 via-sky-300 to-teal-300 hover:brightness-110 shadow-[0_12px_40px_-8px_rgba(56,189,248,0.55)] transition-all active:scale-[0.99]"
                 >
                   <Compass className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden />
@@ -540,6 +560,7 @@ export function LandingPage() {
 
                 <Link
                   href="/residenti"
+                  title={l('resCardCta')}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold text-slate-100 bg-[#0b1829]/80 hover:bg-[#102238] border border-slate-300/[0.14] hover:border-cyan-400/35 backdrop-blur-md transition-all"
                 >
                   <Users className="w-4 h-4 text-cyan-300" aria-hidden />
@@ -552,6 +573,7 @@ export function LandingPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-5xl mx-auto">
               <Link
                 href={tideGuideHref}
+                title={`${l('statTideLabel')} – ${l('tideGuideLink')}`}
                 className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/75 hover:border-cyan-400/35 backdrop-blur-xl px-4 py-3.5 transition-all flex flex-col gap-1"
               >
                 <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
@@ -572,6 +594,7 @@ export function LandingPage() {
 
               <Link
                 href="/residenti"
+                title={`${l('statResidentsLabel')} – ${l('resCardCta')}`}
                 className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/75 hover:border-amber-400/35 backdrop-blur-xl px-4 py-3.5 transition-all flex flex-col gap-1"
               >
                 <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
@@ -579,7 +602,8 @@ export function LandingPage() {
                   <Users className="w-3.5 h-3.5 text-amber-300" aria-hidden />
                 </div>
                 <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">
-                  <AnimatedMetricNumber target={liveResidentsTarget} prefix={isEstimate ? '~' : ''} locale={locale} />
+                  {isEstimate ? '~' : ''}
+                  {liveResidentsTarget.toLocaleString(locale)}
                 </div>
                 <span className="text-[11px] font-mono text-slate-400/90 group-hover:text-amber-300 transition-colors">
                   {l('statResidentsSub')}
@@ -588,13 +612,14 @@ export function LandingPage() {
 
               <Link
                 href="/layers"
+                title={`${l('statLayersLabel')} – ${l('metricsLayersLink')}`}
                 className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/75 hover:border-teal-400/35 backdrop-blur-xl px-4 py-3.5 transition-all flex flex-col gap-1"
               >
                 <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
                   <span>{l('statLayersLabel')}</span>
                   <Layers className="w-3.5 h-3.5 text-teal-300" aria-hidden />
                 </div>
-                <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">{LAYER_COUNT}</div>
+                <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">{layerCount}</div>
                 <span className="text-[11px] font-mono text-slate-400/90 group-hover:text-teal-300 transition-colors">
                   {l('statLayersSub')}
                 </span>
@@ -602,13 +627,14 @@ export function LandingPage() {
 
               <Link
                 href="/mcp"
+                title={`${l('statDatasetsLabel')} – ${l('mcpDocsCta')}`}
                 className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/75 hover:border-sky-400/35 backdrop-blur-xl px-4 py-3.5 transition-all flex flex-col gap-1"
               >
                 <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
                   <span>{l('statDatasetsLabel')}</span>
                   <Bot className="w-3.5 h-3.5 text-sky-300" aria-hidden />
                 </div>
-                <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">{DATASET_COUNT}</div>
+                <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">{datasetCount}</div>
                 <span className="text-[11px] font-mono text-slate-400/90 group-hover:text-sky-300 transition-colors">
                   {l('statDatasetsSub')}
                 </span>
@@ -630,7 +656,7 @@ export function LandingPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
             {/* CARD 1 (7 col): MAPPA INTERATTIVA LIVE CON TELA OSM REALE */}
-            <BentoCard accent="cyan" className="lg:col-span-7 p-6 sm:p-7" delayMs={0}>
+            <BentoCard accent="cyan" className="lg:col-span-7 p-6 sm:p-7">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-400/25">
                   <MapIcon className="w-3.5 h-3.5" aria-hidden />
@@ -643,7 +669,7 @@ export function LandingPage() {
               </div>
 
               <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2">
-                {l('mapCardTitle', { n: LAYER_COUNT })}
+                {l('mapCardTitle', { n: layerCount })}
               </h3>
               <p className="text-xs sm:text-sm text-slate-300/85 leading-relaxed mb-5 max-w-xl">
                 {l('mapCardDesc')}
@@ -658,6 +684,7 @@ export function LandingPage() {
                 </div>
                 <Link
                   href="/map"
+                  title={l('mapCardCta')}
                   aria-label={l('mapCardCta')}
                   className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 border border-cyan-400/35 backdrop-blur-md text-xs font-mono font-semibold transition-all"
                 >
@@ -677,6 +704,7 @@ export function LandingPage() {
                   <Link
                     key={preset.href}
                     href={preset.href}
+                    title={`${l('mapCardBadge')}: ${preset.label}`}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono text-slate-200 bg-white/[0.04] hover:bg-cyan-500/15 hover:text-cyan-200 border border-slate-300/[0.10] hover:border-cyan-400/35 transition-all"
                   >
                     <span>{preset.label}</span>
@@ -687,7 +715,7 @@ export function LandingPage() {
             </BentoCard>
 
             {/* CARD 2 (5 col): CONTATORE RESIDENTI 1871–2026 + SPARKLINE REALE */}
-            <BentoCard accent="amber" className="lg:col-span-5 p-6 sm:p-7" delayMs={80}>
+            <BentoCard accent="amber" className="lg:col-span-5 p-6 sm:p-7">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-amber-300 bg-amber-500/10 border border-amber-400/25">
                   <Users className="w-3.5 h-3.5" aria-hidden />
@@ -708,7 +736,8 @@ export function LandingPage() {
                   )}
                 </div>
                 <div className="text-4xl sm:text-5xl font-bold font-mono tabular-nums tracking-tight text-amber-300 drop-shadow-[0_0_24px_rgba(245,158,11,0.32)]">
-                  <AnimatedMetricNumber target={liveResidentsTarget} prefix={isEstimate ? '~' : ''} locale={locale} />
+                  {isEstimate ? '~' : ''}
+                  {liveResidentsTarget.toLocaleString(locale)}
                 </div>
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-400">
                   <span>
@@ -720,7 +749,7 @@ export function LandingPage() {
                   <span className="text-rose-300/90">
                     {l('resCardPeakTag', {
                       pct: peakPct,
-                      peak: RESIDENTS_HISTORY.peak.historicCentre.toLocaleString(locale),
+                      peak: residentsSnapshot.peakCount.toLocaleString(locale),
                     })}
                   </span>
                 </div>
@@ -777,7 +806,7 @@ export function LandingPage() {
                   <div className="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
                     <span>1871</span>
                     <span>1951</span>
-                    <span>{RESIDENTS_HISTORY.latest.year}</span>
+                    <span>{residentsSnapshot.latestYear}</span>
                   </div>
                 </div>
               </div>
@@ -785,6 +814,7 @@ export function LandingPage() {
               <div className="mt-auto pt-1">
                 <Link
                   href="/residenti"
+                  title={l('resCardCta')}
                   className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors"
                 >
                   <span>{l('resCardCta')}</span>
@@ -794,7 +824,7 @@ export function LandingPage() {
             </BentoCard>
 
             {/* CARD 3 (5 col): MAREA LIVE + MINI SIMULATORE ACQUA ALTA INTERATTIVO */}
-            <BentoCard accent="teal" className="lg:col-span-5 p-6 sm:p-7" delayMs={60}>
+            <BentoCard accent="teal" className="lg:col-span-5 p-6 sm:p-7">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-teal-300 bg-teal-500/10 border border-teal-400/25">
                   <Waves className="w-3.5 h-3.5" aria-hidden />
@@ -812,7 +842,6 @@ export function LandingPage() {
 
               {/* Mini-simulatore interattivo con onda dinamica */}
               <div className="relative rounded-2xl border border-teal-400/20 bg-[#050d17] p-4 overflow-hidden mb-5">
-                {/* Livello d'acqua animato proporzionale allo slider */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 bottom-0 transition-all duration-300 ease-out"
@@ -880,6 +909,7 @@ export function LandingPage() {
               <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
                 <Link
                   href={`/map?open=tide&marea=${simCm}`}
+                  title={l('tideCardCta', { cm: simCm })}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#04101a] bg-teal-300 hover:bg-teal-200 transition-colors"
                 >
                   <span>{l('tideCardCta', { cm: simCm })}</span>
@@ -887,6 +917,7 @@ export function LandingPage() {
                 </Link>
                 <Link
                   href={tideGuideHref}
+                  title={l('tideGuideLink')}
                   className="text-xs font-mono text-slate-300 hover:text-teal-300 transition-colors"
                 >
                   {l('tideGuideLink')}
@@ -895,7 +926,7 @@ export function LandingPage() {
             </BentoCard>
 
             {/* CARD 4 (7 col): SERVER MCP & API PER AGENTI AI */}
-            <BentoCard accent="sky" className="lg:col-span-7 p-6 sm:p-7" delayMs={120}>
+            <BentoCard accent="sky" className="lg:col-span-7 p-6 sm:p-7">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-sky-300 bg-sky-500/10 border border-sky-400/25">
                   <Terminal className="w-3.5 h-3.5" aria-hidden />
@@ -906,7 +937,7 @@ export function LandingPage() {
 
               <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-white mb-2">{l('mcpCardTitle')}</h3>
               <p className="text-xs sm:text-sm text-slate-300/85 leading-relaxed mb-5 max-w-2xl">
-                {l('mcpCardDesc', { n: DATASET_COUNT })}
+                {l('mcpCardDesc', { n: datasetCount })}
               </p>
 
               {/* Terminale interattivo con 3 esempi reali */}
@@ -961,6 +992,7 @@ export function LandingPage() {
               <div className="mt-auto flex flex-wrap items-center gap-4">
                 <Link
                   href="/mcp"
+                  title={l('mcpDocsCta')}
                   className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-sky-300 hover:text-sky-200 transition-colors"
                 >
                   <span>{l('mcpDocsCta')}</span>
@@ -968,6 +1000,7 @@ export function LandingPage() {
                 </Link>
                 <a
                   href="/llms.txt"
+                  title="llms.txt – VOD Venice Open Data"
                   className="inline-flex items-center gap-1 text-xs font-mono text-slate-400 hover:text-slate-200 transition-colors"
                 >
                   <span>{l('mcpLlmsCta')}</span>
@@ -977,7 +1010,7 @@ export function LandingPage() {
             </BentoCard>
 
             {/* CARD 5 (6 col): METRICHE, TURISMO & AMBIENTE */}
-            <BentoCard accent="cyan" className="lg:col-span-6 p-6 sm:p-7" delayMs={80}>
+            <BentoCard accent="cyan" className="lg:col-span-6 p-6 sm:p-7">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-400/25">
                   <BarChart3 className="w-3.5 h-3.5" aria-hidden />
@@ -999,6 +1032,7 @@ export function LandingPage() {
                   <Link
                     key={pill.label}
                     href={pill.href}
+                    title={pill.label}
                     className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-cyan-500/10 border border-slate-300/[0.09] hover:border-cyan-400/30 text-xs text-slate-200 transition-all"
                   >
                     <span className="truncate">{pill.label}</span>
@@ -1010,6 +1044,7 @@ export function LandingPage() {
               <div className="mt-auto flex flex-wrap items-center gap-4">
                 <Link
                   href="/metrics"
+                  title={l('metricsCardCta')}
                   className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-cyan-300 hover:text-cyan-200 transition-colors"
                 >
                   <span>{l('metricsCardCta')}</span>
@@ -1017,6 +1052,7 @@ export function LandingPage() {
                 </Link>
                 <Link
                   href="/layers"
+                  title={l('metricsLayersLink')}
                   className="text-xs font-mono text-slate-400 hover:text-slate-200 transition-colors"
                 >
                   {l('metricsLayersLink')}
@@ -1025,7 +1061,7 @@ export function LandingPage() {
             </BentoCard>
 
             {/* CARD 6 (6 col): GUIDE PRATICHE & COME ARRIVARE */}
-            <BentoCard accent="teal" className="lg:col-span-6 p-6 sm:p-7" delayMs={140}>
+            <BentoCard accent="teal" className="lg:col-span-6 p-6 sm:p-7">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono text-teal-300 bg-teal-500/10 border border-teal-400/25">
                   <Route className="w-3.5 h-3.5" aria-hidden />
@@ -1042,6 +1078,7 @@ export function LandingPage() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      title={item.label}
                       className="flex items-center justify-between gap-3 py-2.5 text-xs sm:text-sm text-slate-200 hover:text-teal-300 transition-colors group"
                     >
                       <span>{item.label}</span>
@@ -1057,6 +1094,7 @@ export function LandingPage() {
               <div className="mt-auto">
                 <Link
                   href={guidesHubHref}
+                  title={l('guidesCardCta')}
                   className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-teal-300 hover:text-teal-200 transition-colors"
                 >
                   <span>{l('guidesCardCta')}</span>
@@ -1084,6 +1122,7 @@ export function LandingPage() {
 
               <Link
                 href="/features"
+                title={l('featuresViewAll', { n: FEATURE_COUNT })}
                 className="inline-flex items-center gap-2 self-start lg:self-end px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-cyan-200 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/25 hover:border-cyan-400/45 transition-all shrink-0"
               >
                 <span>{l('featuresViewAll', { n: FEATURE_COUNT })}</span>
@@ -1129,7 +1168,7 @@ export function LandingPage() {
                         : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.07] border-slate-300/[0.09]'
                     }`}
                   >
-                    <span>{t(`ui.featuresPage.group_${group.id}`)}</span>
+                    <span>{fp(`group_${group.id}`)}</span>
                     <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-white/[0.07] text-slate-300 tabular-nums">
                       {group.features.length}
                     </span>
@@ -1146,6 +1185,7 @@ export function LandingPage() {
                   feat.href.startsWith('/api') || feat.href.startsWith('/downloads') || feat.href.endsWith('.txt');
                 const isMapAction = feat.href.startsWith('/map');
                 const actionLabel = isMapAction ? l('featuresTryCta') : l('featuresOpenCta');
+                const featTitle = fp(`${feat.id}_title`);
 
                 return (
                   <article
@@ -1158,23 +1198,22 @@ export function LandingPage() {
                       </div>
                       {featureTab === 'featured' && (
                         <span className="px-2 py-0.5 rounded-md text-[10px] font-mono text-slate-300 bg-white/[0.05] border border-slate-300/[0.09]">
-                          {t(`ui.featuresPage.group_${feat.groupId}`)}
+                          {fp(`group_${feat.groupId}`)}
                         </span>
                       )}
                     </div>
 
-                    <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
-                      {t(`ui.featuresPage.${feat.id}_title`)}
-                    </h3>
+                    <h3 className="text-sm sm:text-base font-bold text-white leading-snug">{featTitle}</h3>
 
                     <p className="text-xs sm:text-sm text-slate-300/80 leading-relaxed line-clamp-3 flex-1">
-                      {t(`ui.featuresPage.${feat.id}_desc`)}
+                      {fp(`${feat.id}_desc`)}
                     </p>
 
                     <div className="pt-1 flex items-center justify-between gap-3 flex-wrap">
                       {external ? (
                         <a
                           href={feat.href}
+                          title={`${actionLabel}: ${featTitle}`}
                           className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-cyan-300 hover:text-cyan-200 transition-colors"
                         >
                           <span>{actionLabel}</span>
@@ -1183,6 +1222,7 @@ export function LandingPage() {
                       ) : (
                         <Link
                           href={feat.href}
+                          title={`${actionLabel}: ${featTitle}`}
                           className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-cyan-300 hover:text-cyan-200 transition-colors"
                         >
                           <span>{actionLabel}</span>
@@ -1193,6 +1233,7 @@ export function LandingPage() {
                       {feat.more && (
                         <Link
                           href={feat.more}
+                          title={`${l('featuresMoreCta')}: ${featTitle}`}
                           className="text-[11px] font-mono text-slate-400 hover:text-slate-200 transition-colors"
                         >
                           {l('featuresMoreCta')}
@@ -1233,7 +1274,7 @@ export function LandingPage() {
                   title: l('trust2Title'),
                   desc: l('trust2Desc'),
                   href: '/layers',
-                  cta: l('trust2Link', { n: LAYER_COUNT }),
+                  cta: l('trust2Link', { n: layerCount }),
                 },
                 {
                   icon: ShieldCheck,
@@ -1257,6 +1298,7 @@ export function LandingPage() {
                     <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">{pillar.desc}</p>
                     <Link
                       href={pillar.href}
+                      title={`${pillar.cta} – ${pillar.title}`}
                       className="mt-auto pt-2 inline-flex items-center gap-1.5 text-xs font-mono text-cyan-300 hover:text-cyan-200 transition-colors"
                     >
                       <span>{pillar.cta}</span>
@@ -1289,6 +1331,7 @@ export function LandingPage() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
                 <Link
                   href="/map"
+                  title={l('closingCtaMap')}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-sm sm:text-base font-bold text-[#04101a] bg-gradient-to-r from-cyan-300 via-sky-300 to-teal-300 hover:brightness-110 shadow-[0_12px_40px_-8px_rgba(56,189,248,0.5)] transition-all"
                 >
                   <span>{l('closingCtaMap')}</span>
@@ -1296,6 +1339,7 @@ export function LandingPage() {
                 </Link>
                 <Link
                   href="/features"
+                  title={l('closingCtaFeatures')}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-semibold text-slate-100 bg-white/[0.05] hover:bg-white/[0.10] border border-slate-300/[0.14] transition-all"
                 >
                   <span>{l('closingCtaFeatures')}</span>
@@ -1311,9 +1355,15 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-slate-300/[0.08]">
             <div className="md:col-span-5 flex flex-col gap-3">
-              <Link href="/" className="flex items-center gap-2.5 w-max">
+              <Link href="/" title="VOD – Venice Open Data Home" className="flex items-center gap-2.5 w-max">
                 <div className="w-8 h-8 rounded-xl bg-[#051126] ring-1 ring-cyan-400/25 flex items-center justify-center overflow-hidden">
-                  <Image src="/logo-mark.png" alt="" aria-hidden width={32} height={32} className="w-full h-full object-cover" />
+                  <Image
+                    src="/logo-mark.png"
+                    alt="VOD – Venice Open Data"
+                    width={32}
+                    height={32}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <span className="font-bold text-base tracking-tight text-white">VOD – Venice Open Data</span>
               </Link>
@@ -1325,16 +1375,16 @@ export function LandingPage() {
               <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">
                 {l('footerColExplore')}
               </span>
-              <Link href="/map" className="text-slate-300 hover:text-cyan-300 transition-colors">
+              <Link href="/map" title={l('footerLinkMap')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkMap')}
               </Link>
-              <Link href="/residenti" className="text-slate-300 hover:text-cyan-300 transition-colors">
+              <Link href="/residenti" title={l('footerLinkResidents')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkResidents')}
               </Link>
-              <Link href="/metrics" className="text-slate-300 hover:text-cyan-300 transition-colors">
+              <Link href="/metrics" title={l('footerLinkMetrics')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkMetrics')}
               </Link>
-              <Link href="/features" className="text-slate-300 hover:text-cyan-300 transition-colors">
+              <Link href="/features" title={l('footerLinkFeatures')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkFeatures')}
               </Link>
             </div>
@@ -1343,16 +1393,16 @@ export function LandingPage() {
               <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">
                 {l('footerColGuides')}
               </span>
-              <Link href={guidesHubHref} className="text-slate-300 hover:text-cyan-300 transition-colors">
+              <Link href={guidesHubHref} title={l('footerLinkGuides')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkGuides')}
               </Link>
-              <Link href={tideGuideHref} className="text-slate-300 hover:text-cyan-300 transition-colors">
+              <Link href={tideGuideHref} title={l('footerLinkTide')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkTide')}
               </Link>
-              <Link href={vaporettiGuideHref} className="text-slate-300 hover:text-cyan-300 transition-colors">
+              <Link href={vaporettiGuideHref} title={l('footerLinkVaporetti')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkVaporetti')}
               </Link>
-              <Link href={gettingToHref} className="text-slate-300 hover:text-cyan-300 transition-colors">
+              <Link href={gettingToHref} title={l('footerLinkGettingTo')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkGettingTo')}
               </Link>
             </div>
@@ -1361,22 +1411,23 @@ export function LandingPage() {
               <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">
                 {l('footerColDev')}
               </span>
-              <Link href="/layers" className="text-slate-300 hover:text-cyan-300 transition-colors">
+              <Link href="/layers" title={l('footerLinkLayers')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkLayers')}
               </Link>
-              <Link href="/sources" className="text-slate-300 hover:text-cyan-300 transition-colors">
+              <Link href="/sources" title={l('footerLinkSources')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkSources')}
               </Link>
-              <Link href="/mcp" className="text-slate-300 hover:text-cyan-300 transition-colors">
+              <Link href="/mcp" title={l('footerLinkMcp')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkMcp')}
               </Link>
-              <Link href="/privacy" className="text-slate-300 hover:text-cyan-300 transition-colors">
+              <Link href="/privacy" title={l('footerLinkPrivacy')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkPrivacy')}
               </Link>
               <a
                 href={SOURCE_CODE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                title={`${l('footerLinkGithub')} – GitHub VOD`}
                 className="text-slate-300 hover:text-cyan-300 transition-colors"
               >
                 {l('footerLinkGithub')}
@@ -1385,12 +1436,12 @@ export function LandingPage() {
           </div>
 
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono text-slate-500">
-            <p>{t('ui.metricsPage.footer')}</p>
+            <p>{bundle.footerNotice}</p>
             <div className="flex items-center gap-4">
-              <a href="/llms.txt" className="hover:text-cyan-300 transition-colors">
+              <a href="/llms.txt" title="llms.txt – Indice AI VOD" className="hover:text-cyan-300 transition-colors">
                 llms.txt
               </a>
-              <a href="/sitemap.xml" className="hover:text-cyan-300 transition-colors">
+              <a href="/sitemap.xml" title="Sitemap XML di VOD – Venice Open Data" className="hover:text-cyan-300 transition-colors">
                 sitemap.xml
               </a>
             </div>

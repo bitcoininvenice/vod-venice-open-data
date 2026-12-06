@@ -7,6 +7,12 @@ export interface ResidentsYearPoint {
   estuary: number;
   mainland: number;
   municipality: number;
+  /** Presente solo sul punto dell'anno in corso (bilancio mensile ufficiale .ods, non consolidato al 31/12) */
+  partial?: boolean;
+  partialMonth?: number;
+  partialEndDate?: string;
+  q1?: number | null;
+  q2?: number | null;
 }
 
 export interface ResidentsSestiereSeries {
@@ -101,6 +107,34 @@ export const LATEST_MONTHLY_OFFICIAL: ResidentsMonthlyRecord | null =
   RESIDENTS_HISTORY.monthly.length > 0
     ? RESIDENTS_HISTORY.monthly[RESIDENTS_HISTORY.monthly.length - 1]
     : null;
+
+/**
+ * Estende la serie annuale consolidata con l'ultimo bilancio mensile ufficiale disponibile
+ * (es. 2026 al 31 ottobre) se appartiene a un anno successivo all'ultimo consolidato.
+ */
+export function withLatestMonthlyPoint(
+  history: ResidentsYearPoint[],
+  latestMonthly: ResidentsMonthlyRecord | null,
+): ResidentsYearPoint[] {
+  if (!latestMonthly) return history;
+  const lastYear = history[history.length - 1]?.year ?? 0;
+  if (latestMonthly.year <= lastYear) return history;
+  return [
+    ...history,
+    {
+      year: latestMonthly.year,
+      historicCentre: latestMonthly.historicCentre,
+      estuary: latestMonthly.estuary,
+      mainland: latestMonthly.mainland,
+      municipality: latestMonthly.municipality,
+      partial: true,
+      partialMonth: latestMonthly.month,
+      partialEndDate: latestMonthly.endDate,
+      q1: latestMonthly.q1,
+      q2: latestMonthly.q2,
+    },
+  ];
+}
 
 export type HistoryRange = 'all' | 'since1951' | 'since2001';
 export type ResidentsMapScope = 'centre' | 'lagoon';

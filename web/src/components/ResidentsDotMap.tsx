@@ -10,6 +10,7 @@ import {
   type ResidentsSestiereSeries,
   type ResidentsYearPoint,
 } from '@/lib/residentsHistory';
+import { formatIsoDateShort, formatYearMonth } from '@/lib/anprResidents';
 
 export interface ResidentsMapViewData {
   width: number;
@@ -314,6 +315,11 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
 
   const activePoint = history[selectedHistoryIdx] ?? RESIDENTS_HISTORY.latest;
   const activeYear = activePoint.year;
+  const isPartialYear = Boolean(activePoint.partial);
+  const partialSubtitle =
+    isPartialYear && activePoint.partialMonth
+      ? formatYearMonth(activeYear, activePoint.partialMonth, locale)
+      : null;
   const localityIdx = localityYears.indexOf(activeYear);
   const hasDetailedZones = localityIdx >= 0;
   const unit100 = payload?.residentsPerPerson ?? 100;
@@ -358,6 +364,60 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
           };
         });
       }
+
+      // Anno in corso parziale (es. 2026 al 31/10): vincoliamo gli omini ai due totali ufficiali Q1 e Q2
+      if (isPartialYear) {
+        const hasQuarters = activePoint.q1 != null && activePoint.q2 != null;
+        if (hasQuarters) {
+          const byQuarter = (q: number) => sestieri.filter((s) => s.quarter === q);
+          const allocMap = new Map<string, number>();
+          for (const [q, qTarget] of [
+            [1, activePoint.q1!],
+            [2, activePoint.q2!],
+          ] as [number, number][]) {
+            const list = byQuarter(q);
+            const base = list.reduce((sum, s) => sum + (s.latest || 0), 0) || 1;
+            let alloc = 0;
+            list.forEach((s, idx) => {
+              const pop =
+                idx === list.length - 1
+                  ? Math.max(0, qTarget - alloc)
+                  : Math.round(qTarget * ((s.latest || 0) / base));
+              alloc += pop;
+              allocMap.set(s.id, pop);
+            });
+          }
+          return sestieri.map((s) => {
+            const pop = allocMap.get(s.id) ?? 0;
+            return {
+              id: s.id,
+              name: s.name,
+              residents: pop,
+              count10: Math.max(0, Math.round(pop / UNIT_DOTS)),
+              count100: Math.max(0, Math.round(pop / unit100)),
+              color: UNIFIED_CENTRE_COLOR,
+            };
+          });
+        }
+        const baseLatest = sestieri.reduce((sum, s) => sum + (s.latest || 0), 0) || 1;
+        let allocated = 0;
+        return sestieri.map((s, idx) => {
+          const pop =
+            idx === sestieri.length - 1
+              ? Math.max(0, activePoint.historicCentre - allocated)
+              : Math.round(activePoint.historicCentre * ((s.latest || 0) / baseLatest));
+          allocated += pop;
+          return {
+            id: s.id,
+            name: s.name,
+            residents: pop,
+            count10: Math.max(0, Math.round(pop / UNIT_DOTS)),
+            count100: Math.max(0, Math.round(pop / unit100)),
+            color: UNIFIED_CENTRE_COLOR,
+          };
+        });
+      }
+
       const base2001 = sestieri.reduce((sum, s) => sum + (s.series[0] || 0), 0) || 1;
       let allocated = 0;
       return sestieri.map((s, idx) => {
@@ -401,10 +461,11 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
         });
       }
     } else {
-      const base2001Est = estuaryIslands.reduce((sum, isl) => sum + (isl.series[0] || 0), 0) || 1;
+      const weightOf = (isl: ResidentsSestiereSeries) => (isPartialYear ? isl.latest || 0 : isl.series[0] || 0);
+      const baseEst = estuaryIslands.reduce((sum, isl) => sum + weightOf(isl), 0) || 1;
       let allocated = 0;
       estuaryIslands.forEach((isl, idx) => {
-        const share = (isl.series[0] || 0) / base2001Est;
+        const share = weightOf(isl) / baseEst;
         const pop =
           idx === estuaryIslands.length - 1
             ? Math.max(0, activePoint.estuary - allocated)
@@ -421,7 +482,7 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
       });
     }
     return plans;
-  }, [scope, hasDetailedZones, localityIdx, sestieri, estuaryIslands, activePoint, unit100, zoneCentreLabel]);
+  }, [scope, hasDetailedZones, isPartialYear, localityIdx, sestieri, estuaryIslands, activePoint, unit100, zoneCentreLabel]);
 
   const prevYearPoint = selectedHistoryIdx > 0 ? history[selectedHistoryIdx - 1] : null;
   const flowDelta = useMemo(() => {
@@ -767,7 +828,7 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
         ctx.fillText(labelText, lx, ly);
       }
 
-      // Anno in grande nell'angolo in alto a destra
+      // Anno in grande nell'angolo in alto a destra (+ mese per anno parziale in corso)
       const yearFontPx = Math.round(30 * Math.max(0.75, Math.min(1.05, W / 760)));
       ctx.globalAlpha = 0.94;
       ctx.textAlign = 'right';
@@ -779,6 +840,16 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
       ctx.fillStyle = inkColor;
       ctx.fillText(String(activeYear), W - 12, 10);
 
+      if (partialSubtitle) {
+        const subFontPx = Math.round(11 * Math.max(0.85, Math.min(1.05, W / 760)));
+        ctx.font = `600 ${subFontPx}px "DM Mono", ui-monospace, monospace`;
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = groundColor;
+        ctx.strokeText(partialSubtitle, W - 12, 12 + yearFontPx + 2);
+        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+        ctx.fillText(partialSubtitle, W - 12, 12 + yearFontPx + 2);
+      }
+
       if (motionEnabled || activeTravelers > 0) {
         rafId = window.requestAnimationFrame(drawFrame);
       }
@@ -788,7 +859,7 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [viewData, scope, zonePlans, selectedZoneId, hasDetailedZones, theme, motionEnabled, activeYear, densityMode, zoom, panX, panY, boxSize]);
+  }, [viewData, scope, zonePlans, selectedZoneId, hasDetailedZones, theme, motionEnabled, activeYear, partialSubtitle, densityMode, zoom, panX, panY, boxSize]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (zoom <= 1) {
@@ -945,10 +1016,38 @@ export const ResidentsDotMap: React.FC<ResidentsDotMapProps> = ({
         </div>
       </div>
 
-      {/* Avviso trasparente anni 1871-2000 */}
+      {/* Avviso trasparente: anno parziale 2026 o anni 1871–2000 senza dettaglio per singolo sestiere */}
       {!hasDetailedZones && (
-        <div className="px-3 py-2 rounded-lg bg-[var(--ground)]/60 border border-[var(--rule)] text-[11px] font-mono text-[var(--ink-3)]">
-          {r('mapPre2001Note', { year: activeYear })}
+        <div
+          className={`px-3 py-2 rounded-lg text-[11px] font-mono leading-relaxed border ${
+            isPartialYear
+              ? 'bg-amber-500/10 border-amber-500/30 text-[var(--ink-2)]'
+              : 'bg-[var(--ground)]/60 border-[var(--rule)] text-[var(--ink-3)]'
+          }`}
+        >
+          {isPartialYear
+            ? activePoint.q1 != null && activePoint.q2 != null
+              ? r('mapPartialYearNote', {
+                  year: activeYear,
+                  date: activePoint.partialEndDate
+                    ? formatIsoDateShort(activePoint.partialEndDate, locale)
+                    : partialSubtitle ?? String(activeYear),
+                  centre: activePoint.historicCentre.toLocaleString(locale),
+                  q1: activePoint.q1.toLocaleString(locale),
+                  q2: activePoint.q2.toLocaleString(locale),
+                  estuary: activePoint.estuary.toLocaleString(locale),
+                  refYear: RESIDENTS_HISTORY.referenceYear,
+                })
+              : r('mapPartialYearNoteSimple', {
+                  year: activeYear,
+                  date: activePoint.partialEndDate
+                    ? formatIsoDateShort(activePoint.partialEndDate, locale)
+                    : partialSubtitle ?? String(activeYear),
+                  centre: activePoint.historicCentre.toLocaleString(locale),
+                  estuary: activePoint.estuary.toLocaleString(locale),
+                  refYear: RESIDENTS_HISTORY.referenceYear,
+                })
+            : r('mapPre2001Note', { year: activeYear })}
         </div>
       )}
 

@@ -119,13 +119,18 @@ interface VeniceLagoonCanvasProps {
   className?: string;
 }
 
+// Limite a ~24 fps per non impegnare il main thread durante scroll e caricamento iniziale
+const FRAME_INTERVAL_MS = 42;
+
 /**
  * Tela cartografica animata con le 121 isole reali di Venezia (OpenStreetMap, da /data/residenti-map.json)
  * e le tracce luminose di vaporetti e linee lagunari.
+ * Progettata per zero forced reflow (dimensioni lette solo via ResizeObserver) e avvio differito a browser libero.
  */
 export const VeniceLagoonCanvas: React.FC<VeniceLagoonCanvasProps> = ({ variant, className = '' }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({ x: 0.5, y: 0.5, active: false });
+  const rectRef = useRef<{ left: number; top: number; width: number; height: number } | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -137,6 +142,7 @@ export const VeniceLagoonCanvas: React.FC<VeniceLagoonCanvasProps> = ({ variant,
     let rafId = 0;
     let visible = true;
     let geometry: CentreGeometry | null = null;
+    let lastDrawMs = 0;
 
     const prefersReduced =
       typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -145,31 +151,14 @@ export const VeniceLagoonCanvas: React.FC<VeniceLagoonCanvasProps> = ({ variant,
     let height = 0;
     let dpr = 1;
 
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
+    const applySize = (w: number, h: number) => {
+      if (w <= 0 || h <= 0) return;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width;
-      height = rect.height;
+      width = w;
+      height = h;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
     };
-
-    resize();
-
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
-    ro?.observe(canvas);
-
-    const io =
-      typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            (entries) => {
-              visible = entries[0]?.isIntersecting ?? true;
-            },
-            { threshold: 0.02 }
-          )
-        : null;
-    io?.observe(canvas);
 
     const drawFrame = (nowMs: number) => {
       if (!width || !height) return;
@@ -195,7 +184,10 @@ export const VeniceLagoonCanvas: React.FC<VeniceLagoonCanvasProps> = ({ variant,
         const padY = variant === 'hero' ? 0.06 : 0.08;
         const availW = width * (1 - padX * 2);
         const availH = height * (1 - padY * 2);
-        const scale = variant === 'hero' ? Math.max(availW / gw, availH / gh) * 0.92 : Math.min(availW / gw, availH / gh);
+        const scale =
+          variant === 'hero'
+            ? Math.max(availW / gw, availH / gh) * 0.92
+            : Math.min(availW / gw, availH / gh);
 
         // Lieve parallasse sul puntatore in modalità card
         const shiftX = variant === 'card' && pointerRef.current.active ? (pointerRef.current.x - 0.5) * -10 : 0;
@@ -245,10 +237,7 @@ export const VeniceLagoonCanvas: React.FC<VeniceLagoonCanvasProps> = ({ variant,
             if (idx === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           });
-          ctx.strokeStyle =
-            variant === 'hero'
-              ? `${route.color}26`
-              : `${route.color}55`;
+          ctx.strokeStyle = variant === 'hero' ? `${route.color}26` : `${route.color}55`;
           ctx.lineWidth = variant === 'hero' ? 1.4 : 1.8;
           ctx.setLineDash([5, 6]);
           ctx.lineDashOffset = -t * 16;
@@ -264,7 +253,6 @@ export const VeniceLagoonCanvas: React.FC<VeniceLagoonCanvasProps> = ({ variant,
             const stx = ox + tx * scale;
             const sty = oy + ty * scale;
 
-            // Scia luminosa
             const trail = ctx.createLinearGradient(stx, sty, sx, sy);
             trail.addColorStop(0, 'rgba(5, 11, 19, 0)');
             trail.addColorStop(1, route.glow);
@@ -276,18 +264,14 @@ export const VeniceLagoonCanvas: React.FC<VeniceLagoonCanvasProps> = ({ variant,
             ctx.lineCap = 'round';
             ctx.stroke();
 
-            // Testa del mezzo
             ctx.beginPath();
             ctx.arc(sx, sy, variant === 'hero' ? 2.4 : 3.1, 0, Math.PI * 2);
             ctx.fillStyle = '#f8fafc';
-            ctx.shadowColor = route.color;
-            ctx.shadowBlur = variant === 'hero' ? 10 : 12;
             ctx.fill();
-            ctx.shadowBlur = 0;
           }
         }
 
-        // Pontili principali con pulsazione morbida (solo in modalità card per leggibilità)
+        // Pontili principali con pulsazione morbida (solo in modalità card)
         if (variant === 'card') {
           ctx.font = '500 10px "DM Mono", ui-monospace, monospace';
           for (const lm of LANDMARKS) {
@@ -319,33 +303,84 @@ export const VeniceLagoonCanvas: React.FC<VeniceLagoonCanvasProps> = ({ variant,
 
     const tick = (now: number) => {
       if (cancelled) return;
-      if (visible) drawFrame(now);
+      if (visible && document.visibilityState === 'visible' && now - lastDrawMs >= FRAME_INTERVAL_MS) {
+        lastDrawMs = now;
+        drawFrame(now);
+      }
       if (!prefersReduced) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    loadVeniceGeometry().then((geom) => {
+    // Usa ResizeObserver.contentRect invece di getBoundingClientRect() -> ZERO forced synchronous reflow
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver((entries) => {
+            const cr = entries[0]?.contentRect;
+            if (!cr) return;
+            applySize(cr.width, cr.height);
+            rectRef.current = null;
+            if (geometry) drawFrame(performance.now());
+          })
+        : null;
+    ro?.observe(canvas);
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              visible = entries[0]?.isIntersecting ?? true;
+            },
+            { threshold: 0.02 }
+          )
+        : null;
+    io?.observe(canvas);
+
+    // Differenzia il caricamento della geometria a dopo il primo paint per non occupare la catena critica
+    const startBoot = () => {
       if (cancelled) return;
-      geometry = geom;
-      drawFrame(performance.now());
-      if (!prefersReduced) {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    });
+      loadVeniceGeometry().then((geom) => {
+        if (cancelled) return;
+        geometry = geom;
+        if (width && height) drawFrame(performance.now());
+        if (!prefersReduced) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      });
+    };
+
+    let idleId = 0;
+    let timerId = 0;
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(startBoot, { timeout: 600 });
+    } else {
+      timerId = globalThis.setTimeout(startBoot, 350) as unknown as number;
+    }
 
     return () => {
       cancelled = true;
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (idleId && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId) {
+        globalThis.clearTimeout(timerId);
+      }
       ro?.disconnect();
       io?.disconnect();
     };
   }, [variant]);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const handlePointerEnter = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (variant !== 'card') return;
     const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
+    rectRef.current = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (variant !== 'card') return;
+    const rect = rectRef.current;
+    if (!rect || rect.width <= 0 || rect.height <= 0) return;
     pointerRef.current = {
       x: (e.clientX - rect.left) / rect.width,
       y: (e.clientY - rect.top) / rect.height,
@@ -355,11 +390,13 @@ export const VeniceLagoonCanvas: React.FC<VeniceLagoonCanvasProps> = ({ variant,
 
   const handlePointerLeave = () => {
     pointerRef.current.active = false;
+    rectRef.current = null;
   };
 
   return (
     <canvas
       ref={canvasRef}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       aria-hidden="true"

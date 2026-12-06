@@ -59,9 +59,8 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2">
             <h1 className="text-base sm:text-lg font-bold tracking-tight text-[var(--ink)] group-hover:text-cyan-400 transition-colors whitespace-nowrap">
-              <span className="min-[400px]:hidden md:inline xl:hidden" aria-hidden>VOD</span>
-              <span className="hidden min-[400px]:inline md:hidden xl:inline">{t('header.title')}</span>
-              <span className="sr-only min-[400px]:hidden md:inline xl:hidden">{t('header.title')}</span>
+              <span className="min-[400px]:hidden md:inline xl:hidden" aria-hidden="true">VOD</span>
+              <span className="sr-only min-[400px]:not-sr-only md:sr-only xl:not-sr-only">{t('header.title')}</span>
               {/* Per lettori di schermo e motori di ricerca: cosa è la pagina, oltre al marchio */}
               <span className="sr-only"> – {t('header.seoTagline')}</span>
             </h1>
