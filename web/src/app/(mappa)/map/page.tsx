@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import InteractiveMapApp from '@/components/InteractiveMapApp';
-import { SITE_NAME, breadcrumbJsonLd, jsonLd, pageMetadata } from '@/lib/seo';
+import { SITE_NAME, jsonLd, pageMetadata, subpageGraphJsonLd } from '@/lib/seo';
 
 const MAP_TITLE = 'Mappa di Venezia: vaporetti live, marea e open data';
 const MAP_DESCRIPTION =
@@ -26,15 +26,12 @@ export const metadata: Metadata = {
 };
 
 export default function MapPage() {
-  const structuredData = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      breadcrumbJsonLd([
-        { name: 'Home', path: '/' },
-        { name: 'Mappa interattiva', path: '/map' },
-      ]),
-    ],
-  };
+  const structuredData = subpageGraphJsonLd({
+    path: '/map',
+    name: MAP_TITLE,
+    description: MAP_DESCRIPTION,
+    breadcrumbName: 'Mappa interattiva',
+  });
 
   return (
     <>

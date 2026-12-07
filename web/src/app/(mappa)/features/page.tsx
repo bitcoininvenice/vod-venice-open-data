@@ -61,8 +61,8 @@ export default function FeaturesPage() {
                           {f('open')} <ArrowRight className="w-3.5 h-3.5" aria-hidden />
                         </a>
                       ) : (
-                        <Link href={feat.href} className="flex items-center gap-1 text-xs font-semibold text-cyan-400 hover:underline">
-                          {feat.href.startsWith('/?') || feat.href === '/' ? f('try') : f('open')} <ArrowRight className="w-3.5 h-3.5" aria-hidden />
+                        <Link href={feat.href} title={f(`${feat.id}_title`)} className="flex items-center gap-1 text-xs font-semibold text-cyan-400 hover:underline">
+                          {feat.href.startsWith('/map') || feat.href.startsWith('/?') ? f('try') : f('open')} <ArrowRight className="w-3.5 h-3.5" aria-hidden />
                         </Link>
                       )}
                       {feat.more && (

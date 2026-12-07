@@ -6,15 +6,15 @@ import type { GuideLang, GuidePlace } from './places';
 
 const META: Record<GuidePageId, Record<GuideLang, { title: string; description: string }>> = {
   hub: {
-    it: { title: 'Come muoversi a Venezia: guide con dati aperti', description: 'Guide pratiche per muoversi a Venezia: marea e acqua alta in tempo reale, vaporetti ACTV con i ritardi, come arrivare a San Marco, Rialto, aeroporto e isole, FAQ e glossario.' },
-    en: { title: 'Getting around Venice: open-data guides', description: 'Practical guides to getting around Venice: live tide and high water, ACTV waterbuses with delays, how to reach St Mark\'s, Rialto, the airport and the islands, FAQ and glossary.' },
+    it: { title: 'Come muoversi a Venezia: guide con dati aperti', description: 'Guide pratiche su Venezia con dati aperti: marea e acqua alta live, vaporetti ACTV e ritardi, come arrivare a San Marco, Rialto, aeroporto, isole e FAQ.' },
+    en: { title: 'Getting around Venice: open-data guides', description: 'Practical Venice open-data guides: live tide and high water, ACTV waterbuses with delays, routes to St Mark\'s, Rialto, airport and islands, FAQ and glossary.' },
   },
   tide: {
     it: { title: 'Marea Venezia oggi: acqua alta in tempo reale e previsioni', description: 'Livello della marea a Venezia adesso (Punta della Salute), previsione dei prossimi massimi e minimi del Centro Maree, soglie dell\'acqua alta, sirene e MOSE.' },
     en: { title: 'Venice tide today: live high water (acqua alta) and forecast', description: 'Current Venice tide level at Punta della Salute, the City Tide Centre forecast of the next highs and lows, high-water thresholds, sirens and MOSE.' },
   },
   vaporetti: {
-    it: { title: 'Vaporetti ACTV in tempo reale: mappa, ritardi e linee', description: 'Mappa dei vaporetti di Venezia in tempo reale con i ritardi verificati, tutte le linee di navigazione ACTV con i capolinea, biglietti e percorsi verso i luoghi principali.' },
+    it: { title: 'Vaporetti ACTV in tempo reale: mappa, ritardi e linee', description: 'Mappa live dei vaporetti ACTV a Venezia con ritardi verificati, linee di navigazione, capolinea, tariffe biglietti e percorsi verso i luoghi principali.' },
     en: { title: 'Live Venice vaporetto map: ACTV waterbus tracker and lines', description: 'Live map of Venice waterbuses with checked delays, every ACTV waterbus line with its terminals, tickets and routes to the main places.' },
   },
   gettingTo: {
@@ -43,11 +43,17 @@ export function guideMetadata(id: GuidePageId, lang: GuideLang): Metadata {
 
 export function placeMetadata(place: GuidePlace, lang: GuideLang): Metadata {
   const name = place.name[lang];
-  const title = lang === 'it' ? `Come arrivare ${place.toIt}: vaporetto, bus e a piedi` : `How to get to ${name}: waterbus, bus and walking`;
+  const longTitle = lang === 'it' ? `Come arrivare ${place.toIt}: vaporetto, bus e a piedi` : `How to get to ${name}: waterbus, bus and walking`;
+  const title =
+    longTitle.length <= 54
+      ? longTitle
+      : lang === 'it'
+        ? `Come arrivare ${place.toIt}: mezzi e tempi`
+        : `How to get to ${name}: routes & times`;
   const description =
     lang === 'it'
-      ? `Come arrivare ${place.toIt} dalla stazione, da Piazzale Roma e dall'aeroporto: tempi, linee ACTV e Alilaguna e percorsi a piedi calcolati dall'orario ufficiale.`
-      : `How to get to ${name} from the station, Piazzale Roma and the airport: journey times, ACTV and Alilaguna lines and walking routes computed from the official timetable.`;
+      ? `Come arrivare ${place.toIt} da stazione, Piazzale Roma e aeroporto: tempi, linee ACTV e Alilaguna e percorsi a piedi dall'orario ufficiale.`
+      : `How to get to ${name} from the station, Piazzale Roma and airport: journey times, ACTV and Alilaguna lines and walking routes from official timetables.`;
   return shortSuffix(
     pageMetadata({
       path: placePath(lang, place.slug[lang]),

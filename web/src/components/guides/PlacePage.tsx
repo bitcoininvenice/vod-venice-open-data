@@ -27,7 +27,10 @@ const T = {
   it: {
     hub: 'Come arrivare',
     title: (p: GuidePlace) => `Come arrivare ${p.toIt}`,
-    h1: (p: GuidePlace) => `Come arrivare ${p.toIt} in vaporetto, autobus e a piedi`,
+    h1: (p: GuidePlace) =>
+      `Come arrivare ${p.toIt} in vaporetto, autobus e a piedi`.length <= 68
+        ? `Come arrivare ${p.toIt} in vaporetto, autobus e a piedi`
+        : `Come arrivare ${p.toIt}: vaporetto, bus e a piedi`,
     routes: 'Percorsi consigliati',
     routesLead: (d: string) => `Soluzioni calcolate dal planner di VOD sull'orario ufficiale per ${d} alle ${GUIDE_TIME}, senza ritardi né variazioni del servizio. Per un altro orario o un'altra partenza usa la mappa.`,
     from: 'Da',

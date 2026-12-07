@@ -7,6 +7,7 @@ import { ALL_LAYER_KEYS } from '@/lib/urlLayers';
 import { useTranslation } from '@/lib/i18n';
 import Image from 'next/image';
 import { SOURCE_CODE_URL } from '@/lib/site';
+import { SITE_UPDATED_DATE } from '@/lib/seo';
 
 /** Numero di layer della mappa: unica fonte per intestazioni, piè di pagina e pagina 404. */
 export const LAYER_COUNT = ALL_LAYER_KEYS.length;
@@ -65,11 +66,11 @@ export function SiteHeader({ page, subtitle, actions }: SiteHeaderProps) {
           </span> */}
         </div>
 
-        <nav className="flex items-center gap-2 flex-wrap">
+        <nav aria-label="Navigazione principale" className="flex items-center gap-2 flex-wrap">
           {items.map((it) => {
             const active = it.page === page;
             return (
-              <Link key={it.href} href={it.href} aria-current={active ? 'page' : undefined} className={active ? ACTIVE_CLS[it.tone] : NAV_CLS}>
+              <Link key={it.href} href={it.href} title={it.label} aria-current={active ? 'page' : undefined} className={active ? ACTIVE_CLS[it.tone] : NAV_CLS}>
                 {it.icon}
                 <span>{it.label}</span>
               </Link>
@@ -98,17 +99,34 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--rule)] bg-[var(--ground)] py-6 px-4 text-center text-xs text-[var(--ink-3)] font-mono">
       <div className="max-w-7xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-        <p>{t('ui.metricsPage.footer')}</p>
+        <p>
+          {t('ui.metricsPage.footer')}{' '}
+          <span className="opacity-75">
+            (<time dateTime={SITE_UPDATED_DATE}>{SITE_UPDATED_DATE}</time>)
+          </span>
+        </p>
         <div className="flex items-center gap-4 text-[11px] flex-wrap justify-center">
           {items.map((it) => (
-            <Link key={it.href} href={it.href} className="hover:text-cyan-400 transition-colors">
+            <Link key={it.href} href={it.href} title={it.label} className="hover:text-cyan-400 transition-colors">
               {it.label}
             </Link>
           ))}
-          <Link href="/privacy" className="hover:text-cyan-400 transition-colors">
+          <Link href="/#about" title={t('ui.landing.footerLinkAbout')} className="hover:text-cyan-400 transition-colors">
+            {t('ui.landing.footerLinkAbout')}
+          </Link>
+          <a
+            href={`${SOURCE_CODE_URL}/issues`}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={t('ui.landing.footerLinkContact')}
+            className="hover:text-cyan-400 transition-colors"
+          >
+            {t('ui.landing.footerLinkContact')}
+          </a>
+          <Link href="/privacy" title={t('ui.privacyPage.navLabel')} className="hover:text-cyan-400 transition-colors">
             {t('ui.privacyPage.navLabel')}
           </Link>
-          <a href={SOURCE_CODE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-cyan-400 transition-colors">
+          <a href={SOURCE_CODE_URL} target="_blank" rel="noopener noreferrer" title={t('ui.metricsPage.sourceCode')} className="hover:text-cyan-400 transition-colors">
             {t('ui.metricsPage.sourceCode')}
           </a>
         </div>

@@ -5,7 +5,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, Map as MapIcon } from 'lucide-react';
-import { breadcrumbJsonLd, jsonLd } from '@/lib/seo';
+import { SITE_PUBLISHED_DATE, SITE_UPDATED_DATE, breadcrumbJsonLd, jsonLd } from '@/lib/seo';
 import { SITE_URL, SOURCE_CODE_URL } from '@/lib/site';
 import { GUIDE_PATHS } from '@/lib/guides/paths';
 import type { GuideLang } from '@/lib/guides/places';
@@ -31,8 +31,10 @@ const L = {
       { href: '/glossario', label: 'Glossario' },
       { href: '/layers', label: 'Catalogo dei dati' },
       { href: '/sources', label: 'Stato delle fonti' },
+      { href: '/#about', label: 'Chi siamo e fonti' },
       { href: '/privacy', label: 'Privacy' },
     ],
+    contact: 'Contatti',
     code: 'Codice sorgente',
     crumbs: 'Percorso',
   },
@@ -56,8 +58,10 @@ const L = {
       { href: '/en/glossary', label: 'Glossary' },
       { href: '/layers', label: 'Data catalogue' },
       { href: '/sources', label: 'Source status' },
+      { href: '/#about', label: 'About & sources' },
       { href: '/privacy', label: 'Privacy' },
     ],
+    contact: 'Contact',
     code: 'Source code',
     crumbs: 'Breadcrumb',
   },
@@ -83,7 +87,27 @@ export function GuideShell({ lang, alternatePath, crumbs, schema = [], children 
   const t = L[lang];
   const hub = { name: t.guides, path: GUIDE_PATHS.hub[lang] };
   const trail: Crumb[] = [{ name: t.home, path: '/' }, ...(crumbs[0]?.path === hub.path ? crumbs : [hub, ...crumbs])];
-  const graph = { '@context': 'https://schema.org', '@graph': [breadcrumbJsonLd(trail), ...schema] };
+  const current = trail[trail.length - 1];
+  const pageUrl = `${SITE_URL}${current.path}`;
+  const webPageNode = {
+    '@type': 'WebPage',
+    '@id': `${pageUrl}#webpage`,
+    url: pageUrl,
+    name: current.name,
+    inLanguage: lang === 'en' ? 'en-GB' : 'it-IT',
+    datePublished: SITE_PUBLISHED_DATE,
+    dateModified: SITE_UPDATED_DATE,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+  };
+  const graph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      webPageNode,
+      { ...breadcrumbJsonLd(trail), '@id': `${pageUrl}#breadcrumb` },
+      ...schema,
+    ],
+  };
 
   return (
     // lang sul contenitore: l'<html> resta in italiano per tutto il sito, le guide inglesi lo correggono qui
@@ -136,12 +160,18 @@ export function GuideShell({ lang, alternatePath, crumbs, schema = [], children 
 
       <footer className="border-t border-[var(--rule)] py-6 px-4 text-xs text-[var(--ink-3)] font-mono">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-          <p>{t.footer}</p>
+          <p>
+            {t.footer}{' '}
+            <span className="opacity-75">
+              (<time dateTime={SITE_UPDATED_DATE}>{SITE_UPDATED_DATE}</time>)
+            </span>
+          </p>
           <div className="flex items-center gap-4 flex-wrap justify-center text-[11px]">
             {t.footerLinks.map((f) => (
-              <Link key={f.href} href={f.href} className="hover:text-cyan-400">{f.label}</Link>
+              <Link key={f.href} href={f.href} title={f.label} className="hover:text-cyan-400">{f.label}</Link>
             ))}
-            <a href={SOURCE_CODE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-cyan-400">{t.code}</a>
+            <a href={`${SOURCE_CODE_URL}/issues`} target="_blank" rel="noopener noreferrer" title={t.contact} className="hover:text-cyan-400">{t.contact}</a>
+            <a href={SOURCE_CODE_URL} target="_blank" rel="noopener noreferrer" title={t.code} className="hover:text-cyan-400">{t.code}</a>
           </div>
         </div>
       </footer>

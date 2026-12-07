@@ -116,7 +116,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Camera View Switcher (Horizontally scrollable on mobile) */}
-      <div className="w-full md:w-auto overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1">
+      <nav aria-label="Zone della laguna" className="w-full md:w-auto overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1">
         <div className="flex items-center bg-[var(--rule)]/60 p-0.5 sm:p-1 rounded-full border border-[var(--rule)] w-max mx-auto md:mx-0">
           {(['lagoon', 'venezia', 'mestre', 'lido', 'aeroporto'] as CameraViewPreset[]).map((v) => (
             <button
@@ -133,7 +133,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           ))}
         </div>
-      </div>
+      </nav>
 
       {/* Desktop Action Badges & Tools (hidden on mobile, shown on md:) */}
       <div className="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0">

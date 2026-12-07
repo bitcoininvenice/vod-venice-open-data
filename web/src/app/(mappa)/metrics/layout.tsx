@@ -1,12 +1,31 @@
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/lib/seo';
+import { jsonLd, pageMetadata, subpageGraphJsonLd } from '@/lib/seo';
 
-export const metadata: Metadata = pageMetadata({
+const TITLE = 'Metriche urbane, turismo e ambiente di Venezia';
+const DESCRIPTION =
+  'Indicatori open data su Venezia: turismo e affitti brevi, qualità dell’aria e laguna ARPAV, rifiuti, opere pubbliche, defibrillatori e censimento ISTAT.';
+
+export const metadata: Metadata = {
+  ...pageMetadata({
+    path: '/metrics',
+    title: TITLE,
+    description: DESCRIPTION,
+  }),
+  title: { absolute: `${TITLE} | VOD` },
+};
+
+const schema = subpageGraphJsonLd({
   path: '/metrics',
-  title: 'Metriche urbane, turismo e ambiente di Venezia',
-  description: 'Indicatori open data su Venezia: pressione turistica e affitti brevi, qualità dell’aria e della laguna ARPAV, rifiuti, opere pubbliche, defibrillatori e censimento ISTAT.',
+  name: TITLE,
+  description: DESCRIPTION,
+  breadcrumbName: 'Metriche',
 });
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
+      {children}
+    </>
+  );
 }

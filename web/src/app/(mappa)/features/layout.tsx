@@ -1,12 +1,27 @@
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/lib/seo';
+import { jsonLd, pageMetadata, subpageGraphJsonLd } from '@/lib/seo';
+
+const DESCRIPTION =
+  'Tutte le funzionalità di VOD: percorsi a piedi e in vaporetto, ritardi ACTV live, simulatore acqua alta, numeri civici, residenti e open data di Venezia.';
 
 export const metadata: Metadata = pageMetadata({
   path: '/features',
-  title: 'Funzionalità',
-  description: 'Tutto quello che puoi fare con VOD: come arrivare a piedi e in vaporetto, vaporetti in tempo reale, simulatore di acqua alta, ricerca dei numeri civici, metriche e dati aperti di Venezia.',
+  title: 'Funzionalità di VOD',
+  description: DESCRIPTION,
+});
+
+const schema = subpageGraphJsonLd({
+  path: '/features',
+  name: 'Funzionalità di VOD – Venice Open Data',
+  description: DESCRIPTION,
+  breadcrumbName: 'Funzionalità',
 });
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
+      {children}
+    </>
+  );
 }

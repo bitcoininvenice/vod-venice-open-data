@@ -7,6 +7,9 @@ import { SITE_URL } from './site';
 
 export const SITE_NAME = 'VOD – Venice Open Data';
 
+export const SITE_PUBLISHED_DATE = '2025-01-15';
+export const SITE_UPDATED_DATE = '2026-12-06';
+
 export const SITE_DESCRIPTION =
   'Mappa interattiva gratuita di Venezia: vaporetti ACTV in tempo reale con i ritardi, marea e acqua alta, come arrivare a piedi e in vaporetto, numeri civici e decine di livelli di open data, con fonte e licenza di ogni dato.';
 
@@ -60,6 +63,48 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]): objec
   return {
     '@type': 'BreadcrumbList',
     itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: `${SITE_URL}${it.path}` })),
+  };
+}
+
+/** Grafo schema.org standard per una pagina secondaria: WebPage (con date) + BreadcrumbList + nodi opzionali. */
+export function subpageGraphJsonLd({
+  path,
+  name,
+  description,
+  breadcrumbName,
+  extra = [],
+}: {
+  path: string;
+  name: string;
+  description: string;
+  breadcrumbName: string;
+  extra?: object[];
+}): object {
+  const url = `${SITE_URL}${path}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${url}#webpage`,
+        url,
+        name,
+        description,
+        inLanguage: 'it-IT',
+        datePublished: SITE_PUBLISHED_DATE,
+        dateModified: SITE_UPDATED_DATE,
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        breadcrumb: { '@id': `${url}#breadcrumb` },
+      },
+      {
+        ...breadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: breadcrumbName, path },
+        ]),
+        '@id': `${url}#breadcrumb`,
+      },
+      ...extra,
+    ],
   };
 }
 

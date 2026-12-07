@@ -304,9 +304,9 @@ export default function LayersDocumentationPage() {
                       )}
                     </span>
                     <div>
-                      <h3 className="text-sm sm:text-base font-bold text-[var(--ink)] group-hover:text-cyan-400 transition-colors">
+                      <h2 className="text-sm sm:text-base font-bold text-[var(--ink)] group-hover:text-cyan-400 transition-colors">
                         {language === 'it' ? layer.nameIt : layer.nameEn}
-                      </h3>
+                      </h2>
                       <span className="text-[11px] font-mono text-[var(--ink-3)]">
                         {t(`ui.layersPage.group_${layer.group}`)}
                       </span>

@@ -28,6 +28,7 @@ import {
   type AnprResidentsPayload,
 } from '@/lib/anprResidents';
 import { getResidentsFaq } from '@/lib/residentsFaq';
+import { SOURCE_CODE_URL } from '@/lib/site';
 import {
   RESIDENTS_HISTORY,
   averageAnnualChange,
@@ -253,9 +254,10 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
     <div className="min-h-screen bg-[var(--ground)] text-[var(--ink)] select-text flex flex-col">
       {/* Barra superiore minima */}
       <header className="w-full px-4 sm:px-6 pt-4 pb-2 flex items-center justify-between gap-2 max-w-7xl mx-auto">
-        <div className="flex items-center gap-2">
+        <nav aria-label="Navigazione" className="flex items-center gap-2 flex-wrap">
           <Link
             href="/map"
+            title={r('backToMap')}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono text-[var(--ink-2)] hover:text-[var(--ink)] bg-[var(--surface)] border border-[var(--rule)] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[var(--c-vaporetto)]" />
@@ -263,6 +265,7 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
           </Link>
           <Link
             href="/metrics"
+            title={r('openMetrics')}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono text-[var(--ink-2)] hover:text-[var(--ink)] bg-[var(--surface)] border border-[var(--rule)] transition-colors"
           >
             <BarChart3 className="w-3.5 h-3.5 text-[var(--c-vaporetto)]" />
@@ -270,12 +273,13 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
           </Link>
           <Link
             href="/residenti/widget"
+            title={r('openWidget')}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono text-amber-300 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/35 transition-colors"
           >
             <Code2 className="w-3.5 h-3.5" aria-hidden />
             <span>{r('openWidget')}</span>
           </Link>
-        </div>
+        </nav>
 
         <div className="flex items-center gap-1.5">
           <button
@@ -1058,46 +1062,75 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
             ))}
           </div>
         </section>
-
-        {/* Nota metodologica e fonti ufficiali */}
-        <footer className="text-xs text-[var(--ink-3)] leading-relaxed flex flex-col gap-3 pt-4 border-t border-[var(--rule)]">
-          <p>{r('scopeNote')}</p>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono">
-            <span>
-              {r('sourceLabel')} {DATA.source} ({DATA.license})
-            </span>
-            <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={DATA.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[var(--c-vaporetto)] hover:underline"
-              >
-                <span>{r('openSource')}</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-              <a
-                href={DATA.files.zones}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[var(--ink-2)] hover:text-[var(--ink)] hover:underline"
-              >
-                <span>{r('downloadZones', { year: DATA.referenceYear })}</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-              <a
-                href={DATA.files.localities}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[var(--ink-2)] hover:text-[var(--ink)] hover:underline"
-              >
-                <span>{r('downloadLocalities', { year: DATA.referenceYear })}</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
-          </div>
-        </footer>
       </main>
+
+      {/* Nota metodologica e fonti ufficiali */}
+      <footer className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-12 text-xs text-[var(--ink-3)] leading-relaxed flex flex-col gap-3 pt-4 border-t border-[var(--rule)]">
+        <p>{r('scopeNote')}</p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono">
+          <span>
+            {r('sourceLabel')} {DATA.source} ({DATA.license}) ·{' '}
+            <time dateTime={anpr.date}>{anpr.date}</time>
+          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={DATA.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={r('openSource')}
+              className="inline-flex items-center gap-1 text-[var(--c-vaporetto)] hover:underline"
+            >
+              <span>{r('openSource')}</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href={DATA.files.zones}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={r('downloadZones', { year: DATA.referenceYear })}
+              className="inline-flex items-center gap-1 text-[var(--ink-2)] hover:text-[var(--ink)] hover:underline"
+            >
+              <span>{r('downloadZones', { year: DATA.referenceYear })}</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href={DATA.files.localities}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={r('downloadLocalities', { year: DATA.referenceYear })}
+              className="inline-flex items-center gap-1 text-[var(--ink-2)] hover:text-[var(--ink)] hover:underline"
+            >
+              <span>{r('downloadLocalities', { year: DATA.referenceYear })}</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--rule)]/60 font-mono text-[11px]">
+          <Link href="/" title="VOD – Venice Open Data" className="hover:text-cyan-400 transition-colors">
+            VOD – Venice Open Data
+          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/#about" title={t('ui.landing.footerLinkAbout')} className="hover:text-cyan-400 transition-colors">
+              {t('ui.landing.footerLinkAbout')}
+            </Link>
+            <a
+              href={`${SOURCE_CODE_URL}/issues`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t('ui.landing.footerLinkContact')}
+              className="hover:text-cyan-400 transition-colors"
+            >
+              {t('ui.landing.footerLinkContact')}
+            </a>
+            <Link href="/privacy" title={t('ui.privacyPage.navLabel')} className="hover:text-cyan-400 transition-colors">
+              {t('ui.privacyPage.navLabel')}
+            </Link>
+            <Link href="/sources" title={t('ui.metricsPage.navSources')} className="hover:text-cyan-400 transition-colors">
+              {t('ui.metricsPage.navSources')}
+            </Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

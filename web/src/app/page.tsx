@@ -5,7 +5,7 @@ import {
   type LandingI18nBundle,
   type LandingResidentsSnapshot,
 } from '@/components/landing/LandingPage';
-import { SITE_NAME, jsonLd } from '@/lib/seo';
+import { SITE_NAME, SITE_PUBLISHED_DATE, SITE_UPDATED_DATE, jsonLd } from '@/lib/seo';
 import { SITE_URL } from '@/lib/site';
 import { GUIDE_PATHS } from '@/lib/guides/paths';
 import { LAYER_CATALOG } from '@/lib/layerCatalog';
@@ -107,6 +107,8 @@ export default function HomeLandingPage() {
         name: HOME_TITLE,
         description: HOME_DESCRIPTION,
         inLanguage: 'it-IT',
+        datePublished: SITE_PUBLISHED_DATE,
+        dateModified: SITE_UPDATED_DATE,
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: {
           '@type': 'Place',
@@ -114,6 +116,14 @@ export default function HomeLandingPage() {
           geo: { '@type': 'GeoCoordinates', latitude: 45.4371, longitude: 12.3326 },
         },
         mainEntity: { '@id': `${SITE_URL}/#app` },
+        breadcrumb: { '@id': `${SITE_URL}/#breadcrumb` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${SITE_URL}/#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        ],
       },
       {
         '@type': 'ItemList',

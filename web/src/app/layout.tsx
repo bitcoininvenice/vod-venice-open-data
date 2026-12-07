@@ -36,16 +36,9 @@ export const metadata: Metadata = {
     template: "%s | VOD – Venice Open Data"
   },
   description: SITE_DESCRIPTION,
-  applicationName: "VOD - Venice Open Data",
+  applicationName: SITE_NAME,
   authors: [{ name: "Venice Open Data Initiative" }],
   generator: "Next.js",
-  // Google non usa le parole chiave: poche e pertinenti, per gli altri motori
-  keywords: [
-    "Venezia", "Venice", "Venice Open Data", "open data Venezia", "mappa Venezia",
-    "vaporetti ACTV tempo reale", "ritardi vaporetti", "orari vaporetti", "come arrivare Venezia",
-    "acqua alta", "marea Venezia", "MOSE", "numeri civici Venezia", "sestieri", "laguna di Venezia",
-  ],
-
   creator: "Venice Open Data Community",
   publisher: "Venice Open Data",
   formatDetection: {
@@ -61,7 +54,7 @@ export const metadata: Metadata = {
     title: "VOD – Venice Open Data | Mappa di Venezia: vaporetti in tempo reale, marea e open data",
     description: SITE_DESCRIPTION,
     url: SITE_URL,
-    siteName: "VOD - Venice Open Data",
+    siteName: SITE_NAME,
     locale: "it_IT",
     type: "website"
   },
@@ -73,6 +66,9 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    "max-video-preview": -1,
+    "max-image-preview": "large",
+    "max-snippet": -1,
     googleBot: {
       index: true,
       follow: true,
@@ -109,14 +105,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="it" suppressHydrationWarning>
-      <head>
+      <body className="min-h-screen flex flex-col bg-[var(--ground)] text-[var(--ink)] antialiased select-none">
         <script
           dangerouslySetInnerHTML={{
             __html: THEME_BOOT_SCRIPT,
           }}
         />
-      </head>
-      <body className="min-h-screen flex flex-col bg-[var(--ground)] text-[var(--ink)] antialiased select-none">
         {/* Dati strutturati: sito e applicazione web gratuita (schema.org) */}
         <script
           type="application/ld+json"

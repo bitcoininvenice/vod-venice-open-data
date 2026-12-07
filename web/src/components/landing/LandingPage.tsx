@@ -13,6 +13,7 @@ import {
   Bot,
   Box,
   Check,
+  ChevronDown,
   Clock,
   Code2,
   Compass,
@@ -50,6 +51,7 @@ import { getFloodedGroundPercentage, getSirenTones } from '@/lib/flood';
 import { MOSE_THRESHOLD_CM } from '@/lib/tideCurve';
 import { formatSignedCm } from '@/lib/time';
 import { SITE_URL, SOURCE_CODE_URL } from '@/lib/site';
+import { SITE_UPDATED_DATE } from '@/lib/seo';
 import { GUIDE_PATHS, placePath } from '@/lib/guides/paths';
 import { usePreference, writePreference } from '@/lib/localPreference';
 import type { TideResponse } from '@/lib/contracts/tide';
@@ -548,7 +550,7 @@ export function LandingPage({
                 )}
               </div>
 
-              <h1 className="text-4xl sm:text-6xl lg:text-[4.5rem] font-bold tracking-[-0.038em] leading-[1.03] text-white mb-6">
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-[-0.035em] leading-[1.06] text-white mb-6">
                 <span className="block">{l('heroTitleLead')}</span>
                 <span className="block bg-gradient-to-r from-cyan-300 via-sky-200 to-teal-300 bg-clip-text text-transparent">
                   {l('heroTitleAccent')}
@@ -582,27 +584,27 @@ export function LandingPage({
               </div>
             </div>
 
-            {/* Barra telemetrica a 4 colonne */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-5xl mx-auto">
+            {/* Barra telemetrica a 4 colonne (semantic <dl>) */}
+            <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 max-w-5xl mx-auto">
               <Link
                 href={tideGuideHref}
                 title={`${l('statTideLabel')} – ${l('tideGuideLink')}`}
                 className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/75 hover:border-cyan-400/35 backdrop-blur-xl px-4 py-3.5 transition-all flex flex-col gap-1"
               >
-                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <dt className="flex items-center justify-between text-[11px] font-mono text-slate-400">
                   <span>{l('statTideLabel')}</span>
                   <Waves className="w-3.5 h-3.5 text-cyan-400" aria-hidden />
-                </div>
-                <div className="flex items-baseline gap-2">
+                </dt>
+                <dd className="flex items-baseline gap-2">
                   <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">
                     {tideCm !== null ? formatSignedCm(tideCm) : l('statTideFallback')}
                   </span>
                   {tideTrend === 'IN_AUMENTO' && <TrendingUp className="w-3.5 h-3.5 text-amber-400" aria-hidden />}
                   {tideTrend === 'IN_CALO' && <TrendingDown className="w-3.5 h-3.5 text-cyan-400" aria-hidden />}
-                </div>
-                <span className="text-[11px] font-mono text-slate-400/90 group-hover:text-cyan-300 transition-colors">
+                </dd>
+                <dd className="text-[11px] font-mono text-slate-400/90 group-hover:text-cyan-300 transition-colors">
                   {l('statTideSub')}
-                </span>
+                </dd>
               </Link>
 
               <Link
@@ -610,17 +612,17 @@ export function LandingPage({
                 title={`${l('statResidentsLabel')} – ${l('resCardCta')}`}
                 className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/75 hover:border-amber-400/35 backdrop-blur-xl px-4 py-3.5 transition-all flex flex-col gap-1"
               >
-                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <dt className="flex items-center justify-between text-[11px] font-mono text-slate-400">
                   <span>{l('statResidentsLabel')}</span>
                   <Users className="w-3.5 h-3.5 text-amber-300" aria-hidden />
-                </div>
-                <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">
+                </dt>
+                <dd className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">
                   {isEstimate ? '~' : ''}
                   {liveResidentsTarget.toLocaleString(locale)}
-                </div>
-                <span className="text-[11px] font-mono text-slate-400/90 group-hover:text-amber-300 transition-colors">
+                </dd>
+                <dd className="text-[11px] font-mono text-slate-400/90 group-hover:text-amber-300 transition-colors">
                   {l('statResidentsSub')}
-                </span>
+                </dd>
               </Link>
 
               <Link
@@ -628,14 +630,14 @@ export function LandingPage({
                 title={`${l('statLayersLabel')} – ${l('metricsLayersLink')}`}
                 className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/75 hover:border-teal-400/35 backdrop-blur-xl px-4 py-3.5 transition-all flex flex-col gap-1"
               >
-                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <dt className="flex items-center justify-between text-[11px] font-mono text-slate-400">
                   <span>{l('statLayersLabel')}</span>
                   <Layers className="w-3.5 h-3.5 text-teal-300" aria-hidden />
-                </div>
-                <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">{layerCount}</div>
-                <span className="text-[11px] font-mono text-slate-400/90 group-hover:text-teal-300 transition-colors">
+                </dt>
+                <dd className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">{layerCount}</dd>
+                <dd className="text-[11px] font-mono text-slate-400/90 group-hover:text-teal-300 transition-colors">
                   {l('statLayersSub')}
-                </span>
+                </dd>
               </Link>
 
               <Link
@@ -643,21 +645,41 @@ export function LandingPage({
                 title={`${l('statDatasetsLabel')} – ${l('mcpDocsCta')}`}
                 className="group rounded-2xl border border-slate-300/[0.10] bg-[#091422]/75 hover:border-sky-400/35 backdrop-blur-xl px-4 py-3.5 transition-all flex flex-col gap-1"
               >
-                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                <dt className="flex items-center justify-between text-[11px] font-mono text-slate-400">
                   <span>{l('statDatasetsLabel')}</span>
                   <Bot className="w-3.5 h-3.5 text-sky-300" aria-hidden />
-                </div>
-                <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">{datasetCount}</div>
-                <span className="text-[11px] font-mono text-slate-400/90 group-hover:text-sky-300 transition-colors">
+                </dt>
+                <dd className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-white">{datasetCount}</dd>
+                <dd className="text-[11px] font-mono text-slate-400/90 group-hover:text-sky-300 transition-colors">
                   {l('statDatasetsSub')}
-                </span>
+                </dd>
               </Link>
-            </div>
+            </dl>
+
+            {/* Indice rapido di navigazione sezioni (Table of Contents) */}
+            <nav
+              aria-label={l('tocLabel')}
+              className="mt-6 max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono text-slate-400"
+            >
+              <span className="text-slate-500 mr-1">{l('tocLabel')}:</span>
+              <a href="#moduli" title={l('tocModules')} className="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] hover:text-cyan-300 border border-slate-300/[0.08] transition-colors">
+                {l('tocModules')}
+              </a>
+              <a href="#features" title={l('tocFeatures')} className="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] hover:text-cyan-300 border border-slate-300/[0.08] transition-colors">
+                {l('tocFeatures')}
+              </a>
+              <a href="#about" title={l('tocSources')} className="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] hover:text-cyan-300 border border-slate-300/[0.08] transition-colors">
+                {l('tocSources')}
+              </a>
+              <a href="#faq" title={l('tocFaq')} className="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] hover:text-cyan-300 border border-slate-300/[0.08] transition-colors">
+                {l('tocFaq')}
+              </a>
+            </nav>
           </div>
         </section>
 
         {/* BENTO GRID ASIMMETRICA */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+        <section id="moduli" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 scroll-mt-20">
           <div className="max-w-2xl mb-10 sm:mb-12">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-cyan-300 mb-3">
               <Sparkles className="w-3.5 h-3.5" aria-hidden />
@@ -1322,6 +1344,60 @@ export function LandingPage({
               })}
             </div>
 
+            {/* Tabella sintetica flussi open data + avvio rapido in 3 passaggi */}
+            <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div className="lg:col-span-7 rounded-2xl border border-slate-300/[0.09] bg-[#091422]/75 p-5 sm:p-6 overflow-x-auto">
+                <h3 className="text-sm sm:text-base font-bold text-white mb-3">{l('sourcesTableTitle')}</h3>
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-300/[0.10] text-slate-400 font-mono text-[11px]">
+                      <th className="py-2 pr-3 font-semibold">{l('sourcesColModule')}</th>
+                      <th className="py-2 pr-3 font-semibold">{l('sourcesColSource')}</th>
+                      <th className="py-2 pr-3 font-semibold">{l('sourcesColFreq')}</th>
+                      <th className="py-2 font-semibold">{l('sourcesColLicense')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-300/[0.06] text-slate-300">
+                    <tr>
+                      <td className="py-2.5 pr-3 font-semibold text-white">{l('sourcesRow1Mod')}</td>
+                      <td className="py-2.5 pr-3">{l('sourcesRow1Src')}</td>
+                      <td className="py-2.5 pr-3 font-mono text-emerald-300">{l('sourcesRow1Freq')}</td>
+                      <td className="py-2.5 font-mono text-slate-400">{l('sourcesRow1Lic')}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-3 font-semibold text-white">{l('sourcesRow2Mod')}</td>
+                      <td className="py-2.5 pr-3">{l('sourcesRow2Src')}</td>
+                      <td className="py-2.5 pr-3 font-mono text-cyan-300">{l('sourcesRow2Freq')}</td>
+                      <td className="py-2.5 font-mono text-slate-400">{l('sourcesRow2Lic')}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-3 font-semibold text-white">{l('sourcesRow3Mod')}</td>
+                      <td className="py-2.5 pr-3">{l('sourcesRow3Src')}</td>
+                      <td className="py-2.5 pr-3 font-mono text-amber-300">{l('sourcesRow3Freq')}</td>
+                      <td className="py-2.5 font-mono text-slate-400">{l('sourcesRow3Lic')}</td>
+                    </tr>
+                    <tr>
+                      <td className="py-2.5 pr-3 font-semibold text-white">{l('sourcesRow4Mod')}</td>
+                      <td className="py-2.5 pr-3">{l('sourcesRow4Src')}</td>
+                      <td className="py-2.5 pr-3 font-mono text-sky-300">{l('sourcesRow4Freq')}</td>
+                      <td className="py-2.5 font-mono text-slate-400">{l('sourcesRow4Lic')}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="lg:col-span-5 rounded-2xl border border-slate-300/[0.09] bg-[#091422]/75 p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                  <h3 className="text-sm sm:text-base font-bold text-white mb-3">{l('quickStartTitle')}</h3>
+                  <ol className="list-decimal list-inside space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <li>{l('quickStartStep1')}</li>
+                    <li>{l('quickStartStep2')}</li>
+                    <li>{l('quickStartStep3')}</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
             {/* Citazioni dirette alle fonti istituzionali ufficiali */}
             <div className="mt-8 pt-6 border-t border-slate-300/[0.08] flex flex-wrap items-center gap-2.5 text-xs font-mono">
               <span className="text-slate-400 mr-1">{l('trustSourcesLabel')}</span>
@@ -1361,15 +1437,22 @@ export function LandingPage({
               { q: l('faq4Q'), a: l('faq4A') },
               { q: l('faq5Q'), a: l('faq5A') },
             ].map((item, idx) => (
-              <article
+              <details
                 key={item.q}
-                className={`rounded-2xl border border-slate-300/[0.09] bg-[#091422]/75 p-5 sm:p-6 flex flex-col gap-2.5 ${
+                open
+                className={`group rounded-2xl border border-slate-300/[0.09] bg-[#091422]/75 p-5 sm:p-6 ${
                   idx === 4 ? 'md:col-span-2' : ''
                 }`}
               >
-                <h3 className="text-sm sm:text-base font-bold text-white leading-snug">{item.q}</h3>
-                <p className="text-xs sm:text-sm text-slate-300/90 leading-relaxed">{item.a}</p>
-              </article>
+                <summary className="cursor-pointer list-none flex items-start justify-between gap-3 [&::-webkit-details-marker]:hidden">
+                  <h3 className="text-sm sm:text-base font-bold text-white leading-snug">{item.q}</h3>
+                  <ChevronDown
+                    className="w-4 h-4 text-slate-400 shrink-0 mt-0.5 transition-transform group-open:rotate-180"
+                    aria-hidden
+                  />
+                </summary>
+                <p className="mt-2.5 text-xs sm:text-sm text-slate-300/90 leading-relaxed">{item.a}</p>
+              </details>
             ))}
           </div>
         </section>
@@ -1511,7 +1594,10 @@ export function LandingPage({
           </div>
 
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono text-slate-500">
-            <p>{bundle.footerNotice}</p>
+            <p>
+              {bundle.footerNotice} ·{' '}
+              <time dateTime={SITE_UPDATED_DATE}>{SITE_UPDATED_DATE}</time>
+            </p>
             <div className="flex items-center gap-4">
               <a href="/llms.txt" title="llms.txt – Indice AI VOD" className="hover:text-cyan-300 transition-colors">
                 llms.txt
