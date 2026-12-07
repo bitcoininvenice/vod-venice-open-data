@@ -80,6 +80,7 @@ export interface AnprResidentsPayload {
     live: boolean;
     monthlyLive: boolean;
     retrievedAt: string;
+    monthlyCheckedAt: string;
     caveat: string;
   };
 }
@@ -353,6 +354,7 @@ export function buildAnprPayload(params: {
   live: boolean;
   monthlyLive?: boolean;
   retrievedAt: string;
+  monthlyCheckedAt?: string;
 }): AnprResidentsPayload {
   const refYear = RESIDENTS_HISTORY.referenceYear;
   const refYearEndResidents =
@@ -399,6 +401,7 @@ export function buildAnprPayload(params: {
       live: params.live,
       monthlyLive: params.monthlyLive ?? false,
       retrievedAt: params.retrievedAt,
+      monthlyCheckedAt: params.monthlyCheckedAt ?? params.retrievedAt,
       caveat:
         'ANPR pubblica il totale giornaliero dell’intero Comune di Venezia (Centro Storico + Estuario + Terraferma). Il Comune pubblica ogni mese il bilancio demografico ufficiale per Centro Storico, Estuario e Terraferma (/it/content/mensili). La cifra giornaliera odierna del Centro Storico è una stima VOD ancorata all’ultimo bilancio mensile ufficiale e NON sostituisce il dato anagrafico ufficiale.',
     },

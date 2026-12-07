@@ -294,9 +294,17 @@ function discoverMonthlyLinks(html: string, baseUrl: string): { year: number; mo
   return [...byYm.values()].sort((a, b) => a.ym.localeCompare(b.ym));
 }
 
-async function getMonthlyRecords(): Promise<{ records: ResidentsMonthlyRecord[]; live: boolean }> {
+async function getMonthlyRecords(): Promise<{
+  records: ResidentsMonthlyRecord[];
+  live: boolean;
+  checkedAt: string;
+}> {
   if (monthlyCache && Date.now() - monthlyCache.fetchedAt < MONTHLY_TTL_MS) {
-    return { records: monthlyCache.records, live: monthlyCache.live };
+    return {
+      records: monthlyCache.records,
+      live: monthlyCache.live,
+      checkedAt: new Date(monthlyCache.fetchedAt).toISOString(),
+    };
   }
 
   const baseRecords = [...RESIDENTS_HISTORY.monthly];
@@ -305,7 +313,11 @@ async function getMonthlyRecords(): Promise<{ records: ResidentsMonthlyRecord[];
 
   const html = await fetchTextWithTimeout(indexUrl);
   if (!html) {
-    return { records: baseRecords, live: false };
+    return {
+      records: baseRecords,
+      live: false,
+      checkedAt: RESIDENTS_HISTORY.generatedAt,
+    };
   }
 
   const discovered = discoverMonthlyLinks(html, indexUrl);
@@ -325,8 +337,13 @@ async function getMonthlyRecords(): Promise<{ records: ResidentsMonthlyRecord[];
   }
 
   baseRecords.sort((a, b) => a.ym.localeCompare(b.ym));
-  monthlyCache = { records: baseRecords, live: discovered.length > 0 || updated, fetchedAt: Date.now() };
-  return { records: baseRecords, live: monthlyCache.live };
+  const now = Date.now();
+  monthlyCache = { records: baseRecords, live: discovered.length > 0 || updated, fetchedAt: now };
+  return {
+    records: baseRecords,
+    live: monthlyCache.live,
+    checkedAt: new Date(now).toISOString(),
+  };
 }
 
 async function loadFresh(): Promise<AnprResidentsPayload> {
@@ -350,6 +367,7 @@ async function loadFresh(): Promise<AnprResidentsPayload> {
         live: true,
         monthlyLive: monthlyRes.live,
         retrievedAt: new Date().toISOString(),
+        monthlyCheckedAt: monthlyRes.checkedAt,
       });
       cached = { payload, fetchedAt: Date.now() };
       return payload;
@@ -364,6 +382,7 @@ async function loadFresh(): Promise<AnprResidentsPayload> {
     live: false,
     monthlyLive: monthlyRes.live,
     retrievedAt: ANPR_FALLBACK_PAYLOAD.meta.retrievedAt,
+    monthlyCheckedAt: monthlyRes.checkedAt,
   });
 }
 

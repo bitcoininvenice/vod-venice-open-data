@@ -45,14 +45,14 @@ const DATA = RESIDENTS_HISTORY;
 const AVG_10Y = averageAnnualChange(DATA.history, 10);
 const HERO_COUNTER_DURATION_MS = 1400;
 
-function formatIsoDateTimeRome(iso: string, locale: string): string {
+function formatIsoDateTimeRome(iso: string, locale: string, compact = false): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat(locale, {
     timeZone: 'Europe/Rome',
     day: '2-digit',
     month: '2-digit',
-    year: 'numeric',
+    ...(compact ? {} : { year: 'numeric' }),
     hour: '2-digit',
     minute: '2-digit',
   }).format(d);
@@ -355,18 +355,41 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
             })}
           </p>
 
-          <p className="mt-1 inline-flex items-center justify-center gap-1.5 text-[10px] sm:text-xs font-mono text-[var(--ink-3)]/80 tabular-nums">
-            <span
-              className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${anpr.meta.live ? 'bg-emerald-400' : 'bg-amber-400'
-                }`}
-              aria-hidden="true"
-            />
-            <time dateTime={anpr.meta.retrievedAt}>
-              {r(anpr.meta.live ? 'anprLastCheckedLive' : 'anprLastCheckedFallback', {
-                checkedAt: formatIsoDateTimeRome(anpr.meta.retrievedAt, locale),
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] sm:text-xs font-mono text-[var(--ink-3)]/85 tabular-nums">
+            <span>
+              {r('officialDataAsOf', {
+                date: formatIsoDateShort(anpr.estimate.anchorDate, locale),
               })}
-            </time>
-          </p>
+            </span>
+            <span aria-hidden="true" className="hidden sm:inline opacity-40">·</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
+                  anpr.meta.live ? 'bg-emerald-400' : 'bg-amber-400'
+                }`}
+                aria-hidden="true"
+              />
+              <time dateTime={anpr.meta.retrievedAt}>
+                {r('anprCheckLabel', {
+                  checkedAt: formatIsoDateTimeRome(anpr.meta.retrievedAt, locale, true),
+                })}
+              </time>
+            </span>
+            <span aria-hidden="true" className="hidden sm:inline opacity-40">·</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
+                  anpr.meta.monthlyLive ? 'bg-emerald-400' : 'bg-amber-400'
+                }`}
+                aria-hidden="true"
+              />
+              <time dateTime={anpr.meta.monthlyCheckedAt}>
+                {r('odsCheckLabel', {
+                  checkedAt: formatIsoDateTimeRome(anpr.meta.monthlyCheckedAt, locale, true),
+                })}
+              </time>
+            </span>
+          </div>
 
           {/* Indicatori sintetici sotto il numero */}
           <div className="mt-5 sm:mt-8 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 max-w-3xl">
@@ -555,6 +578,19 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                 <p className="text-xs font-mono text-[var(--ink-3)]">
                   {r('anprAsOf', { date: formatIsoDateShort(anpr.date, locale) })}
                 </p>
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--ink-3)]/85 tabular-nums">
+                  <span
+                    className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
+                      anpr.meta.live ? 'bg-emerald-400' : 'bg-amber-400'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <time dateTime={anpr.meta.retrievedAt}>
+                    {r(anpr.meta.live ? 'sourceLastCheck' : 'sourceLastCheckOffline', {
+                      checkedAt: formatIsoDateTimeRome(anpr.meta.retrievedAt, locale),
+                    })}
+                  </time>
+                </p>
               </div>
 
               <AnprSparkline
@@ -638,6 +674,27 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                           internal: signedInt(m.flows.internalBalance, locale),
                         })
                         : r('heroDate', { year: DATA.referenceYear })}
+                    </p>
+                    <p className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono text-[var(--ink-3)]/85 tabular-nums">
+                      <span>
+                        {r('odsDataUpdatedAsOf', {
+                          date: formatIsoDateShort(anpr.estimate.anchorDate, locale),
+                        })}
+                      </span>
+                      <span aria-hidden="true" className="opacity-40">·</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span
+                          className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
+                            anpr.meta.monthlyLive ? 'bg-emerald-400' : 'bg-amber-400'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <time dateTime={anpr.meta.monthlyCheckedAt}>
+                          {r(anpr.meta.monthlyLive ? 'sourceLastCheck' : 'sourceLastCheckOffline', {
+                            checkedAt: formatIsoDateTimeRome(anpr.meta.monthlyCheckedAt, locale),
+                          })}
+                        </time>
+                      </span>
                     </p>
                   </div>
 
