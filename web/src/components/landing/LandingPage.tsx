@@ -318,7 +318,7 @@ export function LandingPage({
           setTideCm(payload.data.reference.levelCm);
           setTideTrend(payload.data.trend);
         })
-        .catch(() => {});
+        .catch(() => { });
 
       fetch('/api/anpr-residenti', { signal: controller.signal })
         .then((res) => (res.ok ? res.json() : null))
@@ -326,7 +326,7 @@ export function LandingPage({
           if (!payload?.estimate) return;
           setAnprData(payload);
         })
-        .catch(() => {});
+        .catch(() => { });
     };
 
     let idleId = 0;
@@ -550,8 +550,8 @@ export function LandingPage({
                 )}
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-[3.75rem] font-bold tracking-[-0.035em] leading-[1.06] text-white mb-6">
-                <span className="block">{l('heroTitleLead')}</span>
+              <h1 className="text-3xl sm:text-5xl lg:text-[5.75rem] font-bold tracking-[-0.035em] leading-[1.06] text-white mb-6">
+                <span className="block">{l('heroTitleLead')}</span>{' '}
                 <span className="block bg-gradient-to-r from-cyan-300 via-sky-200 to-teal-300 bg-clip-text text-transparent">
                   {l('heroTitleAccent')}
                 </span>
@@ -904,9 +904,8 @@ export function LandingPage({
                         {l('tideSimFlooded')}
                       </span>
                       <span
-                        className={`text-2xl sm:text-3xl font-bold font-mono tabular-nums ${
-                          simFloodedPct >= 12 ? 'text-rose-300' : simFloodedPct > 0 ? 'text-amber-300' : 'text-teal-300'
-                        }`}
+                        className={`text-2xl sm:text-3xl font-bold font-mono tabular-nums ${simFloodedPct >= 12 ? 'text-rose-300' : simFloodedPct > 0 ? 'text-amber-300' : 'text-teal-300'
+                          }`}
                       >
                         {simFloodedPct.toLocaleString(locale, { maximumFractionDigits: 1 })}%
                       </span>
@@ -926,11 +925,10 @@ export function LandingPage({
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
                     <span
-                      className={`px-2 py-0.5 rounded-md border ${
-                        simMose
-                          ? 'bg-rose-500/20 text-rose-200 border-rose-400/35'
-                          : 'bg-teal-500/15 text-teal-200 border-teal-400/30'
-                      }`}
+                      className={`px-2 py-0.5 rounded-md border ${simMose
+                        ? 'bg-rose-500/20 text-rose-200 border-rose-400/35'
+                        : 'bg-teal-500/15 text-teal-200 border-teal-400/30'
+                        }`}
                     >
                       {simMose ? l('tideSimMoseActive') : l('tideSimMoseStandby')}
                     </span>
@@ -984,11 +982,10 @@ export function LandingPage({
                         key={tab}
                         type="button"
                         onClick={() => setMcpTab(tab)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors cursor-pointer ${
-                          mcpTab === tab
-                            ? 'bg-sky-500/20 text-sky-200 border border-sky-400/35'
-                            : 'text-slate-400 hover:text-slate-200 border border-transparent'
-                        }`}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors cursor-pointer ${mcpTab === tab
+                          ? 'bg-sky-500/20 text-sky-200 border border-sky-400/35'
+                          : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                          }`}
                       >
                         {tab}
                       </button>
@@ -1176,11 +1173,10 @@ export function LandingPage({
                 role="tab"
                 aria-selected={featureTab === 'featured'}
                 onClick={() => setFeatureTab('featured')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
-                  featureTab === 'featured'
-                    ? 'bg-cyan-400/15 text-cyan-200 border-cyan-400/40 shadow-[0_0_20px_rgba(56,189,248,0.16)]'
-                    : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.07] border-slate-300/[0.09]'
-                }`}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${featureTab === 'featured'
+                  ? 'bg-cyan-400/15 text-cyan-200 border-cyan-400/40 shadow-[0_0_20px_rgba(56,189,248,0.16)]'
+                  : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.07] border-slate-300/[0.09]'
+                  }`}
               >
                 <span>{l('featuresTabHighlights')}</span>
                 <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-white/[0.07] text-slate-300 tabular-nums">
@@ -1197,11 +1193,10 @@ export function LandingPage({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setFeatureTab(group.id)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${
-                      active
-                        ? 'bg-cyan-400/15 text-cyan-200 border-cyan-400/40 shadow-[0_0_20px_rgba(56,189,248,0.16)]'
-                        : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.07] border-slate-300/[0.09]'
-                    }`}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all cursor-pointer border ${active
+                      ? 'bg-cyan-400/15 text-cyan-200 border-cyan-400/40 shadow-[0_0_20px_rgba(56,189,248,0.16)]'
+                      : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/[0.07] border-slate-300/[0.09]'
+                      }`}
                   >
                     <span>{fp(`group_${group.id}`)}</span>
                     <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-white/[0.07] text-slate-300 tabular-nums">
@@ -1440,9 +1435,8 @@ export function LandingPage({
               <details
                 key={item.q}
                 open
-                className={`group rounded-2xl border border-slate-300/[0.09] bg-[#091422]/75 p-5 sm:p-6 ${
-                  idx === 4 ? 'md:col-span-2' : ''
-                }`}
+                className={`group rounded-2xl border border-slate-300/[0.09] bg-[#091422]/75 p-5 sm:p-6 ${idx === 4 ? 'md:col-span-2' : ''
+                  }`}
               >
                 <summary className="cursor-pointer list-none flex items-start justify-between gap-3 [&::-webkit-details-marker]:hidden">
                   <h3 className="text-sm sm:text-base font-bold text-white leading-snug">{item.q}</h3>
