@@ -704,7 +704,7 @@ def build_residents_map(dataset: dict) -> dict | None:
             if _point_in_ring(rx, ry, pellestrina_ring):
                 anchors_estuary["pellestrina"].append((rx, ry))
 
-    # 3. Dimensionamento pool per coprire l'intera serie 1871-2025 (compreso il picco 1951 del Centro Storico e 1981 dell'Estuario)
+    # 3. Dimensionamento pool per coprire l'intera serie 1871-2026 (compreso il picco 1951 del Centro Storico e 1981 dell'Estuario)
     peak_cs = max(h["historicCentre"] for h in dataset["history"])
     base_2001_cs = sum(s["series"][0] for s in sestieri_data)
     cs_peak_scale = (peak_cs / base_2001_cs) if base_2001_cs else 1.0

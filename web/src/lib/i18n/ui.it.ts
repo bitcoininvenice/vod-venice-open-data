@@ -2793,6 +2793,8 @@ export const itUi = {
     anprEstimateEyebrow: "Venice Open Data",
     anprEstimateLabel: "Stima Centro Storico oggi",
     anprEstimateRange: "al {date} · tra {low} e {high} (±{margin})",
+    anprLastCheckedLive: "Ultimo controllo fonti: {checkedAt} · ANPR aggiorna ~10:15",
+    anprLastCheckedFallback: "Snapshot offline del {checkedAt} (ANPR non raggiungibile)",
     anprEstimateDelta: "{delta} rispetto ai {official} ufficiali del {anchorDate}",
     anprEstimateShare: "~{pct}% dei {total} residenti del Comune (ANPR)",
     anprEstimateMethod: "ANPR non pubblica il dettaglio per sestiere: la stima parte dall'ultimo dato ufficiale ({official} al {anchorDate}), riallinea ANPR sullo scarto statistico ({offset}) e proietta la quota ({share}%) col trend medio dal 2001 ({drift} pp/anno).",

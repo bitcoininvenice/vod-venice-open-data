@@ -12,7 +12,7 @@ import { getResidentsFaq } from './residentsFaq';
 
 describe('residentsHistory', () => {
   it('espone totali ufficiali coerenti con la somma di sestieri, isole minori e isole dell’Estuario', () => {
-    expect(RESIDENTS_HISTORY.referenceYear).toBeGreaterThanOrEqual(2025);
+    expect(RESIDENTS_HISTORY.referenceYear).toBeGreaterThanOrEqual(2026);
     expect(RESIDENTS_HISTORY.latest.historicCentre).toBe(47625);
     expect(RESIDENTS_HISTORY.latest.estuary).toBe(25538);
     expect(RESIDENTS_HISTORY.latest.municipality).toBe(251294);
@@ -55,7 +55,7 @@ describe('residentsHistory', () => {
     }
   });
 
-  it('fornisce una mappa a omini (1 = 100) valida per Centro Storico e Laguna con copertura 1871-2025', () => {
+  it('fornisce una mappa a omini (1 = 100) valida per Centro Storico e Laguna con copertura 1871-2026', () => {
     const mapPath = path.resolve(__dirname, '../../public/data/residenti-map.json');
     const mapData = JSON.parse(readFileSync(mapPath, 'utf8')) as {
       residentsPerPerson: number;

@@ -45,6 +45,19 @@ const DATA = RESIDENTS_HISTORY;
 const AVG_10Y = averageAnnualChange(DATA.history, 10);
 const HERO_COUNTER_DURATION_MS = 1400;
 
+function formatIsoDateTimeRome(iso: string, locale: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: 'Europe/Rome',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(d);
+}
+
 interface AnimatedCounterProps {
   value: number;
   locale: string;
@@ -324,11 +337,10 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
             aria-haspopup="dialog"
             aria-expanded={formulaOpen}
             title={r('formulaToggle')}
-            className={`mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono tracking-[0.04em] whitespace-nowrap border transition-colors cursor-pointer ${
-              theme === 'carta'
-                ? 'bg-amber-600/12 hover:bg-amber-600/20 text-amber-900 border-amber-700/35 hover:border-amber-700/55'
-                : 'bg-amber-500/12 hover:bg-amber-500/20 text-amber-300 border-amber-500/35 hover:border-amber-500/55'
-            }`}
+            className={`mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono tracking-[0.04em] whitespace-nowrap border transition-colors cursor-pointer ${theme === 'carta'
+              ? 'bg-amber-600/12 hover:bg-amber-600/20 text-amber-900 border-amber-700/35 hover:border-amber-700/55'
+              : 'bg-amber-500/12 hover:bg-amber-500/20 text-amber-300 border-amber-500/35 hover:border-amber-500/55'
+              }`}
           >
             <span>{r('anprEstimateBadge')}</span>
             <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -343,14 +355,26 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
             })}
           </p>
 
+          <p className="mt-1 inline-flex items-center justify-center gap-1.5 text-[10px] sm:text-xs font-mono text-[var(--ink-3)]/80 tabular-nums">
+            <span
+              className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${anpr.meta.live ? 'bg-emerald-400' : 'bg-amber-400'
+                }`}
+              aria-hidden="true"
+            />
+            <time dateTime={anpr.meta.retrievedAt}>
+              {r(anpr.meta.live ? 'anprLastCheckedLive' : 'anprLastCheckedFallback', {
+                checkedAt: formatIsoDateTimeRome(anpr.meta.retrievedAt, locale),
+              })}
+            </time>
+          </p>
+
           {/* Indicatori sintetici sotto il numero */}
           <div className="mt-5 sm:mt-8 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 max-w-3xl">
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-mono border ${
-                theme === 'carta'
-                  ? 'bg-rose-600/10 text-rose-800 border-rose-600/30'
-                  : 'bg-rose-500/12 text-rose-400 border-rose-500/30'
-              }`}
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-mono border ${theme === 'carta'
+                ? 'bg-rose-600/10 text-rose-800 border-rose-600/30'
+                : 'bg-rose-500/12 text-rose-400 border-rose-500/30'
+                }`}
             >
               <TrendingDown className="w-3.5 h-3.5 shrink-0" />
               {r('anprEstimateDelta', {
@@ -464,7 +488,7 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
         </div>
       )}
 
-      {/* Contenuto analitico: aggiornamento ANPR, mappa sestieri e storico 1871-2025 */}
+      {/* Contenuto analitico: aggiornamento ANPR, mappa sestieri e storico 1871-2026 */}
       <main id="storico" className="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-16 flex flex-col gap-10 sm:gap-14">
 
         {/* Sezione 0: Aggiornamento giornaliero ANPR (intero Comune) e stima ipotetica Centro Storico */}
@@ -514,11 +538,10 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                   </strong>
                   {anpr.venice.deltaSinceRefYearEnd !== null && anpr.venice.deltaSinceRefYearEndPct !== null && (
                     <span
-                      className={`text-xs font-mono tabular-nums px-2 py-0.5 rounded-md border ${
-                        anpr.venice.deltaSinceRefYearEnd >= 0
-                          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
-                          : 'bg-rose-500/10 text-rose-400 border-rose-500/25'
-                      }`}
+                      className={`text-xs font-mono tabular-nums px-2 py-0.5 rounded-md border ${anpr.venice.deltaSinceRefYearEnd >= 0
+                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
+                        : 'bg-rose-500/10 text-rose-400 border-rose-500/25'
+                        }`}
                     >
                       {r('anprDeltaRef', {
                         delta: signedInt(anpr.venice.deltaSinceRefYearEnd, locale),
@@ -585,36 +608,35 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                         {formatInt(officialCs)}
                       </strong>
                       <span
-                        className={`inline-flex items-center gap-1 text-xs font-mono tabular-nums px-2 py-0.5 rounded-md border ${
-                          theme === 'carta'
-                            ? 'bg-rose-600/10 text-rose-800 border-rose-600/25'
-                            : 'bg-rose-500/10 text-rose-400 border-rose-500/25'
-                        }`}
+                        className={`inline-flex items-center gap-1 text-xs font-mono tabular-nums px-2 py-0.5 rounded-md border ${theme === 'carta'
+                          ? 'bg-rose-600/10 text-rose-800 border-rose-600/25'
+                          : 'bg-rose-500/10 text-rose-400 border-rose-500/25'
+                          }`}
                       >
                         <TrendingDown className="w-3 h-3 shrink-0" />
                         {m
                           ? r('odsDeltaMonth', {
-                              deltaMonth: signedInt(m.deltaHistoricCentre, locale),
-                              deltaYtd: signedInt(deltaYtd, locale),
-                              refYear: DATA.referenceYear,
-                            })
+                            deltaMonth: signedInt(m.deltaHistoricCentre, locale),
+                            deltaYtd: signedInt(deltaYtd, locale),
+                            refYear: DATA.referenceYear,
+                          })
                           : r('deltaYear', {
-                              delta: signedInt(DATA.latest.deltaHistoricCentre, locale),
-                              prevYear: DATA.referenceYear - 1,
-                              pct: signedPct(DATA.latest.deltaHistoricCentrePct, locale, 2),
-                            })}
+                            delta: signedInt(DATA.latest.deltaHistoricCentre, locale),
+                            prevYear: DATA.referenceYear - 1,
+                            pct: signedPct(DATA.latest.deltaHistoricCentrePct, locale, 2),
+                          })}
                       </span>
                     </div>
 
                     <p className="text-xs font-mono text-[var(--ink-3)] tabular-nums">
                       {m
                         ? r('odsAsOf', {
-                            date: formatIsoDateShort(m.endDate, locale),
-                            births: formatInt(m.flows.births),
-                            deaths: formatInt(m.flows.deaths),
-                            ext: signedInt(m.flows.externalMigrationBalance, locale),
-                            internal: signedInt(m.flows.internalBalance, locale),
-                          })
+                          date: formatIsoDateShort(m.endDate, locale),
+                          births: formatInt(m.flows.births),
+                          deaths: formatInt(m.flows.deaths),
+                          ext: signedInt(m.flows.externalMigrationBalance, locale),
+                          internal: signedInt(m.flows.internalBalance, locale),
+                        })
                         : r('heroDate', { year: DATA.referenceYear })}
                     </p>
                   </div>
@@ -668,8 +690,8 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                     setSelectedSestiereId(null);
                   }}
                   className={`px-2.5 py-1.5 rounded-md text-xs font-mono transition-colors cursor-pointer ${mapScope === 'centre'
-                      ? 'bg-[var(--c-motoscafo)]/20 text-[var(--c-motoscafo)] font-semibold'
-                      : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--c-motoscafo)]/20 text-[var(--c-motoscafo)] font-semibold'
+                    : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
                     }`}
                 >
                   {r('scopeCentre')}
@@ -682,8 +704,8 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                     setSelectedSestiereId(null);
                   }}
                   className={`px-2.5 py-1.5 rounded-md text-xs font-mono transition-colors cursor-pointer ${mapScope === 'lagoon'
-                      ? 'bg-[var(--c-motoscafo)]/20 text-[var(--c-motoscafo)] font-semibold'
-                      : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--c-motoscafo)]/20 text-[var(--c-motoscafo)] font-semibold'
+                    : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
                     }`}
                 >
                   {r('scopeLagoon')}
@@ -697,8 +719,8 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                   aria-pressed={sestieriViewMode === 'map'}
                   onClick={() => setSestieriViewMode('map')}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono transition-colors cursor-pointer ${sestieriViewMode === 'map'
-                      ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] font-semibold'
-                      : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] font-semibold'
+                    : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
                     }`}
                 >
                   <MapIcon className="w-3.5 h-3.5" />
@@ -709,8 +731,8 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                   aria-pressed={sestieriViewMode === 'lines'}
                   onClick={() => setSestieriViewMode('lines')}
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-mono transition-colors cursor-pointer ${sestieriViewMode === 'lines'
-                      ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] font-semibold'
-                      : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] font-semibold'
+                    : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
                     }`}
                 >
                   <LineChart className="w-3.5 h-3.5" />
@@ -751,8 +773,8 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                     setSelectedSestiereId(isSelected ? null : s.id);
                   }}
                   className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono border transition-all cursor-pointer ${isSelected
-                      ? 'bg-[var(--ground)] text-[var(--ink)] font-semibold shadow-sm'
-                      : 'bg-[var(--ground)]/50 text-[var(--ink-2)] border-[var(--rule)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--ground)] text-[var(--ink)] font-semibold shadow-sm'
+                    : 'bg-[var(--ground)]/50 text-[var(--ink-2)] border-[var(--rule)] hover:text-[var(--ink)]'
                     } ${isDimmed ? 'opacity-50' : 'opacity-100'}`}
                   style={isSelected ? { borderColor: color } : undefined}
                 >
@@ -910,14 +932,14 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
           <p className="text-xs text-[var(--ink-3)] leading-relaxed">
             {mapScope === 'centre'
               ? r('minorIslandsNote', {
-                  total: formatInt(DATA.latest.historicCentre),
-                  n: formatInt(DATA.minorIslands.latest),
-                  names: DATA.minorIslands.names.join(', '),
-                })
+                total: formatInt(DATA.latest.historicCentre),
+                n: formatInt(DATA.minorIslands.latest),
+                names: DATA.minorIslands.names.join(', '),
+              })
               : r('estuaryIslandsNote', {
-                  total: formatInt(DATA.latest.estuary),
-                  year: DATA.referenceYear,
-                })}
+                total: formatInt(DATA.latest.estuary),
+                year: DATA.referenceYear,
+              })}
           </p>
         </section>
 
@@ -950,8 +972,8 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                     setSelectedHistoryIdx(null);
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer ${range === key
-                      ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] border-[var(--c-vaporetto)]/50 font-semibold'
-                      : 'bg-[var(--ground)]/60 text-[var(--ink-2)] border-[var(--rule)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] border-[var(--c-vaporetto)]/50 font-semibold'
+                    : 'bg-[var(--ground)]/60 text-[var(--ink-2)] border-[var(--rule)] hover:text-[var(--ink)]'
                     }`}
                 >
                   {label}
@@ -989,8 +1011,8 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
               aria-pressed={compareZones}
               onClick={() => setCompareZones((v) => !v)}
               className={`self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer shrink-0 ${compareZones
-                  ? 'bg-[var(--c-motoscafo)]/15 text-[var(--c-motoscafo)] border-[var(--c-motoscafo)]/50 font-semibold'
-                  : 'bg-[var(--surface)] text-[var(--ink-2)] border-[var(--rule)] hover:text-[var(--ink)]'
+                ? 'bg-[var(--c-motoscafo)]/15 text-[var(--c-motoscafo)] border-[var(--c-motoscafo)]/50 font-semibold'
+                : 'bg-[var(--surface)] text-[var(--ink-2)] border-[var(--rule)] hover:text-[var(--ink)]'
                 }`}
             >
               {r('compareZones')}
