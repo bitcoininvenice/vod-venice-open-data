@@ -97,6 +97,7 @@ export const viewport: Viewport = {
 
 import { THEME_BOOT_SCRIPT } from '@/lib/themeBoot';
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { WebMcpBridge } from "@/components/WebMcpBridge";
 
 export default function RootLayout({
   children,
@@ -160,6 +161,7 @@ export default function RootLayout({
         />
         {/* LanguageProvider sta in (mappa)/layout.tsx: le guide non scaricano il dizionario della mappa */}
         <ServiceWorkerRegister />
+        <WebMcpBridge />
         {children}
         <Analytics />
       </body>

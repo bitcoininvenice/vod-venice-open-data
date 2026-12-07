@@ -3038,7 +3038,10 @@ export const enUi: UiTranslations = {
     sourcesRow4Mod: "Air & lagoon quality",
     sourcesRow4Src: "ARPAV Veneto",
     sourcesRow4Freq: "Hourly / daily",
-    sourcesRow4Lic: "IODL 2.0"
+    sourcesRow4Lic: "IODL 2.0",
+    mapSearchLabel: "Search the Venice map",
+    mapSearchPlaceholder: "Search ACTV stop, street or house number (e.g. Cannaregio 3450)…",
+    mapSearchSubmit: "Search"
   }
 };
 

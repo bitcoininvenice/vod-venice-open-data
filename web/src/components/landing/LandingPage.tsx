@@ -728,6 +728,43 @@ export function LandingPage({
                 </Link>
               </div>
 
+              {/* Ricerca rapida sulla mappa + WebMCP Declarative API */}
+              <form
+                action="/map"
+                method="get"
+                toolname="search_venice_map"
+                tooldescription="Search a Venice ACTV waterbus stop, street (calle), historic house number (civico), or landmark on the interactive VOD map"
+                toolautosubmit="true"
+                className="mb-4 flex items-center gap-2"
+              >
+                <input type="hidden" name="open" value="search" />
+                <label htmlFor="vod-map-search" className="sr-only">
+                  {l('mapSearchLabel')}
+                </label>
+                <div className="relative flex-1 min-w-0">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400"
+                    aria-hidden
+                  />
+                  <input
+                    id="vod-map-search"
+                    type="search"
+                    name="q"
+                    required
+                    placeholder={l('mapSearchPlaceholder')}
+                    toolparamdescription="Place name, ACTV stop, street (calle) or Venetian house number to search on the map"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#050d18] border border-slate-300/[0.12] focus:border-cyan-400/50 focus:outline-none text-xs sm:text-sm text-white placeholder:text-slate-500"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono font-semibold text-cyan-200 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 transition-colors cursor-pointer"
+                >
+                  <span>{l('mapSearchSubmit')}</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden />
+                </button>
+              </form>
+
               {/* Preset rapidi con deep link diretto su /map */}
               <div className="mt-auto flex flex-wrap gap-2">
                 {[

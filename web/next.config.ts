@@ -89,6 +89,7 @@ const nextConfig: NextConfig = {
         key: "Link",
         value: [
           '</.well-known/api-catalog>; rel="api-catalog"',
+          '</.well-known/ard.json>; rel="describedby"; type="application/json"',
           '</.well-known/mcp/server-card.json>; rel="describedby"; type="application/json"',
           '</.well-known/agent-skills/index.json>; rel="agent-skills"; type="application/json"',
           '</llms.txt>; rel="alternate"; type="text/markdown"',

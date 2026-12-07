@@ -3036,7 +3036,10 @@ export const itUi = {
     sourcesRow4Mod: "Qualità aria e laguna",
     sourcesRow4Src: "ARPAV Veneto",
     sourcesRow4Freq: "Orario / giornaliero",
-    sourcesRow4Lic: "IODL 2.0"
+    sourcesRow4Lic: "IODL 2.0",
+    mapSearchLabel: "Cerca sulla mappa di Venezia",
+    mapSearchPlaceholder: "Cerca fermata ACTV, calle o civico (es. Cannaregio 3450)…",
+    mapSearchSubmit: "Cerca"
   }
 };
 
