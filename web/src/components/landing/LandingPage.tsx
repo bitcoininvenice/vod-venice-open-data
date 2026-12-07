@@ -1597,6 +1597,9 @@ export function LandingPage({
               <Link href="/mcp" title={l('footerLinkMcp')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkMcp')}
               </Link>
+              <Link href="/ecosistema" title={l('footerLinkEcosystem')} className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkEcosystem')}
+              </Link>
               <Link href="/privacy" title={l('footerLinkPrivacy')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkPrivacy')}
               </Link>

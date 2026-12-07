@@ -1,10 +1,19 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
-import { BUSINESS_STAY_KINDS, PRIVATE_STAY_KINDS, staysTotals, type RegisteredStaysData, type StayKind } from '@/lib/registeredStays';
+import {
+  BUSINESS_STAY_KINDS,
+  PRIVATE_STAY_KINDS,
+  computeBedsPerResident,
+  staysTotals,
+  type RegisteredStaysData,
+  type StayKind,
+} from '@/lib/registeredStays';
 import { AIRBNB_DATA } from '@/lib/airbnb';
 import { BDSR_DATA } from '@/lib/bdsrCin';
+import { LATEST_MONTHLY_OFFICIAL, RESIDENTS_HISTORY } from '@/lib/residentsHistory';
 
 const KINDS: StayKind[] = [...BUSINESS_STAY_KINDS, ...PRIVATE_STAY_KINDS];
 
@@ -31,6 +40,16 @@ export const RegisteredStaysMetrics: React.FC<{ badge?: React.ReactNode }> = ({ 
   }, []);
   if (!data) return <p className="text-xs text-[var(--ink-3)]" data-testid="registered-stays-metrics">{r('loading')}</p>;
   const tot = staysTotals(data);
+  const officialRes = LATEST_MONTHLY_OFFICIAL ?? RESIDENTS_HISTORY.latest;
+  const resDate = (LATEST_MONTHLY_OFFICIAL?.endDate ?? RESIDENTS_HISTORY.referenceDate)
+    .split('-')
+    .reverse()
+    .join('/');
+  const geoidsDate = data.extractedAt.split('-').reverse().join('/');
+  const ratioRows = computeBedsPerResident(data.zones, officialRes);
+  const centreRow = ratioRows[0];
+  const fmtRatio = (v: number) => v.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtPct = (v: number) => v.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const comparison: [string, number][] = [
     [r('cmpGeoids'), data.total],
     [r('cmpBdsr'), BDSR_DATA.veneziaMunicipality.totalStructures],
@@ -83,6 +102,121 @@ export const RegisteredStaysMetrics: React.FC<{ badge?: React.ReactNode }> = ({ 
           </tbody>
         </table>
       </div>
+
+      {/* Posti letto turistici per residente (GeoIDS ÷ Anagrafe Comune di Venezia) */}
+      <div className="p-4 sm:p-5 rounded-2xl bg-[var(--rule)]/20 border border-[var(--rule)] flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h3 className="text-sm sm:text-base font-bold text-[var(--ink)] tracking-tight">
+            {r('ratioTitle')}
+          </h3>
+          <p className="text-xs text-[var(--ink-3)]">
+            {r('ratioSubtitle', { geoidsDate, resDate })}
+          </p>
+        </div>
+
+        {/* Evidenza Centro Storico + barra composizione LBT vs altre strutture */}
+        <div className="p-3.5 rounded-xl bg-[var(--ground)]/70 border border-[var(--rule)] flex flex-col gap-2.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="text-sm sm:text-base font-bold font-mono text-amber-400 tabular-nums">
+              {r('ratioCentreHighlight', { ratio: fmtRatio(centreRow.bedsPerResident) })}
+            </span>
+          </div>
+          <p className="text-xs text-[var(--ink-2)] leading-relaxed tabular-nums">
+            {r('ratioCentreSub', {
+              beds: n(centreRow.totalBeds),
+              lbt: n(centreRow.lbtBeds),
+              lbtPct: fmtPct(centreRow.lbtSharePct),
+              residents: n(centreRow.residents),
+              lbtRatio: fmtRatio(centreRow.lbtBedsPerResident),
+            })}
+          </p>
+          <div className="h-2 rounded-full bg-[var(--rule)] overflow-hidden flex" aria-hidden="true">
+            <div
+              className="h-full bg-amber-400"
+              style={{ width: `${Math.min(100, Math.max(0, centreRow.lbtSharePct))}%` }}
+            />
+            <div
+              className="h-full bg-cyan-400/80"
+              style={{ width: `${Math.min(100, Math.max(0, 100 - centreRow.lbtSharePct))}%` }}
+            />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--ink-3)]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-amber-400" aria-hidden />
+              {r('ratioBarLbt', { pct: fmtPct(centreRow.lbtSharePct) })}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-cyan-400/80" aria-hidden />
+              {r('ratioBarOther', { pct: fmtPct(100 - centreRow.lbtSharePct) })}
+            </span>
+          </div>
+        </div>
+
+        {/* Tabella per macro-zona */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs min-w-[560px]">
+            <thead>
+              <tr className="text-[10px] uppercase font-mono text-[var(--ink-3)] text-left">
+                <th className="p-2">{r('ratioColArea')}</th>
+                <th className="p-2 text-right">{r('ratioColResidents')}</th>
+                <th className="p-2 text-right">{r('ratioColBeds')}</th>
+                <th className="p-2 text-right">{r('ratioColLbt')}</th>
+                <th className="p-2 text-right">{r('ratioColPerRes')}</th>
+                <th className="p-2 text-right">{r('ratioColLbtPerRes')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ratioRows.map((row) => {
+                const isCentre = row.key === 'historicCentre';
+                const isTotal = row.key === 'municipality';
+                return (
+                  <tr
+                    key={row.key}
+                    className={`border-t border-[var(--rule)] ${isTotal ? 'font-semibold bg-[var(--rule)]/15' : ''}`}
+                  >
+                    <td className="p-2 text-[var(--ink)]">{r(`ratioZone_${row.key}`)}</td>
+                    <td className="p-2 text-right font-mono tabular-nums text-[var(--ink-2)]">{n(row.residents)}</td>
+                    <td className="p-2 text-right font-mono tabular-nums text-[var(--ink)]">{n(row.totalBeds)}</td>
+                    <td className="p-2 text-right font-mono tabular-nums text-[var(--ink-2)]">
+                      {n(row.lbtBeds)}{' '}
+                      <span className="text-[10px] text-[var(--ink-3)]">({fmtPct(row.lbtSharePct)}%)</span>
+                    </td>
+                    <td
+                      className={`p-2 text-right font-mono font-bold tabular-nums ${
+                        isCentre ? 'text-amber-400' : 'text-[var(--ink)]'
+                      }`}
+                    >
+                      {fmtRatio(row.bedsPerResident)}
+                    </td>
+                    <td className="p-2 text-right font-mono tabular-nums text-[var(--ink-2)]">
+                      {fmtRatio(row.lbtBedsPerResident)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="text-[11px] text-[var(--ink-3)] leading-relaxed flex flex-col gap-1">
+          <p className="font-mono">{r('ratioFormula')}</p>
+          <p>
+            {r('ratioCaveat')}{' '}
+            <a
+              href="https://ocio-venezia.it/report/aggiornamento-lbt"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Report LBT – OCIO Venezia"
+              className="inline-flex items-center gap-1 text-cyan-400 hover:underline font-mono"
+            >
+              <span>{r('ratioOcioLink')}</span>
+              <ExternalLink className="w-3 h-3" aria-hidden />
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+
       <div className="flex flex-col gap-1.5">
         <span className="text-[10px] uppercase font-mono text-[var(--ink-3)]">{r('cmpTitle')}</span>
         {comparison.map(([label, v]) => (

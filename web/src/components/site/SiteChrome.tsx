@@ -68,6 +68,9 @@ export function SiteFooter() {
               {it.label}
             </Link>
           ))}
+          <Link href="/ecosistema" title={t('ui.landing.footerLinkEcosystem')} className="hover:text-cyan-400 transition-colors">
+            {t('ui.landing.footerLinkEcosystem')}
+          </Link>
           <Link href="/#about" title={t('ui.landing.footerLinkAbout')} className="hover:text-cyan-400 transition-colors">
             {t('ui.landing.footerLinkAbout')}
           </Link>

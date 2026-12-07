@@ -17,6 +17,7 @@ const PAGES: Record<string, Entry> = {
   '/metrics': { changeFrequency: 'daily', priority: 0.7 },
   '/sources': { changeFrequency: 'daily', priority: 0.5 },
   '/mcp': { changeFrequency: 'monthly', priority: 0.6 },
+  '/ecosistema': { changeFrequency: 'monthly', priority: 0.6 },
   '/privacy': { changeFrequency: 'yearly', priority: 0.2 },
 };
 

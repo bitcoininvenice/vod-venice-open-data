@@ -23,6 +23,7 @@ export type SitePage =
   | 'sources'
   | 'mcp'
   | 'guides'
+  | 'ecosystem'
   | 'privacy'
   | 'notFound';
 

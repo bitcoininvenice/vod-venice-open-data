@@ -77,3 +77,66 @@ export function staysTotals(ds: Pick<RegisteredStaysData, 'byKind' | 'bedsByKind
     privateBeds: sum(ds.bedsByKind, PRIVATE_STAY_KINDS),
   };
 }
+
+export type MacroZoneKey = 'historicCentre' | 'estuary' | 'mainland' | 'municipality';
+
+export interface BedsPerResidentRow {
+  key: MacroZoneKey;
+  residents: number;
+  totalBeds: number;
+  lbtBeds: number;
+  otherBeds: number;
+  bedsPerResident: number;
+  lbtBedsPerResident: number;
+  lbtSharePct: number;
+}
+
+/**
+ * Incrocia i posti letto ufficiali GeoIDS (per fascia tariffaria imposta di soggiorno)
+ * con i residenti ufficiali dell'Anagrafe del Comune di Venezia per macro-zona.
+ */
+export function computeBedsPerResident(
+  zones: RegisteredStayZone[],
+  residents: { historicCentre: number; estuary: number; mainland: number; municipality: number },
+): BedsPerResidentRow[] {
+  const allKinds: readonly StayKind[] = [...BUSINESS_STAY_KINDS, ...PRIVATE_STAY_KINDS];
+  const sums: Record<'historicCentre' | 'estuary' | 'mainland', { total: number; lbt: number }> = {
+    historicCentre: { total: 0, lbt: 0 },
+    estuary: { total: 0, lbt: 0 },
+    mainland: { total: 0, lbt: 0 },
+  };
+
+  for (const z of zones) {
+    const tot = allKinds.reduce((acc, k) => acc + (z.beds[k] ?? 0), 0);
+    const lbt = z.beds.touristRental ?? 0;
+    const tz = (z.taxZone ?? '').toUpperCase();
+    const bucket = tz.includes('CENTRO STORICO')
+      ? 'historicCentre'
+      : tz.includes('TERRAFERMA')
+        ? 'mainland'
+        : 'estuary';
+    sums[bucket].total += tot;
+    sums[bucket].lbt += lbt;
+  }
+
+  const build = (key: MacroZoneKey, totalBeds: number, lbtBeds: number, res: number): BedsPerResidentRow => ({
+    key,
+    residents: res,
+    totalBeds,
+    lbtBeds,
+    otherBeds: Math.max(0, totalBeds - lbtBeds),
+    bedsPerResident: res > 0 ? totalBeds / res : 0,
+    lbtBedsPerResident: res > 0 ? lbtBeds / res : 0,
+    lbtSharePct: totalBeds > 0 ? (lbtBeds / totalBeds) * 100 : 0,
+  });
+
+  const totAll = sums.historicCentre.total + sums.estuary.total + sums.mainland.total;
+  const lbtAll = sums.historicCentre.lbt + sums.estuary.lbt + sums.mainland.lbt;
+
+  return [
+    build('historicCentre', sums.historicCentre.total, sums.historicCentre.lbt, residents.historicCentre),
+    build('estuary', sums.estuary.total, sums.estuary.lbt, residents.estuary),
+    build('mainland', sums.mainland.total, sums.mainland.lbt, residents.mainland),
+    build('municipality', totAll, lbtAll, residents.municipality),
+  ];
+}
