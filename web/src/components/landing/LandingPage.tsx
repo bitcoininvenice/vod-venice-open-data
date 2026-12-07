@@ -550,7 +550,7 @@ export function LandingPage({
                 )}
               </div>
 
-              <h1 className="text-3xl sm:text-5xl lg:text-[5.75rem] font-bold tracking-[-0.035em] leading-[1.06] text-white mb-6">
+              <h1 className="text-[3.25rem] sm:text-[5.75rem] lg:text-[5.75rem] font-bold tracking-[-0.035em] leading-[1.04] text-white mb-6">
                 <span className="block">{l('heroTitleLead')}</span>{' '}
                 <span className="block bg-gradient-to-r from-cyan-300 via-sky-200 to-teal-300 bg-clip-text text-transparent">
                   {l('heroTitleAccent')}
