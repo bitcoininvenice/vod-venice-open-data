@@ -25,3 +25,5 @@ export const MCP_QR_URL = `${SITE_URL}/mcp`;
  * chi pubblica una versione modificata imposta qui (o in NEXT_PUBLIC_SOURCE_URL) il proprio repository.
  */
 export const SOURCE_CODE_URL = process.env.NEXT_PUBLIC_SOURCE_URL || 'https://github.com/bitcoininvenice/vod-venice-open-data';
+
+export const INSTAGRAM_URL = 'https://instagram.com/veniceopendata';

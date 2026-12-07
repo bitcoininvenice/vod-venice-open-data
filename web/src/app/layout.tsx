@@ -9,7 +9,7 @@ import "@fontsource/dm-mono/latin-400.css";
 import "@fontsource/dm-mono/latin-500.css";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, jsonLd } from "@/lib/seo";
-import { SITE_URL, SOURCE_CODE_URL } from "@/lib/site";
+import { INSTAGRAM_URL, SITE_URL, SOURCE_CODE_URL } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
@@ -124,7 +124,7 @@ export default function RootLayout({
                 name: SITE_NAME,
                 url: SITE_URL,
                 logo: `${SITE_URL}/icon-512.png`,
-                sameAs: [SOURCE_CODE_URL],
+                sameAs: [SOURCE_CODE_URL, INSTAGRAM_URL],
               },
               {
                 '@type': 'WebSite',

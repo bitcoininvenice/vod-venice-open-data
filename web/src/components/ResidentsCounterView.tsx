@@ -364,9 +364,8 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
             <span aria-hidden="true" className="hidden sm:inline opacity-40">·</span>
             <span className="inline-flex items-center gap-1.5">
               <span
-                className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
-                  anpr.meta.live ? 'bg-emerald-400' : 'bg-amber-400'
-                }`}
+                className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${anpr.meta.live ? 'bg-emerald-400' : 'bg-amber-400'
+                  }`}
                 aria-hidden="true"
               />
               <time dateTime={anpr.meta.retrievedAt}>
@@ -378,9 +377,8 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
             <span aria-hidden="true" className="hidden sm:inline opacity-40">·</span>
             <span className="inline-flex items-center gap-1.5">
               <span
-                className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
-                  anpr.meta.monthlyLive ? 'bg-emerald-400' : 'bg-amber-400'
-                }`}
+                className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${anpr.meta.monthlyLive ? 'bg-emerald-400' : 'bg-amber-400'
+                  }`}
                 aria-hidden="true"
               />
               <time dateTime={anpr.meta.monthlyCheckedAt}>
@@ -580,9 +578,8 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                 </p>
                 <p className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--ink-3)]/85 tabular-nums">
                   <span
-                    className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
-                      anpr.meta.live ? 'bg-emerald-400' : 'bg-amber-400'
-                    }`}
+                    className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${anpr.meta.live ? 'bg-emerald-400' : 'bg-amber-400'
+                      }`}
                     aria-hidden="true"
                   />
                   <time dateTime={anpr.meta.retrievedAt}>
@@ -684,9 +681,8 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
                       <span aria-hidden="true" className="opacity-40">·</span>
                       <span className="inline-flex items-center gap-1.5">
                         <span
-                          className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
-                            anpr.meta.monthlyLive ? 'bg-emerald-400' : 'bg-amber-400'
-                          }`}
+                          className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${anpr.meta.monthlyLive ? 'bg-emerald-400' : 'bg-amber-400'
+                            }`}
                           aria-hidden="true"
                         />
                         <time dateTime={anpr.meta.monthlyCheckedAt}>

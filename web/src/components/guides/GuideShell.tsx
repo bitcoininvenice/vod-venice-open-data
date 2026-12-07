@@ -2,26 +2,19 @@
  * Cornice delle guide (componente server): intestazione, percorso di navigazione, piè di pagina e JSON-LD, tutto
  * nella lingua della pagina e già nell'HTML, senza dipendere dalla lingua scelta nel browser per la mappa.
  */
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ChevronRight, Map as MapIcon } from 'lucide-react';
+import { ArrowRight, ChevronRight, Globe } from 'lucide-react';
 import { SITE_PUBLISHED_DATE, SITE_UPDATED_DATE, breadcrumbJsonLd, jsonLd } from '@/lib/seo';
 import { SITE_URL, SOURCE_CODE_URL } from '@/lib/site';
 import { GUIDE_PATHS } from '@/lib/guides/paths';
+import { LANG_SWITCH_CLS, SiteNavBar } from '@/components/site/SiteNavBar';
 import type { GuideLang } from '@/lib/guides/places';
 
 const L = {
   it: {
     tagline: 'Mappa di Venezia con dati aperti',
-    map: 'Apri la mappa',
-    nav: [
-      { href: GUIDE_PATHS.tide.it, label: 'Marea' },
-      { href: GUIDE_PATHS.vaporetti.it, label: 'Vaporetti' },
-      { href: GUIDE_PATHS.gettingTo.it, label: 'Come arrivare' },
-      { href: '/residenti', label: 'Residenti' },
-      { href: GUIDE_PATHS.faq.it, label: 'FAQ' },
-    ],
-    other: 'English',
+    switchLanguage: 'Passa a English',
+    otherCode: 'EN',
     home: 'Home',
     guides: 'Guide',
     footer: 'Progetto indipendente e non ufficiale. Ogni dato indica fonte e licenza.',
@@ -40,15 +33,8 @@ const L = {
   },
   en: {
     tagline: 'Open-data map of Venice',
-    map: 'Open the map',
-    nav: [
-      { href: GUIDE_PATHS.tide.en, label: 'Tide' },
-      { href: GUIDE_PATHS.vaporetti.en, label: 'Waterbuses' },
-      { href: GUIDE_PATHS.gettingTo.en, label: 'Getting there' },
-      { href: '/residenti', label: 'Residents' },
-      { href: GUIDE_PATHS.faq.en, label: 'FAQ' },
-    ],
-    other: 'Italiano',
+    switchLanguage: 'Switch to Italiano',
+    otherCode: 'IT',
     home: 'Home',
     guides: 'Guides',
     footer: 'Independent, unofficial project. Every value states its source and licence.',
@@ -113,32 +99,22 @@ export function GuideShell({ lang, alternatePath, crumbs, schema = [], children 
     // lang sul contenitore: l'<html> resta in italiano per tutto il sito, le guide inglesi lo correggono qui
     <div lang={lang} className="min-h-screen flex flex-col bg-[var(--ground)] text-[var(--ink)] select-text">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(graph)} />
-      <header className="border-b border-[var(--rule)] bg-[var(--ground)]/90 backdrop-blur-md sticky top-0 z-30 px-4 sm:px-6 py-3">
-        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <Link href={lang === 'en' ? '/en/guides' : '/guide'} className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-xl bg-[#051126] ring-1 ring-cyan-400/25 flex items-center justify-center overflow-hidden shrink-0">
-              <Image src="/logo-mark.png" alt="" aria-hidden width={36} height={36} className="w-full h-full object-cover" />
-            </span>
-            <span className="min-w-0">
-              <span className="font-bold text-base tracking-tight block">VOD – Venice Open Data</span>
-              <span className="text-[10px] font-mono text-[var(--ink-3)] block -mt-0.5">{t.tagline}</span>
-            </span>
+      <SiteNavBar
+        page="guides"
+        lang={lang}
+        subtitle={t.tagline}
+        languageSwitch={
+          <Link
+            href={alternatePath}
+            hrefLang={lang === 'it' ? 'en' : 'it'}
+            title={t.switchLanguage}
+            className={LANG_SWITCH_CLS}
+          >
+            <Globe className="w-3.5 h-3.5 text-cyan-400" aria-hidden />
+            <span>{t.otherCode}</span>
           </Link>
-          <nav className="flex items-center gap-1.5 flex-wrap text-xs font-mono" aria-label={t.guides}>
-            {t.nav.map((n) => (
-              <Link key={n.href} href={n.href} className="px-2.5 py-1.5 rounded-lg text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--rule)]/60">
-                {n.label}
-              </Link>
-            ))}
-            <Link href={alternatePath} hrefLang={lang === 'it' ? 'en' : 'it'} className="px-2.5 py-1.5 rounded-lg text-[var(--ink-2)] hover:text-[var(--ink)] border border-[var(--rule)]">
-              {t.other}
-            </Link>
-            <Link href="/map" className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-semibold">
-              <MapIcon className="w-3.5 h-3.5" aria-hidden /> {t.map}
-            </Link>
-          </nav>
-        </div>
-      </header>
+        }
+      />
 
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-8">
         <nav aria-label={t.crumbs} className="text-xs font-mono text-[var(--ink-3)]">

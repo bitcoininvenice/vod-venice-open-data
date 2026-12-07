@@ -50,7 +50,7 @@ import { FEATURE_COUNT, FEATURE_GROUPS, type FeatureGroup, type FeatureIcon } fr
 import { getFloodedGroundPercentage, getSirenTones } from '@/lib/flood';
 import { MOSE_THRESHOLD_CM } from '@/lib/tideCurve';
 import { formatSignedCm } from '@/lib/time';
-import { SITE_URL, SOURCE_CODE_URL } from '@/lib/site';
+import { INSTAGRAM_URL, SITE_URL, SOURCE_CODE_URL } from '@/lib/site';
 import { SITE_UPDATED_DATE } from '@/lib/seo';
 import { GUIDE_PATHS, placePath } from '@/lib/guides/paths';
 import { usePreference, writePreference } from '@/lib/localPreference';
@@ -474,14 +474,14 @@ export function LandingPage({
               />
             </div>
             <div className="leading-tight">
-              <span className="font-bold text-sm sm:text-base tracking-tight text-white block">VOD</span>
+              <span className="font-bold text-sm sm:text-base tracking-tight text-white block">Venice Open Data</span>
               <span className="text-[10px] font-mono text-slate-400 tracking-wide uppercase block">{l('navTagline')}</span>
             </div>
           </Link>
 
           <nav aria-label="Navigazione principale" className="hidden lg:flex items-center gap-1 text-xs font-mono text-slate-300">
             {[
-              { href: '/map', label: l('navMap'), title: l('heroCtaMap') },
+              // { href: '/map', label: l('navMap'), title: l('heroCtaMap') },
               { href: '/features', label: l('navFeatures'), title: l('closingCtaFeatures') },
               { href: '/residenti', label: l('navResidents'), title: l('heroCtaResidents') },
               { href: tideGuideHref, label: l('navTide'), title: l('tideGuideLink') },
@@ -1555,14 +1555,14 @@ export function LandingPage({
               <Link href="/map" title={l('footerLinkMap')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkMap')}
               </Link>
+              <Link href="/features" title={l('footerLinkFeatures')} className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkFeatures')}
+              </Link>
               <Link href="/residenti" title={l('footerLinkResidents')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkResidents')}
               </Link>
               <Link href="/metrics" title={l('footerLinkMetrics')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkMetrics')}
-              </Link>
-              <Link href="/features" title={l('footerLinkFeatures')} className="text-slate-300 hover:text-cyan-300 transition-colors">
-                {l('footerLinkFeatures')}
               </Link>
             </div>
 
@@ -1600,9 +1600,6 @@ export function LandingPage({
               <Link href="/privacy" title={l('footerLinkPrivacy')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkPrivacy')}
               </Link>
-              <Link href="/#about" title={l('footerLinkAbout')} className="text-slate-300 hover:text-cyan-300 transition-colors">
-                {l('footerLinkAbout')}
-              </Link>
               <a
                 href={`${SOURCE_CODE_URL}/issues`}
                 target="_blank"
@@ -1620,6 +1617,15 @@ export function LandingPage({
                 className="text-slate-300 hover:text-cyan-300 transition-colors"
               >
                 {l('footerLinkGithub')}
+              </a>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Instagram – @veniceopendata"
+                className="text-slate-300 hover:text-cyan-300 transition-colors"
+              >
+                Instagram (@veniceopendata)
               </a>
             </div>
           </div>
