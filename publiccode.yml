@@ -1,0 +1,102 @@
+# This repository adheres to the publiccode.yml standard by including this
+# metadata file that makes public software easily discoverable.
+# More info at https://github.com/italia/publiccode.yml
+
+publiccodeYmlVersion: '0.4'
+name: VOD – Venice Open Data
+url: 'https://github.com/bitcoininvenice/vod-venice-open-data'
+landingURL: 'https://venice-open-data.vercel.app'
+softwareVersion: '1.0.0'
+releaseDate: '2026-12-07'
+logo: web/public/icon.svg
+platforms:
+  - web
+categories:
+  - data-visualization
+  - geographic-information-systems
+  - local-transit
+  - civic-engagement
+usedBy: []
+roadmap: 'https://github.com/bitcoininvenice/vod-venice-open-data/issues'
+developmentStatus: stable
+softwareType: standalone/web
+description:
+  it:
+    localisedName: VOD – Venice Open Data
+    genericName: Piattaforma open data e mappa civica
+    shortDescription: >-
+      Aggregatore open data su Venezia e la laguna: 42 dataset pubblici, 74
+      livelli cartografici, trasporti live, marea, residenti 1871-2026 e server
+      MCP.
+    longDescription: >-
+      VOD – Venice Open Data è una piattaforma web gratuita, open source e senza
+      tracciamento che aggrega 42 dataset pubblici ufficiali su Venezia e la sua
+      laguna (Comune di Venezia, ACTV/AVM, ANPR, ARPAV, ISTAT, BDAP, AGCOM,
+      OpenStreetMap). Riunisce una mappa interattiva con 74 livelli tematici,
+      trasporti pubblici in tempo reale con ritardi verificati, calcolo percorsi
+      multimodale, monitoraggio marea CPSM e simulatore di acqua alta con soglia
+      MOSE, contatore residenti 1871-2026 con widget incorporabili e un server
+      MCP pubblico in sola lettura per assistenti AI. Ogni dato esposto dichiara
+      esplicitamente fonte istituzionale, licenza aperta e natura del dato.
+    documentation: 'https://venice-open-data.vercel.app/guide'
+    apiDocumentation: 'https://venice-open-data.vercel.app/mcp'
+    features:
+      - Mappa interattiva di Venezia e laguna con 74 livelli cartografici
+      - Trasporti pubblici ACTV e Alilaguna in tempo reale con ritardi e planner percorsi
+      - Monitoraggio marea live CPSM e simulatore acqua alta con percorsi asciutti
+      - Contatore residenti 1871-2026 (Comune di Venezia e ANPR) con widget embed
+      - Indicatori urbani su turismo, qualità dell'aria e della laguna, opere pubbliche e censimento
+      - Server MCP pubblico in sola lettura, API JSON, llms.txt e manifest ARD/WebMCP
+  en:
+    localisedName: VOD – Venice Open Data
+    genericName: Civic open-data platform and map
+    shortDescription: >-
+      Open-data aggregator for Venice and its lagoon: 42 public datasets, 74 map
+      layers, live public transport, tide, 1871-2026 residents and MCP server.
+    longDescription: >-
+      VOD – Venice Open Data is a free, open-source, cookie-free web platform
+      aggregating 42 official public datasets for Venice and the Venetian Lagoon
+      (City of Venice, ACTV/AVM, ANPR, ARPAV, ISTAT, BDAP, AGCOM, OpenStreetMap).
+      It provides a 74-layer interactive map, live public transport with checked
+      delays, multimodal routing, CPSM live tide and acqua alta flood simulation,
+      the 1871-2026 Historic Centre residents counter with embeddable widgets,
+      and a public read-only MCP server for AI assistants. Every value explicitly
+      states its institutional source, open licence, and data nature.
+    documentation: 'https://venice-open-data.vercel.app/en/guides'
+    apiDocumentation: 'https://venice-open-data.vercel.app/mcp'
+    features:
+      - Interactive Venice and lagoon map with 74 data layers
+      - Real-time ACTV and Alilaguna public transport tracker and multimodal trip planner
+      - Live CPSM tide monitor and acqua alta flood simulator with dry walking routes
+      - Historic 1871-2026 residents counter (City of Venice and ANPR) with embeddable widgets
+      - Urban metrics covering tourism, air and lagoon quality, public works and census data
+      - Public read-only MCP server, JSON APIs, llms.txt and ARD/WebMCP discovery manifests
+legal:
+  license: AGPL-3.0-only
+  mainCopyrightOwner: Venice Open Data Community
+  repoOwner: bitcoininvenice
+maintenance:
+  type: community
+  contacts:
+    - name: Venice Open Data Maintainers
+      affiliation: Venice Open Data Community
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - it
+    - en
+dependsOn:
+  open:
+    - name: Node.js
+      versionMin: '22'
+      optional: false
+    - name: Python
+      versionMin: '3.12'
+      optional: true
+it:
+  countryExtensionVersion: '1.0'
+  conforme:
+    lineeGuidaDesign: false
+    modelloInteroperabilita: false
+    gdpr: true
+    accessibile: false
