@@ -1530,8 +1530,8 @@ export function LandingPage({
       {/* FOOTER STRUTTURATO SEO */}
       <footer className="relative z-10 border-t border-slate-300/[0.08] bg-[#040910]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-slate-300/[0.08]">
-            <div className="md:col-span-5 flex flex-col gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 pb-10 border-b border-slate-300/[0.08]">
+            <div className="md:col-span-4 flex flex-col gap-3">
               <Link href="/" title="VOD – Venice Open Data Home" className="flex items-center gap-2.5 w-max">
                 <div className="w-8 h-8 rounded-xl bg-[#051126] ring-1 ring-cyan-400/25 flex items-center justify-center overflow-hidden">
                   <Image
@@ -1584,9 +1584,9 @@ export function LandingPage({
               </Link>
             </div>
 
-            <div className="md:col-span-3 flex flex-col gap-2.5 text-xs">
+            <div className="md:col-span-2 flex flex-col gap-2.5 text-xs">
               <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">
-                {l('footerColDev')}
+                {l('footerColData')}
               </span>
               <Link href="/layers" title={l('footerLinkLayers')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkLayers')}
@@ -1600,6 +1600,12 @@ export function LandingPage({
               <Link href="/privacy" title={l('footerLinkPrivacy')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkPrivacy')}
               </Link>
+            </div>
+
+            <div className="md:col-span-2 flex flex-col gap-2.5 text-xs">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">
+                {l('footerColDev')}
+              </span>
               <a
                 href={`${SOURCE_CODE_URL}/issues`}
                 target="_blank"
