@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { ResidentsDotMap } from './ResidentsDotMap';
 import { DemographicMovementSection } from './DemographicMovementSection';
+import { LedDotMatrixDisplay } from './LedDotMatrixDisplay';
+import { usePreference, writePreference } from '@/lib/localPreference';
 import { useTranslation } from '@/lib/i18n';
 import {
   ANPR_FALLBACK_PAYLOAD,
@@ -189,6 +191,9 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
   const [mapScope, setMapScope] = useState<ResidentsMapScope>('centre');
   const [sestieriViewMode, setSestieriViewMode] = useState<'lines' | 'map'>('map');
   const [formulaOpen, setFormulaOpen] = useState(false);
+  const counterStylePref = usePreference('vod_residents_counter_style');
+  const counterStyle: 'classic' | 'led' = counterStylePref === 'led' ? 'led' : 'classic';
+  const setCounterStyle = (next: 'classic' | 'led') => writePreference('vod_residents_counter_style', next);
 
   useEffect(() => {
     if (!formulaOpen) return;
@@ -321,11 +326,46 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
         className="min-h-[calc(100svh-64px)] flex flex-col items-center justify-between px-4 sm:px-6 py-6 sm:py-12 max-w-7xl w-full mx-auto text-center"
       >
         <div className="flex-1 flex flex-col items-center justify-center w-full py-4 sm:py-8">
-          <p className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.22em] text-[var(--ink-3)] mb-2 sm:mb-4">
-            {r('anprEstimateEyebrow')}
-          </p>
+          <div
+            role="group"
+            aria-label={r('counterStyleLabel')}
+            className="mb-3 sm:mb-5 inline-flex items-center rounded-full p-0.5 bg-[var(--surface)] border border-[var(--rule)] text-[10px] sm:text-[11px] font-mono"
+          >
+            <button
+              type="button"
+              aria-pressed={counterStyle === 'classic'}
+              onClick={() => setCounterStyle('classic')}
+              className={`px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
+                counterStyle === 'classic'
+                  ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] font-semibold'
+                  : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
+              }`}
+            >
+              {r('counterStyleClassic')}
+            </button>
+            <button
+              type="button"
+              aria-pressed={counterStyle === 'led'}
+              onClick={() => setCounterStyle('led')}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
+                counterStyle === 'led'
+                  ? 'bg-red-500/20 text-red-400 font-semibold'
+                  : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
+              }`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.9)]" aria-hidden />
+              <span>{r('counterStyleLed')}</span>
+            </button>
+          </div>
 
-          <AnimatedCounter value={anpr.estimate.estimatedResidents} locale={locale} prefix="~" />
+          {counterStyle === 'led' ? (
+            <LedDotMatrixDisplay
+              value={`~${formatInt(anpr.estimate.estimatedResidents)}`}
+              variant="hero"
+            />
+          ) : (
+            <AnimatedCounter value={anpr.estimate.estimatedResidents} locale={locale} prefix="~" />
+          )}
 
           <h1 className="mt-3 sm:mt-5 text-[1.375rem] leading-snug sm:text-2xl font-semibold text-[var(--ink)] tracking-tight">
             {r('heroLabel')}
