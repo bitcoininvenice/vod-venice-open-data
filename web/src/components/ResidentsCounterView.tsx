@@ -335,11 +335,10 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
               type="button"
               aria-pressed={counterStyle === 'classic'}
               onClick={() => setCounterStyle('classic')}
-              className={`px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                counterStyle === 'classic'
+              className={`px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${counterStyle === 'classic'
                   ? 'bg-[var(--c-vaporetto)]/20 text-[var(--c-vaporetto)] font-semibold'
                   : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
-              }`}
+                }`}
             >
               {r('counterStyleClassic')}
             </button>
@@ -347,11 +346,10 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
               type="button"
               aria-pressed={counterStyle === 'led'}
               onClick={() => setCounterStyle('led')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                counterStyle === 'led'
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${counterStyle === 'led'
                   ? 'bg-red-500/20 text-red-400 font-semibold'
                   : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
-              }`}
+                }`}
             >
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.9)]" aria-hidden />
               <span>{r('counterStyleLed')}</span>
@@ -477,7 +475,7 @@ export const ResidentsCounterView: React.FC<ResidentsCounterViewProps> = ({ init
           href="#storico"
           className="inline-flex flex-col items-center gap-1 text-xs font-mono text-[var(--ink-3)] hover:text-[var(--ink)] transition-colors pt-2 pb-1"
         >
-          <span>{r('scrollHint', { year: DATA.referenceYear })}</span>
+          <span>{r('scrollHint', { year: latestMapYear })}</span>
           <ChevronDown className="w-4 h-4 animate-bounce" />
         </a>
       </section>
