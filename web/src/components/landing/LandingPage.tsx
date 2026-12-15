@@ -550,10 +550,33 @@ export function LandingPage({
                 )}
               </div>
 
-              <h1 className="text-[3.25rem] sm:text-[5.75rem] lg:text-[5.75rem] font-bold tracking-[-0.035em] leading-[1.04] text-white mb-6">
-                <span className="block">{l('heroTitleLead')}</span>{' '}
-                <span className="block bg-gradient-to-r from-cyan-300 via-sky-200 to-teal-300 bg-clip-text text-transparent">
-                  {l('heroTitleAccent')}
+              <h1 className="relative text-[3.25rem] sm:text-[5.75rem] lg:text-[5.75rem] font-bold tracking-[-0.035em] leading-[1.04] text-white mb-6">
+                <span className="relative z-10 block drop-shadow-[0_6px_22px_rgba(0,0,0,0.55)]">
+                  {l('heroTitleLead')}
+                </span>{' '}
+                <span className="relative inline-block mt-[-0.06em] px-4 sm:px-7 pt-[0.14em] pb-[0.12em]">
+                  <span aria-hidden="true" className="vod-water-body pointer-events-none absolute inset-x-0 top-[0.10em] bottom-0" />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[0.28em] overflow-hidden"
+                    style={{
+                      maskImage: 'linear-gradient(90deg, transparent 0%, black 14%, black 86%, transparent 100%)',
+                      WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, black 14%, black 86%, transparent 100%)',
+                    }}
+                  >
+                    <svg viewBox="0 0 600 40" preserveAspectRatio="none" className="vod-wave-back absolute left-0 top-0 w-[200%] h-full">
+                      <path d="M0 18 Q 37.5 6 75 18 T 150 18 T 225 18 T 300 18 T 375 18 T 450 18 T 525 18 T 600 18 L 600 40 L 0 40 Z" fill="rgba(14, 165, 233, 0.22)" />
+                      <path d="M0 18 Q 37.5 6 75 18 T 150 18 T 225 18 T 300 18 T 375 18 T 450 18 T 525 18 T 600 18" fill="none" stroke="rgba(125, 211, 252, 0.55)" strokeWidth="1.6" />
+                    </svg>
+                    <svg viewBox="0 0 600 40" preserveAspectRatio="none" className="vod-wave-front absolute left-0 top-0 w-[200%] h-full">
+                      <path d="M0 22 Q 50 10 100 22 T 200 22 T 300 22 T 400 22 T 500 22 T 600 22 L 600 40 L 0 40 Z" fill="rgba(45, 212, 191, 0.16)" />
+                      <path d="M0 22 Q 50 10 100 22 T 200 22 T 300 22 T 400 22 T 500 22 T 600 22" fill="none" stroke="rgba(165, 243, 252, 0.85)" strokeWidth="1.8" />
+                    </svg>
+                  </span>
+                  <span className="vod-submerged-text relative z-10 block">
+                    {l('heroTitleAccent')}
+                  </span>
+                  <span aria-hidden="true" className="vod-water-caustics pointer-events-none absolute inset-x-2 top-[0.14em] bottom-0 z-20" />
                 </span>
               </h1>
 

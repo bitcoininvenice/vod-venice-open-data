@@ -440,3 +440,90 @@ input[type="range"]::-webkit-slider-runnable-track {
   background-color: rgba(240, 233, 215, 0.90) !important;
   border-color: var(--rule) !important;
 }
+
+/* Hero submerged waterline effect ("dati aperti" under lagoon water) */
+@keyframes vod-wave-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes vod-caustic-drift {
+  0%, 100% {
+    background-position: 0% 50%;
+    opacity: 0.42;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 0.68;
+  }
+}
+
+@keyframes vod-buoyant-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 1.5px, 0);
+  }
+}
+
+.vod-water-body {
+  background: radial-gradient(
+    ellipse 78% 92% at 50% 18%,
+    rgba(14, 165, 233, 0.24) 0%,
+    rgba(20, 184, 166, 0.14) 48%,
+    rgba(5, 11, 19, 0) 82%
+  );
+}
+
+.vod-wave-back {
+  animation: vod-wave-scroll 11s linear infinite;
+}
+
+.vod-wave-front {
+  animation: vod-wave-scroll 7.5s linear infinite reverse;
+}
+
+.vod-submerged-text {
+  background-image: linear-gradient(
+    180deg,
+    #e0f2fe 0%,
+    #7dd3fc 26%,
+    #22d3ee 58%,
+    #0d9488 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 24px rgba(14, 165, 233, 0.32));
+  animation: vod-buoyant-float 5.5s ease-in-out infinite;
+}
+
+.vod-water-caustics {
+  background-image: linear-gradient(
+    112deg,
+    transparent 18%,
+    rgba(186, 230, 253, 0.18) 32%,
+    transparent 44%,
+    rgba(45, 212, 191, 0.14) 58%,
+    transparent 74%
+  );
+  background-size: 220% 100%;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse 80% 85% at 50% 50%, black 40%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 85% at 50% 50%, black 40%, transparent 92%);
+  animation: vod-caustic-drift 8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vod-wave-back,
+  .vod-wave-front,
+  .vod-submerged-text,
+  .vod-water-caustics {
+    animation: none;
+  }
+}

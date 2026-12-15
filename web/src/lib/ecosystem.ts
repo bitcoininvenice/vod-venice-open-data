@@ -49,6 +49,42 @@ export const VENICE_OPEN_DATA_ECOSYSTEM: EcosystemProject[] = [
     focusEn: 'Real-time ACTV transit',
   },
   {
+    id: 'mvx',
+    name: 'MVX · miniVenice Extravaganza',
+    category: 'civic',
+    url: 'https://andreafrison.com/app/mvx/',
+    descriptionIt:
+      'Open world 3D gratuito nel browser ambientato nell’intera Laguna di Venezia — dal centro storico al Lido, Pellestrina, Murano e barene — alimentato da meteo e marea reali in tempo reale.',
+    descriptionEn:
+      'Free browser-based 3D open world set across the entire Venetian Lagoon — from the historic centre to Lido, Pellestrina, Murano and salt marshes — driven by live real-world weather and tide data.',
+    focusIt: 'Open world 3D lagunare con dati live',
+    focusEn: '3D lagoon open world with live data',
+  },
+  {
+    id: 'dove-venezia',
+    name: 'DoVe Venezia',
+    category: 'mobility',
+    url: 'https://dovevenezia.com/',
+    descriptionIt:
+      'Applicazione dedicata alla vita quotidiana a Venezia: orari e fermate ACTV e Alilaguna, marea in diretta, ricerca numeri civici, farmacie di turno, pronto soccorso ed eventi in città.',
+    descriptionEn:
+      'Everyday companion app for Venice combining ACTV and Alilaguna schedules, live tide levels, civic address lookup, on-duty pharmacies, emergency wait times and city events.',
+    focusIt: 'Trasporti, marea e servizi quotidiani',
+    focusEn: 'Transit, tides & daily city services',
+  },
+  {
+    id: 'laguna-respiro-acqua',
+    name: 'LAGUNA – Il respiro dell’acqua',
+    category: 'civic',
+    url: 'https://lagunadivenezia.netlify.app/',
+    descriptionIt:
+      'Atlante 3D interattivo dedicato alla Laguna di Venezia che integra in tempo reale maree del Centro Maree, venti, radar meteo della Protezione Civile e indicatori su qualità dell’aria e dell’acqua.',
+    descriptionEn:
+      'Interactive 3D atlas of the Venetian Lagoon integrating real-time Centro Maree tides, winds, Civil Protection weather radar and air and water quality indicators.',
+    focusIt: 'Atlante 3D ambientale della laguna',
+    focusEn: '3D environmental lagoon atlas',
+  },
+  {
     id: 'venimove',
     name: 'Veni Move',
     category: 'mobility',
