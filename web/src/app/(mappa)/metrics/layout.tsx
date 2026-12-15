@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { jsonLd, pageMetadata, subpageGraphJsonLd } from '@/lib/seo';
 
-const TITLE = 'Metriche urbane, turismo e ambiente di Venezia';
+const TITLE = 'Metriche live, sensori e previsioni 72h di Venezia';
 const DESCRIPTION =
-  'Indicatori open data su Venezia: turismo e affitti brevi, qualità dell’aria e laguna ARPAV, rifiuti, opere pubbliche, defibrillatori e censimento ISTAT.';
+  'Telemetria live della piattaforma Venice Open Data: previsione marea 72h e passerelle, stress termico, flussi canali e stato dei feed aperti in tempo reale.';
 
 export const metadata: Metadata = {
   ...pageMetadata({

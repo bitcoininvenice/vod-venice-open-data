@@ -1584,6 +1584,9 @@ export function LandingPage({
               <Link href="/residenti" title={l('footerLinkResidents')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkResidents')}
               </Link>
+              <Link href="/indicators" title={l('footerLinkIndicators')} className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkIndicators')}
+              </Link>
               <Link href="/metrics" title={l('footerLinkMetrics')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkMetrics')}
               </Link>

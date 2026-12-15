@@ -1,12 +1,14 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { CameraViewPreset, PaletteTheme } from '@/lib/types';
-import { Moon, Sun, Sparkles, Layers, BarChart3, HelpCircle, Globe, Waves, MoreHorizontal, Search, Download, TrendingUp, TrendingDown, Activity, Menu, Bot, Route } from 'lucide-react';
+import { Moon, Sun, Sparkles, Layers, HelpCircle, Globe, Waves, Search, Download, TrendingUp, TrendingDown, Route } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 import { formatSignedCm, formatLocalStamp } from '@/lib/time';
 import Image from 'next/image';
+import { getSiteNavItems } from '@/components/site/SiteNavBar';
+import { SITE_MENU_ENTRY_CLASS, SiteMenuDropdown, type SiteMenuEntry } from '@/components/site/SiteMenuDropdown';
 
 interface HeaderProps {
   currentView: CameraViewPreset;
@@ -236,23 +238,9 @@ export const Header: React.FC<HeaderProps> = ({
   );
 };
 
-interface MenuEntry {
-  key: string;
-  icon: React.ReactNode;
-  label: string;
-  hint: string;
-  /** link a una pagina oppure azione */
-  href?: string;
-  action?: () => void;
-}
-
-const ENTRY_CLASS =
-  'flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-left text-xs text-[var(--ink)] hover:bg-[var(--rule)] active:bg-[var(--rule)] focus-visible:bg-[var(--rule)] focus-visible:outline-none transition-all cursor-pointer';
-
 /**
- * Menu dell'header, uguale su desktop e mobile. Su mobile ha in più le azioni che sul desktop stanno già
- * nell'header (ricerca, come arrivare, tema della mappa). Accessibile da tastiera (pattern ARIA «menu button»):
- * all'apertura il focus va sulla prima voce, frecce/Home/End scorrono, Escape chiude e torna al pulsante.
+ * Menu dell'header di /map: riusa SiteMenuDropdown e le voci condivise da SiteNavBar,
+ * aggiungendo le azioni specifiche della mappa (tutorial, esportazione GIS, simulatore marea, tema mobile).
  */
 function HeaderMenu({
   mobile,
@@ -273,67 +261,24 @@ function HeaderMenu({
   palette: PaletteTheme;
   onSelectPalette: (palette: PaletteTheme) => void;
 }) {
-  const { toggleLanguage, t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const { language, toggleLanguage, t } = useTranslation();
+  const lang = language === 'en' ? 'en' : 'it';
 
-  useEffect(() => {
-    if (!open) return;
-    const container = ref.current;
-    const items = () => Array.from(container?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]') ?? []);
-    const trigger = () => container?.querySelector<HTMLElement>('[aria-haspopup="menu"]');
-    const focusTimer = requestAnimationFrame(() => items()[0]?.focus());
-    const onPointer = (e: PointerEvent) => {
-      if (container && !container.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      const list = items();
-      const idx = list.indexOf(document.activeElement as HTMLElement);
-      const move = (i: number) => {
-        e.preventDefault();
-        list[(i + list.length) % list.length]?.focus();
-      };
-      switch (e.key) {
-        case 'Escape':
-          setOpen(false);
-          trigger()?.focus();
-          break;
-        case 'Tab':
-          setOpen(false);
-          break;
-        case 'ArrowDown':
-          move(idx + 1);
-          break;
-        case 'ArrowUp':
-          move(idx <= 0 ? list.length - 1 : idx - 1);
-          break;
-        case 'Home':
-          move(0);
-          break;
-        case 'End':
-          move(list.length - 1);
-          break;
-      }
-    };
-    document.addEventListener('pointerdown', onPointer);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      cancelAnimationFrame(focusTimer);
-      document.removeEventListener('pointerdown', onPointer);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+  const sharedPages: SiteMenuEntry[] = getSiteNavItems(lang)
+    .filter((it) => it.href !== '/map')
+    .map((it) => ({
+      key: it.href,
+      icon: it.icon,
+      label: it.label,
+      hint: it.hint,
+      href: it.href,
+    }));
 
-  const entries: MenuEntry[] = [
-    // solo su mobile: sul desktop sono pulsanti dell'header
+  const entries: SiteMenuEntry[] = [
     ...(mobile && onOpenSearch ? [{ key: 'search', icon: <Search className="w-4 h-4 text-cyan-400 shrink-0" />, label: t('ui.search.title'), hint: t('header.searchHint'), action: onOpenSearch }] : []),
     ...(mobile && onOpenTripPlanner ? [{ key: 'planner', icon: <Route className="w-4 h-4 text-emerald-400 shrink-0" />, label: t('ui.planner.title'), hint: t('header.plannerHint'), action: onOpenTripPlanner }] : []),
     ...(onOpenTutorial ? [{ key: 'guide', icon: <HelpCircle className="w-4 h-4 text-amber-400 shrink-0" />, label: t('header.guide'), hint: t('header.guideHint'), action: onOpenTutorial }] : []),
-    { key: 'features', icon: <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" />, label: t('ui.featuresPage.navLabel'), hint: t('ui.featuresPage.subtitle'), href: '/features' },
-    { key: 'metrics', icon: <BarChart3 className="w-4 h-4 text-cyan-400 shrink-0" />, label: t('header.metrics'), hint: t('header.metricsHint'), href: '/metrics' },
-    { key: 'sources', icon: <Activity className="w-4 h-4 text-emerald-400 shrink-0" />, label: t('header.sources'), hint: t('header.sourcesHint'), href: '/sources' },
-    { key: 'layers', icon: <Layers className="w-4 h-4 text-cyan-400 shrink-0" />, label: t('header.layersList'), hint: t('header.layersListHint'), href: '/layers' },
-    { key: 'mcp', icon: <Bot className="w-4 h-4 text-cyan-400 shrink-0" />, label: t('header.connectAi'), hint: t('header.connectAiHint'), href: '/mcp' },
+    ...sharedPages,
     ...(onOpenExportModal ? [{ key: 'export', icon: <Download className="w-4 h-4 text-emerald-400 shrink-0" />, label: t('ui.exportModal.title'), hint: t('header.exportHint'), action: onOpenExportModal }] : []),
     ...(onOpenTideModal ? [{ key: 'tide', icon: <Waves className="w-4 h-4 text-blue-400 shrink-0" />, label: t('ui.floodModal.title'), hint: t('header.floodHint'), action: onOpenTideModal }] : []),
   ];
@@ -344,70 +289,18 @@ function HeaderMenu({
     { key: 'dynamic', icon: <Sparkles className="w-4 h-4" />, label: t('ui.header.dinamica'), active: 'bg-purple-600 text-white' },
   ];
 
-  const run = (action: () => void) => {
-    setOpen(false);
-    action();
-  };
-
   return (
-    <div className="relative" ref={ref} data-testid={mobile ? 'header-menu-mobile' : 'header-menu'}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className={
-          mobile
-            ? `p-1.5 rounded-lg border cursor-pointer active:scale-95 transition-all ${open ? 'bg-cyan-500 text-white border-cyan-500' : 'bg-[var(--rule)] text-[var(--ink)] border-[var(--rule)]'}`
-            : `flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-mono font-medium transition-all cursor-pointer active:scale-95 ${
-                open ? 'bg-cyan-500 text-white border-cyan-500 shadow-md shadow-cyan-500/30' : 'bg-[var(--rule)]/60 hover:bg-[var(--rule)] text-[var(--ink)] border-[var(--rule)]'
-              }`
-        }
-        aria-label={mobile ? t('ui.header.altreAzioni') : t('header.menuTitle')}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        title={mobile ? undefined : t('header.menuTitle')}
-      >
-        {mobile ? (
-          <MoreHorizontal className="w-4 h-4" aria-hidden />
-        ) : (
-          <>
-            <Menu className="w-4 h-4 text-cyan-400" />
-            <span className="font-semibold">{t('header.menu')}</span>
-          </>
-        )}
-      </button>
-
-      {open && (
-        <div
-          role="menu"
-          className="absolute right-0 top-full mt-2 w-64 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-[var(--rule)] bg-[var(--ground)]/95 backdrop-blur-xl shadow-2xl p-1.5 flex flex-col gap-0.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
-        >
-          {entries.map((e) => {
-            const body = (
-              <>
-                {e.icon}
-                <div className="flex flex-col">
-                  <span className="font-semibold">{e.label}</span>
-                  <span className="text-[10px] text-[var(--ink-3)] font-mono">{e.hint}</span>
-                </div>
-              </>
-            );
-            return e.href ? (
-              <Link key={e.key} href={e.href} role="menuitem" onClick={() => setOpen(false)} className={ENTRY_CLASS}>
-                {body}
-              </Link>
-            ) : (
-              <button key={e.key} type="button" role="menuitem" onClick={() => run(e.action!)} className={ENTRY_CLASS}>
-                {body}
-              </button>
-            );
-          })}
-
-          <div className="border-t border-[var(--rule)] my-1" />
-
-          {/* Tema della mappa: solo su mobile (sul desktop è nell'header) */}
+    <SiteMenuDropdown
+      entries={entries}
+      triggerLabel={t('header.menu')}
+      triggerTitle={mobile ? t('ui.header.altreAzioni') : t('header.menuTitle')}
+      mobile={mobile}
+      testId={mobile ? 'header-menu-mobile' : 'header-menu'}
+      footer={
+        <>
           {mobile && (
             <>
-              <span className="px-3 pt-1 text-[10px] uppercase font-mono text-[var(--ink-3)]">{t('ui.header.paletteMappa')}</span>
+              <span className="px-3 pt-1 block text-[10px] uppercase font-mono text-[var(--ink-3)]">{t('ui.header.paletteMappa')}</span>
               <div className="flex gap-1 px-2 pb-1">
                 {palettes.map((p) => (
                   <button
@@ -415,7 +308,7 @@ function HeaderMenu({
                     type="button"
                     role="menuitemradio"
                     aria-checked={palette === p.key}
-                    onClick={() => run(() => onSelectPalette(p.key))}
+                    onClick={() => onSelectPalette(p.key)}
                     className={`flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[10px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
                       palette === p.key ? p.active : 'bg-[var(--rule)]/60 text-[var(--ink-2)]'
                     }`}
@@ -427,8 +320,7 @@ function HeaderMenu({
               </div>
             </>
           )}
-
-          <button type="button" role="menuitem" onClick={() => run(toggleLanguage)} className={`${ENTRY_CLASS} justify-between`}>
+          <button type="button" role="menuitem" onClick={toggleLanguage} className={`${SITE_MENU_ENTRY_CLASS} justify-between`}>
             <div className="flex items-center gap-2.5">
               <Globe className="w-4 h-4 text-cyan-400 shrink-0" />
               <div className="flex flex-col">
@@ -440,8 +332,8 @@ function HeaderMenu({
               {t('ui.header.switchTarget')}
             </span>
           </button>
-        </div>
-      )}
-    </div>
+        </>
+      }
+    />
   );
 }
