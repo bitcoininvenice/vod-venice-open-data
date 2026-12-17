@@ -103,6 +103,27 @@ export function GET() {
           identityType: 'domain',
         },
       },
+      {
+        identifier: `urn:air:${DOMAIN}:mose-operations`,
+        displayName: 'VOD – MOSE Live Operations & Closure History',
+        type: 'text/html',
+        description:
+          'Real-time status of the 4 MOSE floodgate barriers in Venice (Lido Treporti, Lido San Nicolò, Malamocco, Chioggia) from Autorità per la Laguna (MOSEGEST), official closure log since 2020, interactive barrier simulation, operating cost estimates and avoided-damage analysis.',
+        tags: ['venice', 'mose', 'tide', 'acqua-alta', 'flood-barriers', 'open-data'],
+        capabilities: ['mose-live-status', 'closure-history', 'barrier-simulation', 'cost-analysis'],
+        representativeQueries: [
+          'Are the MOSE flood barriers raised in Venice right now?',
+          'How many times has MOSE closed since 2020?',
+          'How much does each MOSE barrier lifting cost and how much flood damage does it prevent?',
+        ],
+        version: '2.0.0',
+        updatedAt: UPDATED_AT,
+        url: `${SITE_URL}/mose`,
+        trustManifest: {
+          identity: DOMAIN,
+          identityType: 'domain',
+        },
+      },
     ],
   };
 

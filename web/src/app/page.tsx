@@ -131,10 +131,12 @@ export default function HomeLandingPage() {
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Mappa interattiva di Venezia', url: `${SITE_URL}/map` },
           { '@type': 'ListItem', position: 2, name: 'Contatore residenti Venezia 1871–2026', url: `${SITE_URL}/residenti` },
-          { '@type': 'ListItem', position: 3, name: 'Marea a Venezia oggi e simulatore acqua alta', url: `${SITE_URL}${GUIDE_PATHS.tide.it}` },
-          { '@type': 'ListItem', position: 4, name: 'Vaporetti ACTV in tempo reale', url: `${SITE_URL}${GUIDE_PATHS.vaporetti.it}` },
-          { '@type': 'ListItem', position: 5, name: 'Metriche urbane, turismo e ambiente', url: `${SITE_URL}/metrics` },
-          { '@type': 'ListItem', position: 6, name: 'Server MCP e API open data di Venezia', url: `${SITE_URL}/mcp` },
+          { '@type': 'ListItem', position: 3, name: 'Operatività MOSE in tempo reale e storico chiusure', url: `${SITE_URL}/mose` },
+          { '@type': 'ListItem', position: 4, name: 'Marea a Venezia oggi e simulatore acqua alta', url: `${SITE_URL}${GUIDE_PATHS.tide.it}` },
+          { '@type': 'ListItem', position: 5, name: 'Vaporetti ACTV in tempo reale', url: `${SITE_URL}${GUIDE_PATHS.vaporetti.it}` },
+          { '@type': 'ListItem', position: 6, name: 'Indicatori civici di Venezia', url: `${SITE_URL}/indicators` },
+          { '@type': 'ListItem', position: 7, name: 'Metriche urbane, turismo e ambiente', url: `${SITE_URL}/metrics` },
+          { '@type': 'ListItem', position: 8, name: 'Server MCP e API open data di Venezia', url: `${SITE_URL}/mcp` },
         ],
       },
       {

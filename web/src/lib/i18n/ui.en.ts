@@ -203,6 +203,7 @@ export const enUi: UiTranslations = {
   },
   moseDashboard: {
     brandSubtitle: "MOSE Operations & Tide",
+    faqTitle: "Frequently asked questions about MOSE",
     kicker: "Venice Lagoon Authority · CPSM",
     title: "Live MOSE status & closure history",
     intro: "Real-time status of the 4 mobile barriers at the Lido, Malamocco and Chioggia inlets, upcoming scheduled closures and official log of all raisings since 2020.",
@@ -3105,6 +3106,7 @@ export const enUi: UiTranslations = {
     footerColDev: "Development",
     footerLinkMap: "Interactive map",
     footerLinkResidents: "Residents 1871–2026",
+    footerLinkMose: "MOSE Operations",
     footerLinkIndicators: "Civic indicators",
     footerLinkMetrics: "Live metrics",
     footerLinkFeatures: "Features",

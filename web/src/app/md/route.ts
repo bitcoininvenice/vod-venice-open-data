@@ -24,6 +24,8 @@ export function GET() {
     `- **Mappa interattiva (${LAYER_CATALOG.length} livelli)**: ${SITE_URL}/map`,
     `- **Contatore residenti 1871–2026** (ultimo bilancio ufficiale Centro Storico ${officialPeriod}: ${officialCs} abitanti): ${SITE_URL}/residenti`,
     `- **Widget ed Embed Residenti** (iframe, PNG live, iOS Scriptable, Android): ${SITE_URL}/residenti/widget`,
+    `- **Operatività MOSE in tempo reale** (stato live delle 4 barriere mobili, registro chiusure dal 2020, costi e simulazione): ${SITE_URL}/mose`,
+    `- **Indicatori civici** (demografia, affitti brevi, MOSE, ambiente): ${SITE_URL}/indicators`,
     `- **Marea a Venezia oggi e simulatore acqua alta**: ${SITE_URL}${GUIDE_PATHS.tide.it}`,
     `- **Vaporetti ACTV in tempo reale**: ${SITE_URL}${GUIDE_PATHS.vaporetti.it}`,
     `- **Come arrivare ai luoghi principali**: ${SITE_URL}${GUIDE_PATHS.gettingTo.it}`,

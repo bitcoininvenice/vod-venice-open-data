@@ -201,6 +201,7 @@ export const itUi = {
   },
   moseDashboard: {
     brandSubtitle: "Operatività MOSE e Marea",
+    faqTitle: "Domande frequenti sul MOSE",
     kicker: "Autorità per la Laguna · CPSM",
     title: "Stato MOSE e storico chiusure",
     intro: "Stato reale delle 4 barriere mobili alle bocche di porto di Lido, Malamocco e Chioggia, prossima chiusura programmata e registro ufficiale di tutti i sollevamenti dal 2020.",
@@ -3103,6 +3104,7 @@ export const itUi = {
     footerColDev: "Sviluppo",
     footerLinkMap: "Mappa interattiva",
     footerLinkResidents: "Residenti 1871–2026",
+    footerLinkMose: "Operatività MOSE",
     footerLinkIndicators: "Indicatori civici",
     footerLinkMetrics: "Metriche live",
     footerLinkFeatures: "Funzionalità",
