@@ -34,7 +34,7 @@ export function GET() {
           'How many residents live in Venice Historic Centre today according to ANPR and City data?',
           'Which ACTV waterbus lines depart next from Rialto?',
         ],
-        version: '1.0.0',
+        version: '2.0.0',
         updatedAt: UPDATED_AT,
         url: `${SITE_URL}/.well-known/mcp/server-card.json`,
         trustManifest: {
@@ -55,7 +55,7 @@ export function GET() {
           'Where is the live Venice tide API endpoint?',
           'How can I fetch the daily Venice residents JSON feed?',
         ],
-        version: '1.0.0',
+        version: '2.0.0',
         updatedAt: UPDATED_AT,
         url: `${SITE_URL}/.well-known/api-catalog`,
         trustManifest: {
@@ -75,7 +75,7 @@ export function GET() {
           'Install a skill to answer questions about Venice waterbuses and tide.',
           'Download the Venice Open Data agent skill package.',
         ],
-        version: '1.0.0',
+        version: '2.0.0',
         updatedAt: UPDATED_AT,
         url: `${SITE_URL}/.well-known/agent-skills/index.json`,
         trustManifest: {
@@ -95,7 +95,7 @@ export function GET() {
           'Give me a complete overview of Venice Open Data datasets and capabilities.',
           'What are the acqua alta thresholds and MOSE activation level in Venice?',
         ],
-        version: '1.0.0',
+        version: '2.0.0',
         updatedAt: UPDATED_AT,
         url: `${SITE_URL}/llms-full.txt`,
         trustManifest: {

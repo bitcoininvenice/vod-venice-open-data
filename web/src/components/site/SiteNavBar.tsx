@@ -12,6 +12,7 @@ import {
   Layers,
   Sparkles,
   Users,
+  Waves,
 } from 'lucide-react';
 import { ALL_LAYER_KEYS } from '@/lib/urlLayers';
 import { SiteMenuDropdown, type SiteMenuEntry } from './SiteMenuDropdown';
@@ -24,6 +25,7 @@ export type SitePage =
   | 'layers'
   | 'indicators'
   | 'metrics'
+  | 'mose'
   | 'sources'
   | 'mcp'
   | 'guides'
@@ -60,6 +62,8 @@ const NAV_LABELS: Record<
     featuresHint: string;
     residents: string;
     residentsHint: string;
+    mose: string;
+    moseHint: string;
     layers: string;
     layersHint: string;
     indicators: string;
@@ -86,6 +90,8 @@ const NAV_LABELS: Record<
     featuresHint: 'Cosa puoi fare con VOD',
     residents: 'Residenti',
     residentsHint: 'Contatore live e serie 1871–2026',
+    mose: 'MOSE',
+    moseHint: 'Stato reale barriere e storico chiusure',
     layers: `${LAYER_COUNT} Layer`,
     layersHint: 'Tutti i livelli con fonte e licenza',
     indicators: 'Indicatori',
@@ -111,6 +117,8 @@ const NAV_LABELS: Record<
     featuresHint: 'What you can do with VOD',
     residents: 'Residents',
     residentsHint: 'Live counter & 1871–2026 series',
+    mose: 'MOSE',
+    moseHint: 'Live barrier status & closure log',
     layers: `${LAYER_COUNT} Layers`,
     layersHint: 'All layers with source and licence',
     indicators: 'Indicators',
@@ -135,6 +143,7 @@ export function getSiteNavItems(lang: SiteLang): SiteNavItem[] {
     { page: null, href: '/map', icon: <ArrowLeft className="w-4 h-4 text-cyan-400 shrink-0" aria-hidden />, label: l.map, hint: l.mapHint, tone: 'cyan' },
     { page: 'features', href: '/features', icon: <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" aria-hidden />, label: l.features, hint: l.featuresHint, tone: 'cyan' },
     { page: null, href: '/residenti', icon: <Users className="w-4 h-4 text-amber-400 shrink-0" aria-hidden />, label: l.residents, hint: l.residentsHint, tone: 'cyan' },
+    { page: 'mose', href: '/mose', icon: <Waves className="w-4 h-4 text-blue-400 shrink-0" aria-hidden />, label: l.mose, hint: l.moseHint, tone: 'cyan' },
     { page: 'indicators', href: '/indicators', icon: <Compass className="w-4 h-4 text-cyan-400 shrink-0" aria-hidden />, label: l.indicators, hint: l.indicatorsHint, tone: 'cyan' },
     { page: 'metrics', href: '/metrics', icon: <BarChart3 className="w-4 h-4 text-purple-400 shrink-0" aria-hidden />, label: l.metrics, hint: l.metricsHint, tone: 'cyan' },
     { page: 'layers', href: '/layers', icon: <Layers className="w-4 h-4 text-cyan-400 shrink-0" aria-hidden />, label: l.layers, hint: l.layersHint, tone: 'cyan' },

@@ -39,7 +39,7 @@ export const MAX_TOOL_INPUT_ELEMENTS = 100;
 export function createVodMcpServer(): McpServer {
   // Gli argomenti dei tool sono pochi campi semplici: il limite blocca input enormi prima della validazione
   const server = new McpServer(
-    { name: 'vod-venice-open-data', version: '1.0.0' },
+    { name: 'vod-venice-open-data', version: '2.0.0' },
     { instructions: INSTRUCTIONS, maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS },
   );
 

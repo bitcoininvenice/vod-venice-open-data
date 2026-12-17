@@ -12,7 +12,7 @@ export function GET() {
     serverInfo: {
       name: 'vod-venice-open-data',
       title: 'VOD – Venice Open Data',
-      version: '1.0.0',
+      version: '2.0.0',
       description:
         'Read-only public open-data MCP server for Venice and its lagoon: multimodal routing (ACTV, Alilaguna, trains, buses, walking, private boat), live stop departures, tide and acqua alta simulation, 1871–2026 residents history + ANPR daily updates, and verified civic datasets.',
     },

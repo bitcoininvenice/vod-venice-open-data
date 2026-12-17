@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { X, Waves, ShieldQuestion, Droplets, ArrowUpRight, ArrowDownRight, AlertTriangle, CalendarClock, ExternalLink } from 'lucide-react';
+import Link from 'next/link';
+import { X, Waves, ShieldQuestion, ShieldCheck, ShieldAlert, Droplets, ArrowUpRight, ArrowDownRight, AlertTriangle, CalendarClock, ExternalLink } from 'lucide-react';
 import { MoseGateItem } from '@/lib/types';
 import type { TideCategory, TideForecast, TideStation, TideTrend } from '@/lib/contracts/tide';
 import { useTranslation } from '@/lib/i18n';
@@ -116,10 +117,44 @@ export const MoseDetailModal: React.FC<MoseDetailModalProps> = ({
           </div>
 
           <div className="bg-[var(--rule)]/40 p-3 rounded-xl border border-[var(--rule)] flex flex-col justify-between gap-1">
-            <span className="text-[10px] text-[var(--ink-3)] font-mono">{t('moseModal.barrierStatus')}</span>
-            <span className="text-sm font-bold font-mono text-slate-300 flex items-center gap-1.5">
-              <ShieldQuestion className="w-4 h-4" /> {t('ui.mose.nonPubblicato')}
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] text-[var(--ink-3)] font-mono">{t('moseModal.barrierStatus')}</span>
+              <Link href="/mose" className="text-[10px] font-mono text-cyan-400 hover:underline inline-flex items-center gap-0.5">
+                {t('ui.mose.openDashboard')}
+                <ArrowUpRight className="w-3 h-3" />
+              </Link>
+            </div>
+            {(() => {
+              const anyRaised = moseGates.some((g) => g.status === 'ATTIVATO');
+              const anyLifting = moseGates.some((g) => g.status === 'IN_SOLLEVAMENTO');
+              const anyKnown = moseGates.some((g) => g.status !== 'NON_DISPONIBILE');
+              if (anyRaised) {
+                return (
+                  <span className="text-sm font-bold font-mono text-cyan-300 flex items-center gap-1.5">
+                    <ShieldAlert className="w-4 h-4 text-cyan-400" /> {t('ui.mose.statusRaised')}
+                  </span>
+                );
+              }
+              if (anyLifting) {
+                return (
+                  <span className="text-sm font-bold font-mono text-amber-300 flex items-center gap-1.5">
+                    <ShieldAlert className="w-4 h-4 text-amber-400" /> {t('ui.mose.statusLifting')}
+                  </span>
+                );
+              }
+              if (anyKnown) {
+                return (
+                  <span className="text-sm font-bold font-mono text-emerald-300 flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-emerald-400" /> {t('ui.mose.statusLowered')}
+                  </span>
+                );
+              }
+              return (
+                <span className="text-sm font-bold font-mono text-slate-300 flex items-center gap-1.5">
+                  <ShieldQuestion className="w-4 h-4" /> {t('ui.mose.nonPubblicato')}
+                </span>
+              );
+            })()}
             <span className="text-[10px] text-[var(--ink-3)]">
               {thresholdReached
                 ? t('ui.mose.attivazionePossibile', { cm: MOSE_THRESHOLD_CM })
@@ -166,7 +201,22 @@ export const MoseDetailModal: React.FC<MoseDetailModalProps> = ({
           <div className="grid grid-cols-1 gap-2 text-xs">
             {moseGates.map((gate) => (
               <div key={gate.id} className="p-3 rounded-xl bg-[var(--rule)]/30 border border-[var(--rule)] flex flex-col gap-1.5">
-                <strong className="text-[var(--ink)] text-xs">{gate.inletName}</strong>
+                <div className="flex items-center justify-between gap-2">
+                  <strong className="text-[var(--ink)] text-xs">{gate.inletName}</strong>
+                  {gate.status !== 'NON_DISPONIBILE' && (
+                    <span
+                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                        gate.status === 'ATTIVATO'
+                          ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40'
+                          : gate.status === 'IN_SOLLEVAMENTO'
+                            ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                            : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                      }`}
+                    >
+                      {t(`ui.mose.gateStatus_${gate.status}`)}
+                    </span>
+                  )}
+                </div>
                 <span className="text-[11px] text-[var(--ink-2)]">{gate.channel}</span>
                 <div className="flex justify-between items-center text-[10px] font-mono pt-1 border-t border-[var(--rule)]">
                   <span className="text-[var(--ink-3)]">

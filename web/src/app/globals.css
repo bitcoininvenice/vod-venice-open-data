@@ -527,3 +527,84 @@ input[type="range"]::-webkit-slider-runnable-track {
     animation: none;
   }
 }
+
+/* MOSE inlet cross-section: swimming fish & boats turning bow-first */
+@keyframes moseFishLagoonA {
+  0% { transform: translate(48px, 150px) scaleX(1); }
+  48% { transform: translate(265px, 142px) scaleX(1); }
+  50% { transform: translate(265px, 142px) scaleX(-1); }
+  98% { transform: translate(48px, 150px) scaleX(-1); }
+  100% { transform: translate(48px, 150px) scaleX(1); }
+}
+
+@keyframes moseFishLagoonB {
+  0% { transform: translate(240px, 166px) scaleX(-1); }
+  48% { transform: translate(82px, 160px) scaleX(-1); }
+  50% { transform: translate(82px, 160px) scaleX(1); }
+  98% { transform: translate(240px, 166px) scaleX(1); }
+  100% { transform: translate(240px, 166px) scaleX(-1); }
+}
+
+@keyframes moseFishSeaA {
+  0% { transform: translate(745px, 134px) scaleX(-1); }
+  48% { transform: translate(555px, 144px) scaleX(-1); }
+  50% { transform: translate(555px, 144px) scaleX(1); }
+  98% { transform: translate(745px, 134px) scaleX(1); }
+  100% { transform: translate(745px, 134px) scaleX(-1); }
+}
+
+@keyframes moseFishSeaB {
+  0% { transform: translate(585px, 164px) scaleX(1); }
+  48% { transform: translate(752px, 156px) scaleX(1); }
+  50% { transform: translate(752px, 156px) scaleX(-1); }
+  98% { transform: translate(585px, 164px) scaleX(-1); }
+  100% { transform: translate(585px, 164px) scaleX(1); }
+}
+
+@keyframes moseBoatMotorRaised {
+  0% { transform: translate(35px, 0) scaleX(1); }
+  48% { transform: translate(165px, 0) scaleX(1); }
+  50% { transform: translate(165px, 0) scaleX(-1); }
+  98% { transform: translate(35px, 0) scaleX(-1); }
+  100% { transform: translate(35px, 0) scaleX(1); }
+}
+
+@keyframes moseBoatVaporettoRaised {
+  0% { transform: translate(235px, 0) scaleX(1); }
+  48% { transform: translate(90px, 0) scaleX(1); }
+  50% { transform: translate(90px, 0) scaleX(-1); }
+  98% { transform: translate(235px, 0) scaleX(-1); }
+  100% { transform: translate(235px, 0) scaleX(1); }
+}
+
+@keyframes moseBoatShipRaised {
+  0% { transform: translate(675px, 0) scaleX(1); }
+  48% { transform: translate(555px, 0) scaleX(1); }
+  50% { transform: translate(555px, 0) scaleX(-1); }
+  98% { transform: translate(675px, 0) scaleX(-1); }
+  100% { transform: translate(675px, 0) scaleX(1); }
+}
+
+@keyframes moseBoatSpeedRaised {
+  0% { transform: translate(25px, 0) scaleX(1); }
+  48% { transform: translate(215px, 0) scaleX(1); }
+  50% { transform: translate(215px, 0) scaleX(-1); }
+  98% { transform: translate(25px, 0) scaleX(-1); }
+  100% { transform: translate(25px, 0) scaleX(1); }
+}
+
+.mose-fish-la { animation: moseFishLagoonA 16s linear infinite; }
+.mose-fish-lb { animation: moseFishLagoonB 20s linear infinite; }
+.mose-fish-sa { animation: moseFishSeaA 15s linear infinite; }
+.mose-fish-sb { animation: moseFishSeaB 18s linear infinite; }
+.mose-boat-motor-r { animation: moseBoatMotorRaised 18s linear infinite; }
+.mose-boat-vap-r { animation: moseBoatVaporettoRaised 22s linear infinite; }
+.mose-boat-ship-r { animation: moseBoatShipRaised 26s linear infinite; }
+.mose-boat-speed-r { animation: moseBoatSpeedRaised 9s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mose-fish-la, .mose-fish-lb, .mose-fish-sa, .mose-fish-sb,
+  .mose-boat-motor-r, .mose-boat-vap-r, .mose-boat-ship-r, .mose-boat-speed-r {
+    animation: none;
+  }
+}

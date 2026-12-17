@@ -1,6 +1,6 @@
 // Venice Open Data – service worker essenziale per l'uso offline.
 // Incrementare CACHE_VERSION quando cambiano strategie o risorse precaricate.
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const PAGE_CACHE = `vod-pages-${CACHE_VERSION}`;
 const STATIC_CACHE = `vod-static-${CACHE_VERSION}`;
 const DATA_CACHE = `vod-data-${CACHE_VERSION}`;
@@ -38,7 +38,9 @@ async function networkFirst(request, cacheName) {
   const cache = await caches.open(cacheName);
   try {
     const response = await fetch(request);
-    if (response.ok) await cache.put(request, response.clone());
+    if (response.ok) {
+      cache.put(request, response.clone()).catch(() => {});
+    }
     return response;
   } catch (err) {
     const cached = await cache.match(request);
@@ -54,8 +56,7 @@ async function cacheFirst(request) {
   if (cached) return cached;
   const response = await fetch(request);
   if (response.ok) {
-    await cache.put(request, response.clone());
-    trimCache(STATIC_CACHE, MAX_STATIC_ENTRIES);
+    cache.put(request, response.clone()).then(() => trimCache(STATIC_CACHE, MAX_STATIC_ENTRIES)).catch(() => {});
   }
   return response;
 }
@@ -65,6 +66,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return;
 
   // Pagine: sempre la versione appena deployata, la copia locale solo offline
   // (servire HTML vecchio dopo un deploy punterebbe a chunk JS non più esistenti).

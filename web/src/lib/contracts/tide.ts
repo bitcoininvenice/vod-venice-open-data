@@ -1,5 +1,6 @@
 import type { MoseGateItem } from '@/lib/types';
 import type { Provenance } from '@/lib/provenance';
+import type { MoseOperationsSnapshot } from '@/lib/contracts/moseOperations';
 
 export type TideTrend = 'IN_AUMENTO' | 'IN_CALO';
 
@@ -40,6 +41,8 @@ export interface TideResponse {
     stations: TideStation[];
     forecast: TideForecast | null;
     moseGates: MoseGateItem[];
+    /** Stato operativo reale e registro sollevamenti dall'Autorità per la Laguna di Venezia */
+    moseOperations?: MoseOperationsSnapshot | null;
   };
   meta: {
     levels: Provenance;

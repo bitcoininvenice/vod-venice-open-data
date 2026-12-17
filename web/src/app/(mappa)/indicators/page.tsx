@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Timer,
   Trash2,
+  Waves,
   Zap,
 } from 'lucide-react';
 import { downloadBlob } from '@/lib/dataExport';
@@ -33,6 +34,7 @@ import { RegisteredStaysMetrics } from '@/components/metrics/RegisteredStaysMetr
 import { MobilityEmissionsMetrics } from '@/components/metrics/MobilityEmissionsMetrics';
 import { AccessibilityAltimetricMetrics } from '@/components/metrics/AccessibilityAltimetricMetrics';
 import { WasteManagementMetrics } from '@/components/metrics/WasteManagementMetrics';
+import { MoseOperationsPanel } from '@/components/mose/MoseOperationsWidgets';
 import {
   BASIS_STYLE,
   BasisBadge,
@@ -64,7 +66,7 @@ const KPI_GROUP_KEYWORDS: Record<KpiGroup, string> = {
   tourism: 'turismo tourism airbnb insideairbnb b&b bnb locazioni brevi short-term rentals alloggi prezzo medio mediano price mean median sestiere san marco cannaregio castello dorsoduro san polo santa croce mestre lido murano burano multi-host cin cir overtourism strutture registrate geoids imposta di soggiorno alberghi hotel posti letto beds',
   mobility: 'trasporti transport transit actv vaporetti waterbus bus servizio service ritardi delay velocita speed orario timetable puntualita punctuality emissions emissioni /api/emissions co2 flotta fleet mezzi treni busitalia flixbus veicoli elettrici carbonio ispra green sostenibilita',
   services: 'emergenza emergency dae defibrillatori farmacie pharmacies idroambulanze ambulance carburanti fuel benzina petrol gasolio diesel distributori stations prezzi prices altimetria altimetric marea tide ospedali hospital ss giovanni paolo isolamento anziani fragili',
-  city: 'opere works bdap cantieri ponti bridges accessibilita accessibility calli calle fondamenta sotoporteghi curiosita curiosities rifiuti waste differenziata veritas forsu riciclo organico secco compost arpav /api/waste',
+  city: 'opere works bdap cantieri ponti bridges accessibilita accessibility calli calle fondamenta sotoporteghi curiosita curiosities rifiuti waste differenziata veritas forsu riciclo organico secco compost arpav /api/waste mose paratoie chiusure barriere laguna',
 };
 
 export default function IndicatorsPage() {
@@ -439,6 +441,15 @@ export default function IndicatorsPage() {
         {showGroup('city') && (
           <div className="flex flex-col gap-8" data-testid="metrics-group-city">
             {showGroupHeader && <GroupHeader title={m('group_city')} description={m('groupDesc_city')} />}
+            <section className="flex flex-col gap-5">
+              <SectionHeader
+                icon={Waves}
+                iconCls="text-blue-400"
+                title={t('ui.moseDashboard.title')}
+                aside={t('ui.moseDashboard.brandSubtitle')}
+              />
+              <MoseOperationsPanel compact showDashboardLink />
+            </section>
             <section className="flex flex-col gap-5">
               <SectionHeader icon={Construction} iconCls="text-orange-400" title={t('ui.bdap.metricsTitle')} aside={t('ui.bdap.metricsAside')} />
               <PublicWorksMonitor />

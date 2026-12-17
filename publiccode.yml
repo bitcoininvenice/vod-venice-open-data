@@ -6,7 +6,7 @@ publiccodeYmlVersion: '0.4'
 name: VOD – Venice Open Data
 url: 'https://github.com/bitcoininvenice/vod-venice-open-data'
 landingURL: 'https://venice-open-data.vercel.app'
-softwareVersion: '1.0.0'
+softwareVersion: '2.0.0'
 releaseDate: '2026-12-07'
 logo: web/public/icon.svg
 platforms:

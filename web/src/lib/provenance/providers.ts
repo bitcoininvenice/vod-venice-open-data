@@ -100,6 +100,14 @@ export const PROVIDERS = {
     license: 'public-acts',
     credit: 'tracciati indicativi di VOD',
   },
+  autoritaLaguna: {
+    name: 'Autorità per la Laguna di Venezia – Nuovo Magistrato alle Acque',
+    short: 'Autorità Laguna',
+    url: 'https://www.autoritalaguna.it/operativita-m-o-s-e/',
+    portalName: 'autoritalaguna.it',
+    license: 'public-acts',
+    attribution: 'Fonte: Autorità per la Laguna di Venezia – Operatività M.O.S.E.',
+  },
   actvGtfs: { name: 'ACTV / AVM – orario ufficiale GTFS', short: 'ACTV', url: ACTV_CATALOG, portalName: 'actv.avmspa.it', license: 'cc-by' },
   actvRealtime: { name: 'ACTV / AVM – GTFS-Realtime', short: 'ACTV', url: ACTV_CATALOG, portalName: 'tpl.actv.it', license: 'actv-realtime' },
   actvNotices: {
