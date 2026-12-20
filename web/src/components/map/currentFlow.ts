@@ -80,6 +80,41 @@ function particleCount(p: FlowPath): number {
   return Math.round(Math.max(14, Math.min(260, p.length * (0.02 + p.half / 20000))));
 }
 
+/** Associa ogni bocca di porto del layer correnti agli ID delle relative barriere MOSE. */
+const INLET_BARRIER_IDS: Record<string, string[]> = {
+  'bocca-lido': ['mose-lido-treporti', 'mose-lido-sannicolo'],
+  'bocca-malamocco': ['mose-malamocco'],
+  'bocca-chioggia': ['mose-chioggia'],
+};
+
+/** Calcola il grado di chiusura MOSE (0 = aperto, 1 = chiuso) per singola bocca e per l'intera laguna. */
+function resolveMoseClosures(rc: RenderContext): { byInlet: Record<string, number>; basin: number } {
+  const { tide, moseGates } = rc;
+  const isSimulated = tide.moseBasis === 'simulated';
+  const liveById = new Map(moseGates.map((g) => [g.id, g]));
+
+  const barrierClosure = (id: string): number => {
+    const live = liveById.get(id);
+    if (!isSimulated && tide.moseBasis === 'measured' && live && live.status !== 'NON_DISPONIBILE') {
+      if (live.status === 'ATTIVATO') return 1;
+      if (live.status === 'IN_SOLLEVAMENTO') return 0.6;
+      return 0;
+    }
+    return tide.moseLiftProgress;
+  };
+
+  const byInlet: Record<string, number> = {};
+  let sum = 0;
+  let count = 0;
+  for (const [inletId, barrierIds] of Object.entries(INLET_BARRIER_IDS)) {
+    const avg = barrierIds.reduce((acc, bId) => acc + barrierClosure(bId), 0) / barrierIds.length;
+    byInlet[inletId] = avg;
+    sum += avg;
+    count++;
+  }
+  return { byInlet, basin: count > 0 ? sum / count : tide.moseLiftProgress };
+}
+
 /** Disegna le correnti stimate come scie che scorrono lungo i canali. */
 export function drawCurrentFlow(rc: RenderContext): void {
   const { ctx, isDark, sx, sy, mx, my, camera, cw, ch, currentTimeSeconds, showLagoonCurrents, lagoonCurrents, tideInfo, t } = rc;
@@ -87,18 +122,16 @@ export function drawCurrentFlow(rc: RenderContext): void {
 
   // Fase all'ora della timeline; senza previsione valida i canali restano fermi e grigi
   const state = computeLagoonCurrentState(tideInfo?.forecast, dateAtRomeSeconds(currentTimeSeconds).getTime());
-  const slack = !state || state.flowDirection === 'SLACK';
+  const baseSlack = !state || state.flowDirection === 'SLACK';
   const dir = state?.flowDirection === 'OUTBOUND' ? -1 : 1;
-  const rgb = !state || slack ? (isDark ? '148, 163, 184' : '100, 116, 139') : dir < 0 ? '45, 212, 191' : '56, 189, 248';
+  const closures = resolveMoseClosures(rc);
 
   const now = performance.now();
   const reduced = prefersReducedMotion();
-  const dt = reduced || !state ? 0 : Math.min(0.1, (now - (lastFrame || now)) / 1000);
+  const dt = reduced ? 0 : Math.min(0.1, (now - (lastFrame || now)) / 1000);
   lastFrame = now;
 
   const toGrid = (lon: number, lat: number): [number, number] => [mx(lon), my(lat)];
-  // scia di lunghezza quasi costante sullo schermo, più lunga dove la corrente è più forte
-  const trailPx = 8 + 18 * (state?.speedFactor ?? 0);
   const lineWidth = Math.max(1, Math.min(2.4, 0.9 + 30 * camera.s));
   const margin = 40;
 
@@ -113,7 +146,30 @@ export function drawCurrentFlow(rc: RenderContext): void {
       paths.set(chan, path);
     }
 
-    // Velo d'acqua lungo l'asse: indica il canale anche quando la corrente è ferma
+    // Effetto MOSE sul canale: blocco quasi totale alle bocche chiuse, bacino stagnante in laguna
+    const isInlet = chan.zone === 'BOCCHE_DI_PORTO';
+    const closure = isInlet ? (closures.byInlet[chan.id] ?? closures.basin) : closures.basin;
+    const moseBlocked = isInlet && closure >= 0.85;
+    const moseStagnant = !isInlet && closure >= 0.85;
+    const damping = isInlet
+      ? Math.max(0.03, 1 - 0.97 * closure)
+      : Math.max(0.10, 1 - 0.88 * closure);
+    const effectiveFactor = (state?.speedFactor ?? 0) * damping;
+    const slack = baseSlack || moseBlocked || moseStagnant;
+
+    const rgb = moseBlocked
+      ? (isDark ? '245, 158, 11' : '217, 119, 6')
+      : moseStagnant
+      ? (isDark ? '148, 163, 184' : '100, 116, 139')
+      : !state || baseSlack
+      ? (isDark ? '148, 163, 184' : '100, 116, 139')
+      : dir < 0
+      ? '45, 212, 191'
+      : '56, 189, 248';
+
+    const trailPx = moseBlocked ? 4 : moseStagnant ? 6 : 8 + 18 * effectiveFactor;
+
+    // Velo d'acqua lungo l'asse: indica il canale anche quando la corrente è ferma o bloccata dal MOSE
     ctx.beginPath();
     for (let i = 0; i < path.xs.length; i++) {
       const x = sx(path.xs[i]);
@@ -121,7 +177,7 @@ export function drawCurrentFlow(rc: RenderContext): void {
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle = `rgba(${rgb}, 0.10)`;
+    ctx.strokeStyle = `rgba(${rgb}, ${moseBlocked ? '0.18' : '0.10'})`;
     ctx.lineWidth = Math.max(3, Math.min(path.half * 2 * camera.s, 40));
     ctx.stroke();
 
@@ -132,16 +188,24 @@ export function drawCurrentFlow(rc: RenderContext): void {
       particles.set(chan.id, list);
     }
 
-    const speed = chan.maxSpeedMs * (state?.speedFactor ?? 0) * VISUAL_SPEED;
+    const speed = chan.maxSpeedMs * effectiveFactor * VISUAL_SPEED;
     const trail = Math.min(path.length / 3, trailPx / camera.s);
     ctx.lineWidth = lineWidth;
 
     for (const p of list) {
-      p.s += dir * speed * dt;
-      p.age += dt;
-      if (p.age > p.life) Object.assign(p, spawn(path, true));
-      // chi esce da un capo rientra dall'altro, nel verso della corrente
-      else if (p.s < 0 || p.s > path.length) Object.assign(p, spawn(path, false), { s: dir > 0 ? 0 : path.length });
+      if (moseBlocked) {
+        // Alla bocca chiusa l'acqua non attraversa: lieve oscillazione residua sul posto
+        p.s += Math.sin(p.age * 2.4 + p.off * 5) * 6 * dt;
+        p.s = Math.max(trail, Math.min(path.length - trail, p.s));
+        p.age += dt;
+        if (p.age > p.life) Object.assign(p, spawn(path, true));
+      } else {
+        p.s += dir * speed * dt;
+        p.age += dt;
+        if (p.age > p.life) Object.assign(p, spawn(path, true));
+        // chi esce da un capo rientra dall'altro, nel verso della corrente
+        else if (p.s < 0 || p.s > path.length) Object.assign(p, spawn(path, false), { s: dir > 0 ? 0 : path.length });
+      }
 
       const [hx, hy] = flowPointAt(path, p.s, p.off);
       const x = sx(hx);
@@ -151,7 +215,8 @@ export function drawCurrentFlow(rc: RenderContext): void {
       // dissolvenza all'inizio e alla fine della vita della particella e ai capi del canale
       const lifeFade = Math.sin(Math.PI * Math.min(1, p.age / p.life));
       const endFade = Math.min(1, p.s / (trail * 2 + 1), (path.length - p.s) / (trail * 2 + 1));
-      const alpha = (slack ? 0.35 : 0.85) * (reduced || !state ? 0.6 : lifeFade) * Math.max(0, endFade);
+      const baseAlpha = moseBlocked ? 0.55 : moseStagnant ? 0.35 : slack ? 0.35 : 0.85;
+      const alpha = baseAlpha * (reduced || (!state && !moseBlocked && !moseStagnant) ? 0.6 : lifeFade) * Math.max(0, endFade);
       if (alpha < 0.03) continue;
 
       ctx.beginPath();
@@ -165,9 +230,19 @@ export function drawCurrentFlow(rc: RenderContext): void {
     }
 
     if (camera.s > 0.03) {
-      const label = !state ? 'n.d.' : slack ? t('ui.lagoonHydro.slack') : `~${(chan.maxSpeedKnots * state.speedFactor).toFixed(1)} kn`;
+      const label = moseBlocked
+        ? t('ui.lagoonHydro.moseBlocked')
+        : moseStagnant
+        ? t('ui.lagoonHydro.moseStagnant')
+        : !state
+        ? 'n.d.'
+        : baseSlack
+        ? t('ui.lagoonHydro.slack')
+        : `~${(chan.maxSpeedKnots * effectiveFactor).toFixed(1)} kn`;
       ctx.font = '600 9px "DM Mono", monospace';
-      ctx.fillStyle = isDark ? 'rgba(226, 232, 240, 0.85)' : 'rgba(15, 23, 42, 0.85)';
+      ctx.fillStyle = moseBlocked
+        ? (isDark ? 'rgba(253, 224, 71, 0.92)' : 'rgba(180, 83, 9, 0.92)')
+        : (isDark ? 'rgba(226, 232, 240, 0.85)' : 'rgba(15, 23, 42, 0.85)');
       ctx.fillText(label, sx(mx(chan.lon)) + 8, sy(my(chan.lat)) - 6);
     }
   }
