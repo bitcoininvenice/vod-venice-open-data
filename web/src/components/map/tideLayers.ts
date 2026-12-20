@@ -5,17 +5,29 @@ import { PASSERELLE_MIN_THRESHOLD_CM, isPasserellaExpected } from '@/lib/passere
 import { prefersReducedMotion } from './mapHelpers';
 
 export function drawMose(rc: RenderContext): void {
-  const { ctx, isDark, sx, sy, mx, my, camera, showMose, tide } = rc;
-  const dynamicPhase = tide.moseStatus;
-  const isGateRaised = dynamicPhase !== 'ABBASSATO';
-  // Le paratie compaiono da sole quando sono (o si stimano) alzate
-  if (!showMose && !isGateRaised) return;
+  const { ctx, isDark, sx, sy, mx, my, camera, showMose, tide, moseGates, zoomed, t } = rc;
+  const isSimulated = tide.moseBasis === 'simulated';
+  // Mostra le paratoie quando il layer MOSE è attivo (oppure nel simulatore a paratoie alzate)
+  if (!showMose && !(isSimulated && tide.moseStatus !== 'ABBASSATO')) return;
 
-  const dynamicProgress = tide.moseLiftProgress;
   const time = Date.now() / 1000;
   const reduced = prefersReducedMotion();
+  const liveById = new Map(moseGates.map((g) => [g.id, g]));
 
-  MOSE_GATES.forEach((gate, gateIdx) => {
+  // Calcola fase e progresso per singola barriera (usa lo stato ufficiale live se disponibile)
+  const resolvedGates = MOSE_GATES.map((gate) => {
+    const live = liveById.get(gate.id);
+    if (!isSimulated && tide.moseBasis === 'measured' && live && live.status !== 'NON_DISPONIBILE') {
+      const progress = live.status === 'ATTIVATO' ? 1 : live.status === 'IN_SOLLEVAMENTO' ? 0.6 : 0;
+      return { gate, phase: live.status, progress };
+    }
+    return { gate, phase: tide.moseStatus, progress: tide.moseLiftProgress };
+  });
+
+  const lidoNorthPhase = resolvedGates.find((g) => g.gate.id === 'mose-lido-treporti')?.phase;
+
+  resolvedGates.forEach(({ gate, phase: dynamicPhase, progress: dynamicProgress }, gateIdx) => {
+    const isGateRaised = dynamicPhase !== 'ABBASSATO';
     // Coordinate dei due estremi attraverso la bocca di porto
     const sLon = gate.startLon ?? gate.lon - 0.003;
     const sLat = gate.startLat ?? gate.lat + 0.003;
@@ -46,6 +58,16 @@ export function drawMose(rc: RenderContext): void {
     if (tide.moseBasis === 'forecast') ctx.globalAlpha = 0.6;
 
     if (isGateRaised) {
+      // 0. ALONE AMBRA PULSANTE DI STATO ATTIVO (visibile anche a zoom lagunare)
+      const pulse = reduced ? 0.35 : (0.22 + 0.16 * Math.sin(time * 2.6 + gateIdx * 1.1));
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = `rgba(250, 204, 21, ${(pulse * dynamicProgress).toFixed(2)})`;
+      ctx.lineWidth = Math.max(11, Math.min(20, 9 + 48 * camera.s));
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
       // 1. ALONE DI DIFESA LAGUNARE: Velo calmo e protetto sul versante laguna (-nx, -ny)
       const haloWidth = Math.max(4.0, Math.min(8.0, 3.0 + 35 * camera.s)) * dynamicProgress;
       if (haloWidth > 1) {
@@ -159,7 +181,48 @@ export function drawMose(rc: RenderContext): void {
         ctx.fill();
       });
 
+      // 7. ETICHETTA STATO ATTIVO SULLA BOCCA DI PORTO
+      // A zoom lagunare evita la sovrapposizione tra Lido Treporti e Lido San Nicolò se hanno lo stesso stato
+      const skipDuplicateLido = !zoomed && gate.id === 'mose-lido-sannicolo' && lidoNorthPhase === dynamicPhase;
+      if (!skipDuplicateLido) {
+        const label = dynamicPhase === 'IN_SOLLEVAMENTO'
+          ? t('ui.mose.mapBadgeLifting')
+          : t('ui.mose.mapBadgeRaised');
+        const midX = (x1 + x2) / 2;
+        const midY = (y1 + y2) / 2;
+        const offsetDist = zoomed ? 18 : 14;
+        const bx = midX + nx * offsetDist;
+        const by = midY + ny * offsetDist;
 
+        ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const textW = ctx.measureText(label).width;
+        const padX = 7;
+        const dotSpace = 8;
+        const pillW = textW + padX * 2 + dotSpace;
+        const pillH = 18;
+        const px = bx - pillW / 2;
+        const py = by - pillH / 2;
+        const r = 9;
+
+        ctx.beginPath();
+        ctx.roundRect(px, py, pillW, pillH, r);
+        ctx.fillStyle = isDark ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 251, 235, 0.95)';
+        ctx.fill();
+        ctx.strokeStyle = dynamicPhase === 'IN_SOLLEVAMENTO' ? '#f59e0b' : '#eab308';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        // Pallino stato attivo
+        ctx.beginPath();
+        ctx.arc(px + padX + 2.5, by, 3, 0, Math.PI * 2);
+        ctx.fillStyle = dynamicPhase === 'IN_SOLLEVAMENTO' ? '#f59e0b' : '#facc15';
+        ctx.fill();
+
+        ctx.fillStyle = isDark ? '#fef08a' : '#92400e';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, px + padX + dotSpace, by + 0.5);
+      }
     } else {
       // MOSE ABBASSATO SUL FONDALE (CANALE LIBERO E NAVIGABILE)
       ctx.beginPath();

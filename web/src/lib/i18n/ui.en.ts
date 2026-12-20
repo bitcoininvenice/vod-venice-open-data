@@ -185,6 +185,8 @@ export const enUi: UiTranslations = {
     gateStatus_IN_SOLLEVAMENTO: "Lifting",
     gateStatus_ATTIVATO: "Raised",
     gateStatus_NON_DISPONIBILE: "n/a",
+    mapBadgeRaised: "MOSE RAISED",
+    mapBadgeLifting: "MOSE LIFTING",
     previsioneEstremaliCpsm: "CPSM forecast extremes",
     ultimoAggiornamento: "last updated",
     bocchePorto: "Port inlets",

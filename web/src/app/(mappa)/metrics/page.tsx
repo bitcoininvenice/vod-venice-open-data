@@ -442,9 +442,7 @@ export default function MetricsPage() {
                   </div>
 
                   {tideForecast && (tideForecast.extremes?.length ?? 0) > 0 && (
-                    <div className="rounded-xl overflow-hidden bg-[var(--ground)] border border-blue-500/25 p-2 sm:p-4">
-                      <TideForecastChart forecast={tideForecast} liveTideLevel={metrics?.tideLevelCm} />
-                    </div>
+                    <TideForecastChart forecast={tideForecast} liveTideLevel={metrics?.tideLevelCm} />
                   )}
 
                   <MethodBox
@@ -468,13 +466,12 @@ export default function MetricsPage() {
                         .map((p) => (
                           <div
                             key={p.timestampMs}
-                            className={`p-3 rounded-xl border flex flex-col justify-between gap-1 text-center ${
-                              p.heightCm >= 110
+                            className={`p-3 rounded-xl border flex flex-col justify-between gap-1 text-center ${p.heightCm >= 110
                                 ? 'bg-rose-500/15 border-rose-500/40'
                                 : p.heightCm >= 95
-                                ? 'bg-amber-500/15 border-amber-500/40'
-                                : 'bg-[var(--ground)] border-[var(--rule)]'
-                            }`}
+                                  ? 'bg-amber-500/15 border-amber-500/40'
+                                  : 'bg-[var(--ground)] border-[var(--rule)]'
+                              }`}
                           >
                             <div className="flex items-center justify-between text-[10px] font-mono text-[var(--ink-3)]">
                               <span className="font-bold">{p.isHighTide ? m('high') : m('low')}</span>
@@ -507,20 +504,18 @@ export default function MetricsPage() {
                     return (
                       <div
                         key={b.canalName}
-                        className={`p-3.5 rounded-xl border flex flex-col justify-between gap-2 ${
-                          tone === 'rose'
+                        className={`p-3.5 rounded-xl border flex flex-col justify-between gap-2 ${tone === 'rose'
                             ? 'bg-rose-500/10 border-rose-500/30'
                             : tone === 'amber'
-                            ? 'bg-amber-500/10 border-amber-500/30'
-                            : 'bg-[var(--ground)] border-[var(--rule)]'
-                        }`}
+                              ? 'bg-amber-500/10 border-amber-500/30'
+                              : 'bg-[var(--ground)] border-[var(--rule)]'
+                          }`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <strong className="text-xs font-bold text-[var(--ink)]">{b.canalName}</strong>
                           <span
-                            className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${
-                              tone === 'rose' ? 'bg-rose-500/20 text-rose-300' : tone === 'amber' ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300'
-                            }`}
+                            className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${tone === 'rose' ? 'bg-rose-500/20 text-rose-300' : tone === 'amber' ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300'
+                              }`}
                           >
                             {m(RISK_KEY[b.riskFactor])}
                           </span>
@@ -568,13 +563,12 @@ export default function MetricsPage() {
                       <div className="flex items-center justify-between gap-2">
                         <strong className="text-xs font-bold text-[var(--ink)]">{z.zoneName}</strong>
                         <span
-                          className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${
-                            z.heatStressCategory === 'Pericolo'
+                          className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${z.heatStressCategory === 'Pericolo'
                               ? 'bg-rose-500/20 text-rose-300'
                               : z.heatStressCategory === 'Cautela Estrema'
-                              ? 'bg-amber-500/20 text-amber-300'
-                              : 'bg-emerald-500/20 text-emerald-300'
-                          }`}
+                                ? 'bg-amber-500/20 text-amber-300'
+                                : 'bg-emerald-500/20 text-emerald-300'
+                            }`}
                         >
                           {m(HEAT_KEY[z.heatStressCategory])}
                         </span>
@@ -619,11 +613,10 @@ export default function MetricsPage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setPlatformSector(id)}
-                    className={`px-3 py-1.5 rounded-xl font-medium transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                      active
+                    className={`px-3 py-1.5 rounded-xl font-medium transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${active
                         ? 'bg-purple-600 text-white font-semibold shadow-md shadow-purple-600/20'
                         : 'bg-[var(--rule)]/40 text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--rule)]'
-                    }`}
+                      }`}
                   >
                     <span>{m(`sector_${id}`)}</span>
                     <span className={`text-[10px] font-mono px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[var(--rule)] text-[var(--ink-3)]'}`}>{count}</span>

@@ -661,6 +661,12 @@ export default function HomePage() {
         tideLevel={data.tideLevel ?? (data.tideInfo?.forecast ? currentDynamicTide.lagoonTideCm : null)}
         tideObservedAt={data.tideInfo.observedAt}
         tideTrend={data.tideInfo.trend}
+        moseActive={
+          currentDynamicTide.moseBasis === 'measured' &&
+          (currentDynamicTide.moseStatus === 'ATTIVATO' || currentDynamicTide.moseStatus === 'IN_SOLLEVAMENTO')
+            ? currentDynamicTide.moseStatus
+            : null
+        }
       />
 
       {/* Main Map Canvas Area */}

@@ -183,6 +183,8 @@ export const itUi = {
     gateStatus_IN_SOLLEVAMENTO: "In sollevamento",
     gateStatus_ATTIVATO: "Sollevate",
     gateStatus_NON_DISPONIBILE: "n.d.",
+    mapBadgeRaised: "MOSE SOLLEVATO",
+    mapBadgeLifting: "MOSE IN SOLLEVAMENTO",
     previsioneEstremaliCpsm: "Previsione estremali CPSM",
     ultimoAggiornamento: "ultimo aggiornamento",
     bocchePorto: "Bocche di porto",

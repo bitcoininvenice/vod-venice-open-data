@@ -8,8 +8,8 @@ type MoseStatus = 'ABBASSATO' | 'IN_SOLLEVAMENTO' | 'ATTIVATO' | 'IN_ABBASSAMENT
 export type TideSource = 'measured' | 'forecast' | 'simulated' | 'none';
 
 /**
- * Su cosa si basa lo stato del MOSE (il Consorzio non pubblica lo stato delle paratie come open data):
- * - measured: dedotto dalle misure CPSM lato mare / lato laguna alle bocche di porto
+ * Su cosa si basa lo stato del MOSE:
+ * - measured: stato operativo reale pubblicato dall'Autorità per la Laguna (MOSEGEST) oppure dedotto dalle misure CPSM alle bocche
  * - forecast: chiusura probabile secondo la previsione CPSM (picco >= 110 cm)
  * - simulated: scelto nel simulatore
  */
@@ -101,6 +101,15 @@ function inletReadings(gates: MoseGateItem[]): { sea: number; lagoon: number }[]
     out.push({ sea: g.tideSeaCm, lagoon: g.tideLagoonCm });
   }
   return out;
+}
+
+/** Stato reale aggregato pubblicato dall'Autorità per la Laguna sulle 4 barriere; null se non disponibile. */
+export function officialMosePhase(gates: MoseGateItem[] | undefined): { status: MoseStatus; progress: number } | null {
+  if (!gates || gates.length === 0) return null;
+  if (gates.some((g) => g.status === 'ATTIVATO')) return { status: 'ATTIVATO', progress: 1 };
+  if (gates.some((g) => g.status === 'IN_SOLLEVAMENTO')) return { status: 'IN_SOLLEVAMENTO', progress: 0.6 };
+  if (gates.some((g) => g.status === 'ABBASSATO')) return { status: 'ABBASSATO', progress: 0 };
+  return null;
 }
 
 /** true/false se le misure alle bocche indicano paratie chiuse/aperte; null se mancano le misure. */
@@ -205,17 +214,29 @@ export function resolveTideState(options: ResolveTideOptions): DynamicTideState 
   const live = liveTideLevel != null && Number.isFinite(liveTime) ? { time: liveTime, levelCm: liveTideLevel } : null;
   const nearLive = !!live && Math.abs(target - live.time) <= LIVE_WINDOW_MS;
 
-  // Stato del MOSE: misure alle bocche (solo vicino all'ora attuale), altrimenti previsione
-  const measuredClosed = Math.abs(target - now) <= LIVE_WINDOW_MS ? measuredMoseClosure(moseGates) : null;
+  // Stato del MOSE: vicino all'ora attuale ha priorità lo stato ufficiale Autorità per la Laguna,
+  // poi le misure mareografiche alle bocche, infine la previsione CPSM.
+  const isNearNow = Math.abs(target - now) <= LIVE_WINDOW_MS;
+  const officialPhase = isNearNow ? officialMosePhase(moseGates) : null;
+  const measuredClosed = isNearNow ? measuredMoseClosure(moseGates) : null;
   const predicted = forecastMosePhase(extremes, target);
   let mose: { status: MoseStatus; progress: number; basis: MoseBasis };
-  if (measuredClosed) mose = { status: 'ATTIVATO', progress: 1, basis: 'measured' };
-  else if (predicted.status !== 'ABBASSATO') mose = { ...predicted, basis: 'forecast' };
-  else mose = { status: 'ABBASSATO', progress: 0, basis: measuredClosed === false ? 'measured' : extremes.length > 0 ? 'forecast' : 'none' };
+  if (officialPhase && officialPhase.status !== 'ABBASSATO') {
+    mose = { ...officialPhase, basis: 'measured' };
+  } else if (measuredClosed) {
+    mose = { status: 'ATTIVATO', progress: 1, basis: 'measured' };
+  } else if (officialPhase && officialPhase.status === 'ABBASSATO') {
+    mose = { status: 'ABBASSATO', progress: 0, basis: 'measured' };
+  } else if (predicted.status !== 'ABBASSATO') {
+    mose = { ...predicted, basis: 'forecast' };
+  } else {
+    mose = { status: 'ABBASSATO', progress: 0, basis: measuredClosed === false ? 'measured' : extremes.length > 0 ? 'forecast' : 'none' };
+  }
   mose.progress = Math.max(0, Math.min(1, mose.progress));
 
+  const isMeasuredActive = mose.basis === 'measured' && mose.status !== 'ABBASSATO';
   // Curva senza MOSE: estremi previsti, ancorata alla misura quando la misura non è "dietro" le paratie
-  const anchorLive = live && !measuredClosed && predicted.status === 'ABBASSATO' ? live : null;
+  const anchorLive = live && !isMeasuredActive && predicted.status === 'ABBASSATO' ? live : null;
   const curve: CurvePoint[] = anchorLive
     ? [...extremes.filter((e) => Math.abs(e.time - anchorLive.time) > LIVE_WINDOW_MS), { ...anchorLive, type: 'live' as const }]
         .sort((a, b) => a.time - b.time)
@@ -235,7 +256,7 @@ export function resolveTideState(options: ResolveTideOptions): DynamicTideState 
 
   const measuredSea = inletReadings(moseGates ?? []).map((r) => r.sea);
   const seaTideCm = sea?.levelCm
-    ?? (measuredClosed && measuredSea.length ? Math.round(measuredSea.reduce((a, b) => a + b, 0) / measuredSea.length) : null)
+    ?? (isMeasuredActive && measuredSea.length ? Math.round(measuredSea.reduce((a, b) => a + b, 0) / measuredSea.length) : null)
     ?? lagoonTideCm;
 
   const next = extremes.find((e) => e.time > target) ?? null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { measuredMoseClosure, resolveTideState } from './tideCurve';
+import { measuredMoseClosure, officialMosePhase, resolveTideState } from './tideCurve';
 import type { MoseGateItem } from './types';
 import type { TideForecast } from './contracts/tide';
 
@@ -169,5 +169,58 @@ describe('tideCurve', () => {
     expect(res.levelSource).toBe('forecast');
     expect(res.lagoonTideCm).toBeGreaterThan(30);
     expect(res.lagoonTideCm).toBeLessThan(40);
+  });
+
+  it('usa lo stato operativo ufficiale Autorita per la Laguna quando le paratoie sono sollevate', () => {
+    const raisedGates: MoseGateItem[] = [
+      { ...gate(95, 78, 'mose-lido-treporti'), status: 'ATTIVATO' },
+      { ...gate(95, 78, 'mose-lido-sannicolo'), status: 'ATTIVATO' },
+      { ...gate(92, 76, 'mose-malamocco'), status: 'ABBASSATO' },
+      { ...gate(90, 74, 'mose-chioggia'), status: 'ABBASSATO' },
+    ];
+    expect(officialMosePhase(raisedGates)).toEqual({ status: 'ATTIVATO', progress: 1 });
+
+    const res = resolveTideState({
+      liveTideLevel: 78,
+      moseGates: raisedGates,
+      referenceDate: new Date('2026-10-12T10:00:00+02:00'),
+    });
+    expect(res.moseStatus).toBe('ATTIVATO');
+    expect(res.isMoseRaised).toBe(true);
+    expect(res.moseBasis).toBe('measured');
+    expect(res.moseLiftProgress).toBe(1);
+  });
+
+  it('riconosce lo stato ufficiale IN_SOLLEVAMENTO anche senza previsione >= 110 cm', () => {
+    const liftingGates: MoseGateItem[] = [
+      { ...gate(null, null, 'mose-lido-treporti'), status: 'IN_SOLLEVAMENTO' },
+      { ...gate(null, null, 'mose-malamocco'), status: 'ABBASSATO' },
+    ];
+    const res = resolveTideState({
+      liveTideLevel: 72,
+      moseGates: liftingGates,
+      referenceDate: new Date('2026-10-12T10:00:00+02:00'),
+    });
+    expect(res.moseStatus).toBe('IN_SOLLEVAMENTO');
+    expect(res.isMoseRaised).toBe(true);
+    expect(res.moseBasis).toBe('measured');
+    expect(res.moseLiftProgress).toBeCloseTo(0.6);
+  });
+
+  it('rispetta lo stato ufficiale ABBASSATO vicino all ora attuale anche con picco previsto >= 110 cm', () => {
+    const loweredGates: MoseGateItem[] = [
+      { ...gate(88, 82, 'mose-lido-treporti'), status: 'ABBASSATO' },
+      { ...gate(86, 80, 'mose-malamocco'), status: 'ABBASSATO' },
+    ];
+    const res = resolveTideState({
+      forecast: mockForecast,
+      liveTideLevel: 82,
+      liveObservedAt: '2026-10-12 10:00:00',
+      moseGates: loweredGates,
+      referenceDate: new Date('2026-10-12T10:00:00+02:00'),
+    });
+    expect(res.moseStatus).toBe('ABBASSATO');
+    expect(res.isMoseRaised).toBe(false);
+    expect(res.moseBasis).toBe('measured');
   });
 });

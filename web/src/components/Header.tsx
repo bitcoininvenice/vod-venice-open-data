@@ -25,6 +25,8 @@ interface HeaderProps {
   tideLevel: number | null;
   tideObservedAt?: string | null;
   tideTrend?: 'IN_AUMENTO' | 'IN_CALO' | null;
+  /** Stato operativo reale MOSE quando le paratoie sono sollevate o in sollevamento */
+  moseActive?: 'ATTIVATO' | 'IN_SOLLEVAMENTO' | null;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -41,6 +43,7 @@ export const Header: React.FC<HeaderProps> = ({
   tideLevel,
   tideObservedAt,
   tideTrend,
+  moseActive,
 }) => {
   const { t } = useTranslation();
   const viewLabels: Record<CameraViewPreset, string> = {
@@ -78,11 +81,15 @@ export const Header: React.FC<HeaderProps> = ({
             className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-mono shrink-0 cursor-pointer transition-all ${
               tideLevel !== null && tideLevel >= 110
                 ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 motion-safe:animate-pulse'
+                : moseActive
+                ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/45'
                 : tideLevel !== null && tideLevel >= 80
                 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                 : 'bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30'
             }`}
             title={`${t('header.tide')} · CPSM Punta Salute · ${formatLocalStamp(tideObservedAt)} · ${
+              moseActive ? `${t(moseActive === 'IN_SOLLEVAMENTO' ? 'ui.mose.statusLifting' : 'ui.mose.statusRaised')} · ` : ''
+            }${
               tideTrend === 'IN_AUMENTO' ? t('header.tideRising') : tideTrend === 'IN_CALO' ? t('header.tideFalling') : ''
             } · ${t('header.tideClickHint')}`}
           >
@@ -90,6 +97,11 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="font-bold text-[var(--ink)]">{formatSignedCm(tideLevel, '')}</span>
             {tideTrend === 'IN_AUMENTO' && <TrendingUp className="w-3 h-3 text-rose-400" />}
             {tideTrend === 'IN_CALO' && <TrendingDown className="w-3 h-3 text-cyan-400" />}
+            {moseActive && (
+              <span className="px-1 py-0.5 rounded bg-amber-400/25 border border-amber-400/50 text-[9px] font-bold text-amber-200">
+                MOSE
+              </span>
+            )}
           </button>
 
           {onOpenLayers && (
@@ -176,11 +188,15 @@ export const Header: React.FC<HeaderProps> = ({
           className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono whitespace-nowrap transition-all cursor-pointer ${
             tideLevel !== null && tideLevel >= 110
               ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40 motion-safe:animate-pulse'
+              : moseActive
+              ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/45'
               : tideLevel !== null && tideLevel >= 80
               ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
               : 'bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30'
           }`}
           title={`${t('header.tide')} · CPSM Punta Salute · ${formatLocalStamp(tideObservedAt)} · ${
+            moseActive ? `${t(moseActive === 'IN_SOLLEVAMENTO' ? 'ui.mose.statusLifting' : 'ui.mose.statusRaised')} · ` : ''
+          }${
             tideTrend === 'IN_AUMENTO' ? t('header.tideRising') : tideTrend === 'IN_CALO' ? t('header.tideFalling') : ''
           } · ${t('header.tideClickHint')}`}
         >
@@ -189,6 +205,12 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="font-bold text-[var(--ink)]">{formatSignedCm(tideLevel)}</span>
           {tideTrend === 'IN_AUMENTO' && <TrendingUp className="w-3.5 h-3.5 text-rose-400" />}
           {tideTrend === 'IN_CALO' && <TrendingDown className="w-3.5 h-3.5 text-cyan-400" />}
+          {moseActive && (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-400/25 border border-amber-400/50 text-[10px] font-bold tracking-wide text-amber-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 motion-safe:animate-pulse" aria-hidden />
+              MOSE
+            </span>
+          )}
         </button>
 
         {/* Theme / Palette Switcher */}
