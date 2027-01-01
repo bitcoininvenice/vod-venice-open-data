@@ -136,7 +136,7 @@ export function DameDirectoryView() {
           setCategory(id);
           e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         }}
-        className={`group relative snap-start shrink-0 lg:shrink flex flex-col items-center justify-center gap-0.5 px-2.5 lg:px-1.5 py-2.5 min-w-[88px] lg:min-w-0 transition-all cursor-pointer ${
+        className={`group relative snap-start shrink-0 lg:shrink flex flex-col items-center justify-center gap-1 px-3.5 lg:px-2 py-3.5 min-w-[96px] lg:min-w-0 transition-all cursor-pointer ${
           active
             ? `${visual.activeGradient} text-white shadow-inner`
             : count === 0
@@ -145,16 +145,16 @@ export function DameDirectoryView() {
         }`}
       >
         <Icon
-          className={`w-5 h-5 sm:w-6 sm:h-6 stroke-[1.7] transition-all group-hover:scale-105 ${
+          className={`w-6 h-6 sm:w-7 sm:h-7 stroke-[1.7] transition-all group-hover:scale-105 ${
             active ? 'text-white' : `text-[var(--ink-2)] ${visual.hoverIconColor}`
           }`}
           aria-hidden
         />
-        <span className="text-[11.5px] leading-tight text-center whitespace-nowrap lg:whitespace-normal font-bold mt-0.5">
+        <span className="text-xs leading-tight text-center whitespace-nowrap lg:whitespace-normal font-bold mt-0.5">
           {label}
         </span>
         <span
-          className={`text-[9.5px] font-mono tabular-nums whitespace-nowrap ${
+          className={`text-[10px] font-mono tabular-nums whitespace-nowrap ${
             active ? 'text-white/90 font-semibold' : 'text-[var(--ink-3)]'
           }`}
         >
@@ -212,9 +212,9 @@ export function DameDirectoryView() {
         </div>
       </section>
 
-      {/* Barra categorie compatta */}
+      {/* Barra categorie */}
       <section className="w-full bg-[var(--ground)]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-0 flex flex-col items-center">
+        <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-0 flex flex-col items-center">
           {/* Desktop (lg+): tutte le 13 categorie visibili insieme in un'unica fila; Mobile/Tablet: scorrevole orizzontalmente */}
           <div
             className="w-full flex items-stretch justify-start gap-0 overflow-x-auto no-scrollbar scroll-smooth snap-x lg:grid lg:grid-cols-[repeat(13,minmax(0,1fr))] lg:overflow-visible"
