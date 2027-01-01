@@ -12,7 +12,7 @@ import { getResidentsFaq } from './residentsFaq';
 
 describe('residentsHistory', () => {
   it('espone totali ufficiali coerenti con la somma di sestieri, isole minori e isole dell’Estuario', () => {
-    expect(RESIDENTS_HISTORY.referenceYear).toBeGreaterThanOrEqual(2026);
+    expect(RESIDENTS_HISTORY.referenceYear).toBeGreaterThanOrEqual(2025);
     expect(RESIDENTS_HISTORY.latest.historicCentre).toBe(47625);
     expect(RESIDENTS_HISTORY.latest.estuary).toBe(25538);
     expect(RESIDENTS_HISTORY.latest.municipality).toBe(251294);

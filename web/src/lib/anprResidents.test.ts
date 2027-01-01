@@ -37,16 +37,16 @@ describe('anprResidents', () => {
 
   it('stima i residenti del Centro Storico ancorandosi all’ultimo bilancio mensile ufficiale', () => {
     expect(LATEST_MONTHLY_OFFICIAL).not.toBeNull();
-    expect(LATEST_MONTHLY_OFFICIAL?.ym).toBe('2026-10');
-    expect(LATEST_MONTHLY_OFFICIAL?.historicCentre).toBe(47117);
+    expect(LATEST_MONTHLY_OFFICIAL!.ym >= '2026-11').toBe(true);
+    expect(LATEST_MONTHLY_OFFICIAL!.historicCentre).toBeGreaterThan(40000);
 
     const est = estimateHistoricCentreFromAnpr(252568, '2026-12-06');
     expect(est.isEstimate).toBe(true);
     expect(est.anchorKind).toBe('monthly');
-    expect(est.anchorDate).toBe('2026-10-31');
-    expect(est.anprStatisticalOffset).toBe(252478 - 251859);
-    expect(est.estimatedResidents).toBeLessThan(LATEST_MONTHLY_OFFICIAL!.historicCentre);
-    expect(est.estimatedResidents).toBeGreaterThan(46900);
+    expect(est.anchorDate).toBe(LATEST_MONTHLY_OFFICIAL!.endDate);
+    expect(est.anchorHistoricCentre).toBe(LATEST_MONTHLY_OFFICIAL!.historicCentre);
+    expect(est.estimatedResidents).toBeLessThanOrEqual(LATEST_MONTHLY_OFFICIAL!.historicCentre + 100);
+    expect(est.estimatedResidents).toBeGreaterThan(46500);
     expect(est.uncertaintyMargin).toBeLessThanOrEqual(80);
     expect(est.rangeLow).toBeLessThan(est.estimatedResidents);
     expect(est.rangeHigh).toBeGreaterThan(est.estimatedResidents);

@@ -3085,7 +3085,7 @@ export const itUi = {
     faq1Q: "Cos'è VOD – Venice Open Data e quanto costa?",
     faq1A: "VOD è una piattaforma civica indipendente, gratuita (0 €) e open source sui dati pubblici di Venezia. Non richiede registrazione e non usa cookie pubblicitari. Ogni dato dichiara sempre ente fonte, licenza e data di aggiornamento.",
     faq2Q: "Quanti residenti vivono oggi a Venezia Centro Storico?",
-    faq2A: "Secondo il bilancio mensile ufficiale del Comune di Venezia (ottobre 2026), nel Centro Storico vivono 47.117 residenti. Nel 1951 il picco era di 174.808 abitanti (−73%). VOD calcola inoltre una stima giornaliera usando i dati ANPR del Ministero dell'Interno.",
+    faq2A: "Secondo il bilancio mensile ufficiale del Comune di Venezia (novembre 2026), nel Centro Storico vivono 47.112 residenti. Nel 1951 il picco era di 174.808 abitanti (−73%). VOD calcola inoltre una stima giornaliera usando i dati ANPR del Ministero dell'Interno.",
     faq3Q: "Quando si alza il MOSE e come funziona il simulatore di acqua alta?",
     faq3A: "Con una previsione da +110 cm a Punta della Salute il sistema MOSE di norma si attiva. Secondo la tabella ufficiale CPSM, a +110 cm si allaga il 12,2% del suolo pubblico senza barriere. Su VOD puoi simulare ogni livello e trovare il percorso a piedi più asciutto.",
     faq4Q: "Come vedere i vaporetti ACTV in tempo reale e i ritardi?",

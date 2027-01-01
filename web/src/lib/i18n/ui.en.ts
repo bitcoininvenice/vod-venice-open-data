@@ -3087,7 +3087,7 @@ export const enUi: UiTranslations = {
     faq1Q: "What is VOD – Venice Open Data and how much does it cost?",
     faq1A: "VOD is an independent, free (€0), open-source civic platform for Venice public data. It requires no account and uses no advertising cookies. Every value states its publisher, licence, and update time.",
     faq2Q: "How many residents live in Venice Historic Centre today?",
-    faq2A: "According to the official City of Venice monthly balance (October 2026), 47,117 residents live in the Historic Centre. That is 73% below the 1951 peak of 174,808 residents. VOD also computes a daily estimate from ANPR civil registry open data.",
+    faq2A: "According to the official City of Venice monthly balance (November 2026), 47,112 residents live in the Historic Centre. That is 73% below the 1951 peak of 174,808 residents. VOD also computes a daily estimate from ANPR civil registry open data.",
     faq3Q: "When do the MOSE barriers rise and how does the flood simulator work?",
     faq3A: "MOSE flood barriers normally activate when the forecast reaches +110 cm at Punta della Salute. According to the official CPSM table, +110 cm floods 12.2% of public ground without barriers. On VOD you can simulate any level and find the driest walking route.",
     faq4Q: "How can I track live ACTV waterbuses and delays?",

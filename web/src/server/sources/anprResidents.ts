@@ -16,7 +16,24 @@ const ANPR_API_CSV_URL =
   'https://api.github.com/repos/italia/anpr-opendata/contents/data/popolazione_residente_export.csv';
 
 const CACHE_TTL_MS = 60 * 60 * 1000; // 1 ora (ANPR si aggiorna ogni mattina verso le 10:15)
-const MONTHLY_TTL_MS = 6 * 60 * 60 * 1000; // 6 ore (controllo nuovi bilanci mensili .ods del Comune)
+const MONTHLY_TTL_MS = 6 * 60 * 60 * 1000; // 6 ore quando la verifica mensile riesce
+const MONTHLY_RETRY_TTL_MS = 10 * 60 * 1000; // 10 min se /it/content/mensili non risponde o e bloccata
+
+const MONTH_NAMES_UPPER = [
+  '',
+  'GENNAIO',
+  'FEBBRAIO',
+  'MARZO',
+  'APRILE',
+  'MAGGIO',
+  'GIUGNO',
+  'LUGLIO',
+  'AGOSTO',
+  'SETTEMBRE',
+  'OTTOBRE',
+  'NOVEMBRE',
+  'DICEMBRE',
+];
 
 const ITALIAN_MONTHS: Record<string, number> = {
   gennaio: 1,
@@ -47,13 +64,14 @@ async function fetchTextWithTimeout(url: string, accept?: string): Promise<strin
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     const headers: Record<string, string> = {
-      'User-Agent': 'VOD-VeniceOpenData/1.0 (+https://venice-open-data.vercel.app)',
+      'User-Agent': 'VOD-VeniceOpenData/2.0 (+https://venice-open-data.vercel.app)',
+      Accept: accept ?? 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'it-IT,it;q=0.9,en;q=0.8',
     };
-    if (accept) headers.Accept = accept;
     const res = await fetch(url, {
       headers,
       signal: ctrl.signal,
-      next: { revalidate: 3600 },
+      cache: 'no-store',
     });
     if (!res.ok) return null;
     return await res.text();
@@ -70,10 +88,12 @@ async function fetchBufferWithTimeout(url: string): Promise<Buffer | null> {
   try {
     const res = await fetch(url, {
       headers: {
-        'User-Agent': 'VOD-VeniceOpenData/1.0 (+https://venice-open-data.vercel.app)',
+        'User-Agent': 'VOD-VeniceOpenData/2.0 (+https://venice-open-data.vercel.app)',
+        Accept: 'application/vnd.oasis.opendocument.spreadsheet,application/octet-stream,*/*;q=0.8',
+        'Accept-Language': 'it-IT,it;q=0.9,en;q=0.8',
       },
       signal: ctrl.signal,
-      next: { revalidate: 21600 },
+      cache: 'no-store',
     });
     if (!res.ok) return null;
     return Buffer.from(await res.arrayBuffer());
@@ -294,33 +314,75 @@ function discoverMonthlyLinks(html: string, baseUrl: string): { year: number; mo
   return [...byYm.values()].sort((a, b) => a.ym.localeCompare(b.ym));
 }
 
+/**
+ * Genera i candidati URL diretti dei file .ods per i mesi successivi all'ultimo dato
+ * bundled (fino al mese corrente), come fallback se la pagina indice HTML e temporaneamente non leggibile.
+ */
+export function buildFallbackMonthlyCandidates(
+  latestBundled: ResidentsMonthlyRecord | undefined,
+  nowDate: Date = new Date(),
+): { year: number; month: number; ym: string; urls: string[] }[] {
+  if (!latestBundled?.fileUrl) return [];
+  let filesBase: string;
+  try {
+    filesBase = new URL('./', latestBundled.fileUrl).toString();
+  } catch {
+    return [];
+  }
+
+  const out: { year: number; month: number; ym: string; urls: string[] }[] = [];
+  let y = latestBundled.year;
+  let mo = latestBundled.month;
+  const maxYear = nowDate.getUTCFullYear();
+  const maxMonth = nowDate.getUTCMonth() + 1;
+
+  for (let step = 0; step < 6; step++) {
+    mo += 1;
+    if (mo > 12) {
+      mo = 1;
+      y += 1;
+    }
+    if (y > maxYear || (y === maxYear && mo > maxMonth)) break;
+    const mm = String(mo).padStart(2, '0');
+    const monthUpper = MONTH_NAMES_UPPER[mo];
+    if (!monthUpper) continue;
+    const ym = `${y}-${mm}`;
+    out.push({
+      year: y,
+      month: mo,
+      ym,
+      urls: [
+        `${filesBase}${mm}_${monthUpper}%20${y}.ods`,
+        `${filesBase}${mm}_${monthUpper}%20${y}_0.ods`,
+      ],
+    });
+  }
+  return out;
+}
+
 async function getMonthlyRecords(): Promise<{
   records: ResidentsMonthlyRecord[];
   live: boolean;
   checkedAt: string;
 }> {
-  if (monthlyCache && Date.now() - monthlyCache.fetchedAt < MONTHLY_TTL_MS) {
-    return {
-      records: monthlyCache.records,
-      live: monthlyCache.live,
-      checkedAt: new Date(monthlyCache.fetchedAt).toISOString(),
-    };
+  if (monthlyCache) {
+    const ttl = monthlyCache.live ? MONTHLY_TTL_MS : MONTHLY_RETRY_TTL_MS;
+    if (Date.now() - monthlyCache.fetchedAt < ttl) {
+      return {
+        records: monthlyCache.records,
+        live: monthlyCache.live,
+        checkedAt: new Date(monthlyCache.fetchedAt).toISOString(),
+      };
+    }
   }
 
   const baseRecords = [...RESIDENTS_HISTORY.monthly];
-  const latestBundledYm = baseRecords.length > 0 ? baseRecords[baseRecords.length - 1].ym : '';
+  const latestBundled = baseRecords[baseRecords.length - 1];
+  const latestBundledYm = latestBundled?.ym ?? '';
   const indexUrl = RESIDENTS_HISTORY.monthlySourceUrl;
 
   const html = await fetchTextWithTimeout(indexUrl);
-  if (!html) {
-    return {
-      records: baseRecords,
-      live: false,
-      checkedAt: RESIDENTS_HISTORY.generatedAt,
-    };
-  }
-
-  const discovered = discoverMonthlyLinks(html, indexUrl);
+  const discovered = html ? discoverMonthlyLinks(html, indexUrl) : [];
   const newer = discovered.filter((d) => d.ym > latestBundledYm);
 
   let updated = false;
@@ -336,12 +398,32 @@ async function getMonthlyRecords(): Promise<{
     }
   }
 
+  // Fallback diretto sui file .ods dei mesi successivi se l'indice HTML non ha restituito link
+  if (discovered.length === 0) {
+    const candidates = buildFallbackMonthlyCandidates(latestBundled);
+    for (const cand of candidates) {
+      for (const candidateUrl of cand.urls) {
+        const buf = await fetchBufferWithTimeout(candidateUrl);
+        if (!buf) continue;
+        const xml = extractOdsContentXml(buf);
+        if (!xml) continue;
+        const rec = parseMonthlyOdsXml(xml, cand.year, cand.month, candidateUrl);
+        if (rec) {
+          baseRecords.push(rec);
+          updated = true;
+          break;
+        }
+      }
+    }
+  }
+
   baseRecords.sort((a, b) => a.ym.localeCompare(b.ym));
   const now = Date.now();
-  monthlyCache = { records: baseRecords, live: discovered.length > 0 || updated, fetchedAt: now };
+  const isLive = discovered.length > 0 || updated;
+  monthlyCache = { records: baseRecords, live: isLive, fetchedAt: now };
   return {
     records: baseRecords,
-    live: monthlyCache.live,
+    live: isLive,
     checkedAt: new Date(now).toISOString(),
   };
 }
