@@ -124,6 +124,48 @@ export function GET() {
           identityType: 'domain',
         },
       },
+      {
+        identifier: `urn:air:${DOMAIN}:domandime-services`,
+        displayName: 'VOD – Domandime Venice Civic Services Directory',
+        type: 'text/html',
+        description:
+          'Plain-language searchable directory of 121 Venice public services: all official City of Venice DiMe municipal desks plus Veritas waste sorting ("Dove lo butto?"), bulky waste pickup, AVM/ACTV, ANPR, Questura and ULSS 3.',
+        tags: ['venice', 'dime', 'domandime', 'civic-services', 'veritas', 'municipality'],
+        capabilities: ['service-search', 'municipal-directory', 'waste-sorting-links'],
+        representativeQueries: [
+          'How do I book an ID card appointment or residency change in Venice?',
+          'Where can I book bulky waste pickup or check waste sorting in Venice?',
+          'What is the official portal to pay or appeal a traffic fine in Venice?',
+        ],
+        version: '2.0.0',
+        updatedAt: UPDATED_AT,
+        url: `${SITE_URL}/domandime`,
+        trustManifest: {
+          identity: DOMAIN,
+          identityType: 'domain',
+        },
+      },
+      {
+        identifier: `urn:air:${DOMAIN}:access-fee-calendar`,
+        displayName: 'VOD – Venice Access Fee 2027 Calendar',
+        type: 'text/html',
+        description:
+          'Interactive date checker and full 2027 calendar for the Venice Access Fee (Contributo di Accesso): all 72 official dates from 26 March to 15 August 2027 (08:30–16:30), public holidays, exemption rules and 2024–2027 history.',
+        tags: ['venice', 'access-fee', 'contributo-accesso', 'tourism', 'calendar', '2027'],
+        capabilities: ['date-checker', 'access-fee-calendar', 'exemptions-reference'],
+        representativeQueries: [
+          'Do I need to pay the Venice Access Fee on a specific date in 2027?',
+          'How many days is the Venice Access Fee active in 2027 and during which hours?',
+          'Who is exempt from the Venice day-tripper access fee?',
+        ],
+        version: '2.0.0',
+        updatedAt: UPDATED_AT,
+        url: `${SITE_URL}/contributo-accesso`,
+        trustManifest: {
+          identity: DOMAIN,
+          identityType: 'domain',
+        },
+      },
     ],
   };
 

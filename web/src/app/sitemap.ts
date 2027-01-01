@@ -12,6 +12,8 @@ const PAGES: Record<string, Entry> = {
   '/map': { changeFrequency: 'hourly', priority: 0.95 },
   '/residenti': { changeFrequency: 'daily', priority: 0.95 },
   '/mose': { changeFrequency: 'hourly', priority: 0.9 },
+  '/contributo-accesso': { changeFrequency: 'weekly', priority: 0.9 },
+  '/domandime': { changeFrequency: 'weekly', priority: 0.85 },
   '/residenti/widget': { changeFrequency: 'monthly', priority: 0.7 },
   '/features': { changeFrequency: 'weekly', priority: 0.8 },
   '/layers': { changeFrequency: 'weekly', priority: 0.8 },

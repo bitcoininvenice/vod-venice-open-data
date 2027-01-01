@@ -11,6 +11,7 @@ import {
   Globe,
   Layers,
   Sparkles,
+  Ticket,
   Users,
   Waves,
 } from 'lucide-react';
@@ -29,6 +30,8 @@ export type SitePage =
   | 'sources'
   | 'mcp'
   | 'guides'
+  | 'dame'
+  | 'accessFee'
   | 'ecosystem'
   | 'privacy'
   | 'notFound';
@@ -76,6 +79,10 @@ const NAV_LABELS: Record<
     mcpHint: string;
     guides: string;
     guidesHint: string;
+    dame: string;
+    dameHint: string;
+    accessFee: string;
+    accessFeeHint: string;
     ecosystem: string;
     ecosystemHint: string;
   }
@@ -104,6 +111,10 @@ const NAV_LABELS: Record<
     mcpHint: 'Interroga VOD da Claude, ChatGPT o Cursor',
     guides: 'Guide',
     guidesHint: 'Come muoversi, vaporetti e acqua alta',
+    dame: 'Domandime · Servizi',
+    dameHint: 'Guida rapida a DiMe e sportelli di Venezia',
+    accessFee: 'Contributo Accesso',
+    accessFeeHint: 'Calendario 2027, prezzi 5 € / 10 € ed esenzioni',
     ecosystem: 'Ecosistema',
     ecosystemHint: 'Altre app open data su Venezia',
   },
@@ -131,6 +142,10 @@ const NAV_LABELS: Record<
     mcpHint: 'Query VOD from Claude, ChatGPT or Cursor',
     guides: 'Guides',
     guidesHint: 'Getting around, vaporetti & high tide',
+    dame: 'Domandime · Services',
+    dameHint: 'Fast guide to Venice DiMe & city desks',
+    accessFee: 'Access Fee 2027',
+    accessFeeHint: '2027 calendar, €5 / €10 fares & exemptions',
     ecosystem: 'Ecosystem',
     ecosystemHint: 'Other Venice open-data apps',
   },
@@ -150,6 +165,8 @@ export function getSiteNavItems(lang: SiteLang): SiteNavItem[] {
     { page: 'sources', href: '/sources', icon: <Activity className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden />, label: l.sources, hint: l.sourcesHint, tone: 'emerald' },
     { page: 'mcp', href: '/mcp', icon: <Bot className="w-4 h-4 text-cyan-400 shrink-0" aria-hidden />, label: l.mcp, hint: l.mcpHint, tone: 'cyan' },
     { page: 'guides', href: lang === 'en' ? '/en/guides' : '/guide', icon: <BookOpen className="w-4 h-4 text-cyan-400 shrink-0" aria-hidden />, label: l.guides, hint: l.guidesHint, tone: 'cyan' },
+    { page: 'dame', href: '/domandime', icon: <Compass className="w-4 h-4 text-amber-400 shrink-0" aria-hidden />, label: l.dame, hint: l.dameHint, tone: 'cyan' },
+    { page: 'accessFee', href: '/contributo-accesso', icon: <Ticket className="w-4 h-4 text-cyan-400 shrink-0" aria-hidden />, label: l.accessFee, hint: l.accessFeeHint, tone: 'cyan' },
     { page: 'ecosystem', href: '/ecosistema', icon: <Globe className="w-4 h-4 text-teal-400 shrink-0" aria-hidden />, label: l.ecosystem, hint: l.ecosystemHint, tone: 'cyan' },
   ];
 }

@@ -8,7 +8,7 @@ import { departuresService, findPlaceService, floodService, planTripService, typ
 import { GET as airportGET } from '@/app/api/aeroporto/route';
 import { SITE_URL } from '@/lib/site';
 
-const INSTRUCTIONS = `VOD – Venice Open Data espone in sola lettura dati pubblici su Venezia e la laguna: marea, meteo, aria, pollini, laguna, trasporti, servizi, residenti (serie storica ufficiale 1871–2025 e dettaglio sestieri/isole in residents_history; aggiornamento giornaliero comunale ANPR e stima ipotetica del Centro Storico in anpr_residents) e patrimonio.
+const INSTRUCTIONS = `VOD – Venice Open Data espone in sola lettura dati pubblici su Venezia e la laguna: marea, meteo, aria, pollini, laguna, trasporti, servizi civici (tutti i 121 servizi di Domandime – DiMe, Veritas, AVM, ANPR, ULSS 3 – in domandime_services; calendario 2027 e tariffe 5 €/10 € del Contributo di Accesso in access_fee_calendar), residenti (serie storica ufficiale 1871–2025 e dettaglio sestieri/isole in residents_history; aggiornamento giornaliero comunale ANPR e stima ipotetica del Centro Storico in anpr_residents) e patrimonio.
 Usa prima list_datasets per vedere cosa c'è, poi query_dataset con filtri piccoli (limit basso, near per una zona, text per un nome).
 Ogni risposta indica la natura del dato (live, forecast, simulated, dataset, osm, curated), la fonte, la licenza e le avvertenze: riportale all'utente.
 Non presentare previsioni come misure né elenchi curati come dati ufficiali. Coordinate WGS84; Piazza San Marco è circa lat 45.4341, lon 12.3388.

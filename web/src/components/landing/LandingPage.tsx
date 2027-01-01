@@ -53,6 +53,7 @@ import { formatSignedCm } from '@/lib/time';
 import { INSTAGRAM_URL, SITE_URL, SOURCE_CODE_URL } from '@/lib/site';
 import { SITE_UPDATED_DATE } from '@/lib/seo';
 import { GUIDE_PATHS, placePath } from '@/lib/guides/paths';
+import { DAME_SERVICES } from '@/lib/dameServices';
 import { usePreference, writePreference } from '@/lib/localPreference';
 import type { TideResponse } from '@/lib/contracts/tide';
 import type { AnprResidentsPayload } from '@/lib/anprResidents';
@@ -431,7 +432,7 @@ export function LandingPage({
   }, [featureTab]);
 
   return (
-    <div className="min-h-screen bg-[#050b13] text-[#f0f6fc] select-text overflow-x-clip relative selection:bg-cyan-500/30 selection:text-cyan-100">
+    <div className="min-h-screen shrink-0 w-full bg-[#050b13] text-[#f0f6fc] select-text overflow-x-clip relative selection:bg-cyan-500/30 selection:text-cyan-100">
       {/* Atmosfera radiale lagunare fissa di sfondo */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div
@@ -483,6 +484,7 @@ export function LandingPage({
             {[
               // { href: '/map', label: l('navMap'), title: l('heroCtaMap') },
               { href: '/features', label: l('navFeatures'), title: l('closingCtaFeatures') },
+              { href: '/domandime', label: l('navDomandime'), title: l('dameBannerTitle') },
               { href: '/residenti', label: l('navResidents'), title: l('heroCtaResidents') },
               { href: tideGuideHref, label: l('navTide'), title: l('tideGuideLink') },
               { href: '/metrics', label: l('navMetrics'), title: l('metricsCardCta') },
@@ -525,12 +527,53 @@ export function LandingPage({
 
       <main className="relative z-10">
         {/* HERO CINEMATOGRAFICO CON ISOLE OSM REALI */}
-        <section className="relative overflow-hidden border-b border-slate-300/[0.07]">
+        <section className="relative overflow-hidden">
           {/* Tela di Venezia reale sullo sfondo dell'Hero */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-75">
             <VeniceLagoonCanvas variant="hero" />
             <div className="absolute inset-0 bg-gradient-to-b from-[#050b13]/70 via-[#050b13]/45 to-[#050b13]" />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,#050b13_86%)]" />
+          </div>
+
+          {/* Fascia d'acqua ondulata animata in basso (all'altezza delle 4 card) */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] flex flex-col">
+            <div className="relative w-full h-14 sm:h-16 overflow-hidden">
+              {/* Onda posteriore più lenta */}
+              <svg
+                viewBox="0 0 1200 64"
+                preserveAspectRatio="none"
+                className="vod-wave-back absolute left-0 bottom-0 w-[200%] h-full"
+              >
+                <path
+                  d="M0 32 Q75 12 150 32 T300 32 T450 32 T600 32 T750 32 T900 32 T1050 32 T1200 32 L1200 64 L0 64 Z"
+                  fill="rgba(14, 64, 104, 0.45)"
+                />
+                <path
+                  d="M0 32 Q75 12 150 32 T300 32 T450 32 T600 32 T750 32 T900 32 T1050 32 T1200 32"
+                  fill="none"
+                  stroke="rgba(56, 189, 248, 0.34)"
+                  strokeWidth="1.5"
+                />
+              </svg>
+              {/* Onda anteriore con cresta luminosa ciano */}
+              <svg
+                viewBox="0 0 1200 64"
+                preserveAspectRatio="none"
+                className="vod-wave-front absolute left-0 bottom-0 w-[200%] h-full"
+              >
+                <path
+                  d="M0 38 Q100 18 200 38 T400 38 T600 38 T800 38 T1000 38 T1200 38 L1200 64 L0 64 Z"
+                  fill="#082138"
+                />
+                <path
+                  d="M0 38 Q100 18 200 38 T400 38 T600 38 T800 38 T1000 38 T1200 38"
+                  fill="none"
+                  stroke="rgba(103, 232, 249, 0.55)"
+                  strokeWidth="1.8"
+                />
+              </svg>
+            </div>
+            <div className="w-full h-24 sm:h-28 -mt-px bg-gradient-to-b from-[#082138] to-[#0a2d4c]" />
           </div>
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-12 sm:pb-16">
@@ -698,6 +741,85 @@ export function LandingPage({
                 {l('tocFaq')}
               </a>
             </nav>
+          </div>
+        </section>
+
+        {/* BANNER FULL-WIDTH 100% PER DAME (121 SERVIZI DI VENEZIA) */}
+        <section
+          aria-label={l('dameBannerTitle')}
+          className="relative w-full -mt-px overflow-hidden border-b border-cyan-400/30 bg-gradient-to-b from-[#0a2d4c] via-[#0d3d64] to-[#114e78]"
+        >
+          {/* Bagliore radiale discreto solo in basso, così non crea tagli sul bordo superiore */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-28 right-1/4 w-[480px] h-[240px] rounded-full bg-cyan-400/14 blur-3xl"
+          />
+
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            {/* Sinistra: contatore 121 in evidenza + brand DaMe + descrizione + pillole */}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7 min-w-0">
+              {/* Blocco numero 121 servizi */}
+              <div className="shrink-0 flex sm:flex-col items-baseline sm:items-center justify-center gap-2 sm:gap-0.5 px-5 py-3.5 rounded-2xl bg-[#22d3ee]/14 border border-[#67e8f9]/40 shadow-lg shadow-black/30 w-max">
+                <span className="text-4xl sm:text-5xl font-black font-mono tabular-nums tracking-tight text-[#67e8f9] leading-none">
+                  {DAME_SERVICES.length}
+                </span>
+                <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-white/90 font-semibold">
+                  {l('dameBannerCountLabel')}
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-2 min-w-0">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <span
+                    className="text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-white leading-none"
+                    style={{ fontFamily: "'Titillium Web', 'Segoe UI', var(--font-display), sans-serif" }}
+                  >
+                    Doman<span className="text-[#67e8f9] font-semibold">dime</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-white/12 border border-white/25 text-[#e0f2fe]">
+                    <Compass className="w-3 h-3 text-[#67e8f9]" aria-hidden />
+                    <span>{l('dameBannerBadge')}</span>
+                  </span>
+                </div>
+
+                <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white leading-snug">
+                  {l('dameBannerTitle')}
+                </h2>
+
+                <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-2xl">
+                  {l('dameBannerDesc', { n: DAME_SERVICES.length })}
+                </p>
+
+                <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                  {[
+                    l('dameBannerTag1'),
+                    l('dameBannerTag2'),
+                    l('dameBannerTag3'),
+                    l('dameBannerTag4'),
+                  ].map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white/10 border border-white/20 text-white/90"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Destra: CTA principale */}
+            <div className="flex items-center shrink-0">
+              <Link
+                href="/domandime"
+                title={l('dameBannerCta', { n: DAME_SERVICES.length })}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#22d3ee] hover:bg-[#67e8f9] text-[#051529] text-sm font-bold shadow-lg shadow-black/25 transition-all whitespace-nowrap"
+              >
+                <Search className="w-4 h-4 stroke-[2.2]" aria-hidden />
+                <span>{l('dameBannerCta', { n: DAME_SERVICES.length })}</span>
+                <ArrowRight className="w-4 h-4" aria-hidden />
+              </Link>
+            </div>
           </div>
         </section>
 
@@ -1586,6 +1708,12 @@ export function LandingPage({
               </Link>
               <Link href="/mose" title={l('footerLinkMose')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkMose')}
+              </Link>
+              <Link href="/domandime" title={l('footerLinkDame')} className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkDame')}
+              </Link>
+              <Link href="/contributo-accesso" title={l('footerLinkAccessFee')} className="text-slate-300 hover:text-cyan-300 transition-colors">
+                {l('footerLinkAccessFee')}
               </Link>
               <Link href="/indicators" title={l('footerLinkIndicators')} className="text-slate-300 hover:text-cyan-300 transition-colors">
                 {l('footerLinkIndicators')}

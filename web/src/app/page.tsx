@@ -136,7 +136,22 @@ export default function HomeLandingPage() {
           { '@type': 'ListItem', position: 5, name: 'Vaporetti ACTV in tempo reale', url: `${SITE_URL}${GUIDE_PATHS.vaporetti.it}` },
           { '@type': 'ListItem', position: 6, name: 'Indicatori civici di Venezia', url: `${SITE_URL}/indicators` },
           { '@type': 'ListItem', position: 7, name: 'Metriche urbane, turismo e ambiente', url: `${SITE_URL}/metrics` },
-          { '@type': 'ListItem', position: 8, name: 'Server MCP e API open data di Venezia', url: `${SITE_URL}/mcp` },
+          { '@type': 'ListItem', position: 8, name: 'Domandime – Guida ai 121 servizi pubblici di Venezia', url: `${SITE_URL}/domandime` },
+          { '@type': 'ListItem', position: 9, name: 'Contributo di Accesso Venezia 2027 (calendario 72 giornate)', url: `${SITE_URL}/contributo-accesso` },
+          { '@type': 'ListItem', position: 10, name: 'Server MCP e API open data di Venezia', url: `${SITE_URL}/mcp` },
+        ],
+      },
+      {
+        '@type': 'SiteNavigationElement',
+        '@id': `${SITE_URL}/#navigation`,
+        name: 'Navigazione principale VOD',
+        hasPart: [
+          { '@type': 'SiteNavigationElement', name: 'Mappa interattiva', url: `${SITE_URL}/map` },
+          { '@type': 'SiteNavigationElement', name: 'Domandime · 121 servizi Venezia', url: `${SITE_URL}/domandime` },
+          { '@type': 'SiteNavigationElement', name: 'Contributo di Accesso 2027', url: `${SITE_URL}/contributo-accesso` },
+          { '@type': 'SiteNavigationElement', name: 'Residenti 1871–2026', url: `${SITE_URL}/residenti` },
+          { '@type': 'SiteNavigationElement', name: 'Operatività MOSE', url: `${SITE_URL}/mose` },
+          { '@type': 'SiteNavigationElement', name: 'Marea a Venezia oggi', url: `${SITE_URL}${GUIDE_PATHS.tide.it}` },
         ],
       },
       {

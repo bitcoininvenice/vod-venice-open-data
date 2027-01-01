@@ -43,6 +43,23 @@ import bdsrData from '@/data/bdsr-cin-veneto.json';
 import { RESIDENTS_HISTORY } from '@/lib/residentsHistory';
 import { DEMOGRAPHIC_MOVEMENT } from '@/lib/demographicMovement';
 import { getAnprResidents } from '@/server/sources/anprResidents';
+import { DAME_CATEGORIES, DAME_SERVICES } from '@/lib/dameServices';
+import {
+  ACCESS_FEE_2027_MONTHS,
+  ACCESS_FEE_2027_TOTAL_DAYS,
+  ACCESS_FEE_EARLY_ADVANCE_DAYS,
+  ACCESS_FEE_FINE_MAX_EUR,
+  ACCESS_FEE_FINE_MIN_EUR,
+  ACCESS_FEE_HISTORY_DAYS,
+  ACCESS_FEE_HOURS,
+  ACCESS_FEE_MIN_AGE,
+  ACCESS_FEE_OFFICIAL_URL,
+  ACCESS_FEE_PAY_URL,
+  ACCESS_FEE_PRICE_EARLY_EUR,
+  ACCESS_FEE_PRICE_LATE_EUR,
+  ACCESS_FEE_YEAR,
+  toIsoDate,
+} from '@/lib/accessFeeCalendar';
 import { SITE_URL } from '@/lib/site';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -553,6 +570,82 @@ export const MCP_LOADERS: Record<string, () => Promise<LoadedDataset>> = {
       };
     });
     return cachedBuildingsPromise;
+  },
+  domandime_services: async () => {
+    const categoryById = new Map(DAME_CATEGORIES.map((c) => [c.id, c]));
+    const items: Row[] = DAME_SERVICES.map((svc) => {
+      const cat = categoryById.get(svc.category);
+      return {
+        id: svc.id,
+        name: svc.titleIt,
+        titleEn: svc.titleEn,
+        officialTitle: svc.officialTitle ?? null,
+        category: svc.category,
+        categoryLabelIt: cat?.labelIt ?? svc.category,
+        categoryLabelEn: cat?.labelEn ?? svc.category,
+        provider: svc.provider,
+        kind: svc.kind,
+        spidRequired: svc.spid,
+        featured: Boolean(svc.featured),
+        summaryIt: svc.summaryIt,
+        summaryEn: svc.summaryEn,
+        synonyms: svc.synonyms.join(', '),
+        phone: svc.phone ?? null,
+        url: svc.url,
+        vodHref: svc.vodHref ? `${SITE_URL}${svc.vodHref}` : null,
+      };
+    });
+    return {
+      items,
+      meta: {
+        totalServices: DAME_SERVICES.length,
+        categories: DAME_CATEGORIES.map((c) => ({ id: c.id, labelIt: c.labelIt, labelEn: c.labelEn })),
+        callCenterUnico: '041 041 (tutti i giorni 08:00–18:00)',
+        vodUrl: `${SITE_URL}/domandime`,
+      },
+    };
+  },
+  access_fee_calendar: async () => {
+    const items: Row[] = ACCESS_FEE_2027_MONTHS.flatMap((m) =>
+      m.days.map((day) => {
+        const isoDate = toIsoDate(ACCESS_FEE_YEAR, m.month, day);
+        const holiday = m.holidays[day];
+        return {
+          date: isoDate,
+          year: ACCESS_FEE_YEAR,
+          month: m.month,
+          monthIt: m.nameIt,
+          monthEn: m.nameEn,
+          day,
+          hours: ACCESS_FEE_HOURS,
+          isHoliday: Boolean(holiday),
+          holidayIt: holiday?.it ?? null,
+          holidayEn: holiday?.en ?? null,
+          priceEarlyEur: ACCESS_FEE_PRICE_EARLY_EUR,
+          priceLateEur: ACCESS_FEE_PRICE_LATE_EUR,
+        };
+      }),
+    );
+    return {
+      items,
+      meta: {
+        year: ACCESS_FEE_YEAR,
+        totalDays: ACCESS_FEE_2027_TOTAL_DAYS,
+        hours: ACCESS_FEE_HOURS,
+        tariffs: {
+          earlyEur: ACCESS_FEE_PRICE_EARLY_EUR,
+          earlyAdvanceDays: ACCESS_FEE_EARLY_ADVANCE_DAYS,
+          lateEur: ACCESS_FEE_PRICE_LATE_EUR,
+          underAgeFree: ACCESS_FEE_MIN_AGE,
+          fineMinEur: ACCESS_FEE_FINE_MIN_EUR,
+          fineMaxEur: ACCESS_FEE_FINE_MAX_EUR,
+        },
+        historyDays: ACCESS_FEE_HISTORY_DAYS,
+        officialUrl: ACCESS_FEE_OFFICIAL_URL,
+        paymentUrl: ACCESS_FEE_PAY_URL,
+        vodUrl: `${SITE_URL}/contributo-accesso`,
+      },
+    };
   },
   sources_status: async () => {
     const j = await read(healthGET());

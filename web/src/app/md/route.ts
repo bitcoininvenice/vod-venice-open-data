@@ -25,6 +25,8 @@ export function GET() {
     `- **Contatore residenti 1871–2026** (ultimo bilancio ufficiale Centro Storico ${officialPeriod}: ${officialCs} abitanti): ${SITE_URL}/residenti`,
     `- **Widget ed Embed Residenti** (iframe, PNG live, iOS Scriptable, Android): ${SITE_URL}/residenti/widget`,
     `- **Operatività MOSE in tempo reale** (stato live delle 4 barriere mobili, registro chiusure dal 2020, costi e simulazione): ${SITE_URL}/mose`,
+    `- **Domandime – Guida ai 121 servizi di Venezia** (DiMe, Veritas, AVM/ACTV, ANPR, Questura, ULSS 3 con ricerca in linguaggio semplice): ${SITE_URL}/domandime`,
+    `- **Contributo di Accesso Venezia 2027** (verifica data interattiva e calendario ufficiale 72 giornate 08:30–16:30): ${SITE_URL}/contributo-accesso`,
     `- **Indicatori civici** (demografia, affitti brevi, MOSE, ambiente): ${SITE_URL}/indicators`,
     `- **Marea a Venezia oggi e simulatore acqua alta**: ${SITE_URL}${GUIDE_PATHS.tide.it}`,
     `- **Vaporetti ACTV in tempo reale**: ${SITE_URL}${GUIDE_PATHS.vaporetti.it}`,

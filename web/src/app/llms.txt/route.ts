@@ -19,6 +19,8 @@ export function GET() {
     `- [Residenti 1871–2026](${SITE}/residenti): contatore residenti, serie storica, ANPR giornaliero e flussi demografici.`,
     `- [Widget ed Embed Residenti](${SITE}/residenti/widget): guida e generatore per incorporare il contatore su siti, giornali (/embed/residenti, /api/widget/residenti), iPhone (Scriptable) e Android.`,
     `- [Operatività MOSE in tempo reale](${SITE}/mose): stato live delle 4 barriere mobili (Lido Treporti, Lido San Nicolò, Malamocco, Chioggia), registro ufficiale delle chiusure dal 2020, simulazione interattiva, stima dei costi operativi e bilancio danni evitati.`,
+    `- [Domandime – Guida ai servizi di Venezia](${SITE}/domandime): indice ricercabile in italiano semplice di tutti i 121 servizi pubblici di Venezia (sportelli DiMe del Comune, Veritas rifiuti e Dove lo butto, AVM/ACTV, ANPR, Questura, ULSS 3).`,
+    `- [Contributo di Accesso Venezia 2027](${SITE}/contributo-accesso): verifica data interattiva e calendario completo delle 72 giornate ufficiali 2027 (26 marzo – 15 agosto, 08:30–16:30), festività, esenzioni e serie 2024–2027.`,
     `- [Indicatori civici](${SITE}/indicators): demografia, turismo, affitti brevi, stato MOSE e patrimonio urbano.`,
     `- [Funzionalità](${SITE}/features): tutti gli strumenti di VOD (planner con tutti i mezzi, simulatore di acqua alta, ricerca dei civici…) con un link per provarli.`,
     `- [Elenco dei layer](${SITE}/layers): provenienza e aggiornamento di ogni layer.`,
