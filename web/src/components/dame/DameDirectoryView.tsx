@@ -41,105 +41,35 @@ type CategoryFilter = 'all' | DameCategory;
 
 interface CategoryVisual {
   icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
-  iconColor: string;
+  hoverIconColor: string;
   barColor: string;
   activeGradient: string;
   badgeCls: string;
 }
 
-const ALL_VISUAL: CategoryVisual = {
-  icon: Star,
-  iconColor: 'text-indigo-400',
-  barColor: 'bg-indigo-500',
-  activeGradient: 'bg-gradient-to-b from-indigo-500 to-indigo-600',
-  badgeCls: 'bg-indigo-500/12 text-indigo-400 border-indigo-500/30',
-};
+/* Unico accento blu-ciano VOD coerente per tutte le categorie (massima pulizia visiva) */
+const VOD_CATEGORY_STYLE = {
+  hoverIconColor: 'group-hover:text-cyan-500',
+  barColor: 'bg-cyan-600',
+  activeGradient: 'bg-gradient-to-b from-sky-500 to-cyan-700',
+  badgeCls: 'bg-cyan-500/12 text-cyan-400 border-cyan-500/30',
+} as const;
+
+const ALL_VISUAL: CategoryVisual = { icon: Star, ...VOD_CATEGORY_STYLE };
 
 const CATEGORY_VISUALS: Record<DameCategory, CategoryVisual> = {
-  vivere: {
-    icon: Home,
-    iconColor: 'text-amber-500',
-    barColor: 'bg-amber-500',
-    activeGradient: 'bg-gradient-to-b from-amber-400 to-amber-600',
-    badgeCls: 'bg-amber-500/12 text-amber-400 border-amber-500/30',
-  },
-  sociale: {
-    icon: HeartHandshake,
-    iconColor: 'text-lime-500',
-    barColor: 'bg-lime-500',
-    activeGradient: 'bg-gradient-to-b from-lime-500 to-lime-600',
-    badgeCls: 'bg-lime-500/12 text-lime-400 border-lime-500/30',
-  },
-  trasporti: {
-    icon: Ship,
-    iconColor: 'text-emerald-500',
-    barColor: 'bg-emerald-500',
-    activeGradient: 'bg-gradient-to-b from-emerald-400 to-emerald-600',
-    badgeCls: 'bg-emerald-500/12 text-emerald-400 border-emerald-500/30',
-  },
-  istruzione: {
-    icon: GraduationCap,
-    iconColor: 'text-orange-400',
-    barColor: 'bg-orange-400',
-    activeGradient: 'bg-gradient-to-b from-orange-400 to-orange-600',
-    badgeCls: 'bg-orange-500/12 text-orange-400 border-orange-500/30',
-  },
-  multe: {
-    icon: Banknote,
-    iconColor: 'text-teal-500',
-    barColor: 'bg-teal-500',
-    activeGradient: 'bg-gradient-to-b from-teal-400 to-teal-600',
-    badgeCls: 'bg-teal-500/12 text-teal-400 border-teal-500/30',
-  },
-  pagamenti: {
-    icon: CreditCard,
-    iconColor: 'text-sky-500',
-    barColor: 'bg-sky-500',
-    activeGradient: 'bg-gradient-to-b from-sky-400 to-sky-600',
-    badgeCls: 'bg-sky-500/12 text-sky-400 border-sky-500/30',
-  },
-  segnalazioni: {
-    icon: Megaphone,
-    iconColor: 'text-rose-500',
-    barColor: 'bg-rose-500',
-    activeGradient: 'bg-gradient-to-b from-rose-400 to-rose-600',
-    badgeCls: 'bg-rose-500/12 text-rose-400 border-rose-500/30',
-  },
-  territorio: {
-    icon: MapPin,
-    iconColor: 'text-cyan-500',
-    barColor: 'bg-cyan-500',
-    activeGradient: 'bg-gradient-to-b from-cyan-400 to-cyan-600',
-    badgeCls: 'bg-cyan-500/12 text-cyan-400 border-cyan-500/30',
-  },
-  'cultura-sport': {
-    icon: Trophy,
-    iconColor: 'text-fuchsia-500',
-    barColor: 'bg-fuchsia-500',
-    activeGradient: 'bg-gradient-to-b from-fuchsia-500 to-fuchsia-600',
-    badgeCls: 'bg-fuchsia-500/12 text-fuchsia-400 border-fuchsia-500/30',
-  },
-  sicurezza: {
-    icon: ShieldAlert,
-    iconColor: 'text-red-500',
-    barColor: 'bg-red-500',
-    activeGradient: 'bg-gradient-to-b from-red-500 to-red-600',
-    badgeCls: 'bg-red-500/12 text-red-400 border-red-500/30',
-  },
-  impresa: {
-    icon: Briefcase,
-    iconColor: 'text-violet-500',
-    barColor: 'bg-violet-500',
-    activeGradient: 'bg-gradient-to-b from-violet-500 to-violet-600',
-    badgeCls: 'bg-violet-500/12 text-violet-400 border-violet-500/30',
-  },
-  'altri-enti': {
-    icon: Globe,
-    iconColor: 'text-blue-400',
-    barColor: 'bg-blue-500',
-    activeGradient: 'bg-gradient-to-b from-blue-400 to-blue-600',
-    badgeCls: 'bg-blue-500/12 text-blue-400 border-blue-500/30',
-  },
+  vivere: { icon: Home, ...VOD_CATEGORY_STYLE },
+  sociale: { icon: HeartHandshake, ...VOD_CATEGORY_STYLE },
+  trasporti: { icon: Ship, ...VOD_CATEGORY_STYLE },
+  istruzione: { icon: GraduationCap, ...VOD_CATEGORY_STYLE },
+  multe: { icon: Banknote, ...VOD_CATEGORY_STYLE },
+  pagamenti: { icon: CreditCard, ...VOD_CATEGORY_STYLE },
+  segnalazioni: { icon: Megaphone, ...VOD_CATEGORY_STYLE },
+  territorio: { icon: MapPin, ...VOD_CATEGORY_STYLE },
+  'cultura-sport': { icon: Trophy, ...VOD_CATEGORY_STYLE },
+  sicurezza: { icon: ShieldAlert, ...VOD_CATEGORY_STYLE },
+  impresa: { icon: Briefcase, ...VOD_CATEGORY_STYLE },
+  'altri-enti': { icon: Globe, ...VOD_CATEGORY_STYLE },
 };
 
 const ALL_CATEGORY_TABS: CategoryFilter[] = ['all', ...DAME_CATEGORIES.map((c) => c.id)];
@@ -206,7 +136,7 @@ export function DameDirectoryView() {
           setCategory(id);
           e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         }}
-        className={`group relative snap-start shrink-0 lg:shrink flex flex-col items-center justify-center gap-1 px-2.5 lg:px-1.5 py-4 min-w-[92px] lg:min-w-0 transition-all cursor-pointer ${
+        className={`group relative snap-start shrink-0 lg:shrink flex flex-col items-center justify-center gap-0.5 px-2.5 lg:px-1.5 py-2.5 min-w-[88px] lg:min-w-0 transition-all cursor-pointer ${
           active
             ? `${visual.activeGradient} text-white shadow-inner`
             : count === 0
@@ -215,16 +145,16 @@ export function DameDirectoryView() {
         }`}
       >
         <Icon
-          className={`w-7 h-7 stroke-[1.7] transition-transform group-hover:scale-105 ${
-            active ? 'text-white' : visual.iconColor
+          className={`w-5 h-5 sm:w-6 sm:h-6 stroke-[1.7] transition-all group-hover:scale-105 ${
+            active ? 'text-white' : `text-[var(--ink-2)] ${visual.hoverIconColor}`
           }`}
           aria-hidden
         />
-        <span className="text-xs leading-tight text-center whitespace-nowrap lg:whitespace-normal font-bold">
+        <span className="text-[11.5px] leading-tight text-center whitespace-nowrap lg:whitespace-normal font-bold mt-0.5">
           {label}
         </span>
         <span
-          className={`text-[10px] font-mono tabular-nums whitespace-nowrap ${
+          className={`text-[9.5px] font-mono tabular-nums whitespace-nowrap ${
             active ? 'text-white/90 font-semibold' : 'text-[var(--ink-3)]'
           }`}
         >
@@ -234,32 +164,36 @@ export function DameDirectoryView() {
     );
   };
 
+  const splitFeatured = category === 'all' && !query.trim();
+  const featuredServices = splitFeatured ? filtered.filter((s) => s.featured) : [];
+  const otherServices = splitFeatured ? filtered.filter((s) => !s.featured) : filtered;
+
   return (
     <div className="min-h-screen bg-[var(--ground)] text-[var(--ink)] flex flex-col">
       <SiteHeader page="dame" subtitle={d('subtitle')} />
 
-      {/* Fascia brand Domandime + titolo principale unificati */}
+      {/* Fascia brand Domandime + titolo principale compatti */}
       <section className="w-full bg-gradient-to-r from-[#06182c] via-[#0a2a4a] to-[#0c3b5e] text-white border-b border-cyan-400/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
             <span
-              className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-white leading-none select-none shrink-0"
+              className="text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-white leading-none select-none shrink-0"
               style={{ fontFamily: "'Titillium Web', 'Segoe UI', var(--font-display), sans-serif" }}
             >
               Doman<span className="text-[#67e8f9] font-semibold">dime</span>
             </span>
 
-            <div className="h-9 w-px bg-white/25 hidden sm:block" aria-hidden />
+            <div className="h-7 w-px bg-white/25 hidden sm:block" aria-hidden />
 
-            <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-white leading-snug">
+            <h1 className="text-base sm:text-xl font-bold tracking-tight text-white leading-snug">
               {isEn ? 'Serving residents and visitors' : 'Al servizio di residenti e visitatori'}
             </h1>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             <a
               href="tel:+39041041"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/12 hover:bg-white/20 border border-white/25 text-xs font-mono text-white transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/12 hover:bg-white/20 border border-white/25 text-xs font-mono text-white transition-colors"
               title={`${d('ccuLabel')} · ${d('ccuHours')}`}
             >
               <Phone className="w-3.5 h-3.5" aria-hidden />
@@ -269,7 +203,7 @@ export function DameDirectoryView() {
               href="https://dime.comune.venezia.it/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-white/90 text-[#1c2024] text-xs font-bold uppercase tracking-wide shadow-sm transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white hover:bg-white/90 text-[#1c2024] text-xs font-bold uppercase tracking-wide shadow-sm transition-colors"
             >
               <span>{d('openDime')}</span>
               <ExternalLink className="w-3.5 h-3.5 text-cyan-600" aria-hidden />
@@ -278,7 +212,7 @@ export function DameDirectoryView() {
         </div>
       </section>
 
-      {/* Barra categorie a icone grandi */}
+      {/* Barra categorie compatta */}
       <section className="w-full bg-[var(--ground)]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-0 flex flex-col items-center">
           {/* Desktop (lg+): tutte le 13 categorie visibili insieme in un'unica fila; Mobile/Tablet: scorrevole orizzontalmente */}
@@ -291,20 +225,20 @@ export function DameDirectoryView() {
           </div>
         </div>
 
-        {/* Linea colorata continua sotto il tab attivo (firma visiva di DiMe) */}
-        <div className={`w-full h-[3px] ${activeVisual.barColor} opacity-80`} />
+        {/* Linea colorata continua sotto il tab attivo */}
+        <div className={`w-full h-[3px] ${activeVisual.barColor} opacity-85`} />
       </section>
 
-      {/* Fascia ricerca ampia e pulita + griglia risultati */}
+      {/* Fascia ricerca compatta + griglia risultati */}
       <main className="flex-1 w-full bg-[var(--rule)]/18">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-7 flex flex-col gap-6">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-col gap-4">
           {/* Search bar centrata con focus glow e icona integrata */}
-          <div className="w-full flex flex-col gap-3">
+          <div className="w-full flex flex-col gap-2">
             <div className="relative group max-w-3xl w-full mx-auto">
               <label htmlFor="dame-search" className="sr-only">
                 {d('searchLabel')}
               </label>
-              <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-cyan-600 text-white flex items-center justify-center shadow-sm shadow-cyan-600/30 group-focus-within:bg-cyan-500 transition-colors">
+              <div className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-cyan-600 text-white flex items-center justify-center shadow-sm shadow-cyan-600/30 group-focus-within:bg-cyan-500 transition-colors">
                 <Search className="w-4 h-4 stroke-[2.25]" aria-hidden />
               </div>
               <input
@@ -313,20 +247,21 @@ export function DameDirectoryView() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={d('searchPlaceholder')}
-                className="w-full pl-16 pr-12 py-4 rounded-2xl bg-[var(--ground)] border-2 border-cyan-500/55 hover:border-cyan-500/80 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/20 focus:outline-none text-base sm:text-[17px] font-medium text-[var(--ink)] placeholder:text-[var(--ink-2)] placeholder:font-medium shadow-lg shadow-cyan-950/10 transition-all"
+                className="w-full pl-14 pr-11 py-3 rounded-2xl bg-[var(--ground)] border-2 border-cyan-500/55 hover:border-cyan-500/80 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-500/20 focus:outline-none text-sm sm:text-base font-medium text-[var(--ink)] placeholder:text-[var(--ink-2)] placeholder:font-medium shadow-md shadow-cyan-950/10 transition-all"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label={d('clearSearch')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-xl text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--rule)]/50 cursor-pointer transition-colors"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-xl text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--rule)]/50 cursor-pointer transition-colors"
                 >
                   <X className="w-4 h-4" aria-hidden />
                 </button>
               )}
             </div>
 
+            {/* Suggerimenti rapidi leggeri (senza bordo pesante per distinguerli dai filtri) */}
             <div className="w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <div className="flex items-center lg:justify-center gap-1.5 flex-nowrap w-max min-w-full py-0.5">
                 <span className="text-[11px] font-mono text-[var(--ink-3)] mr-0.5 shrink-0 whitespace-nowrap">
@@ -342,7 +277,7 @@ export function DameDirectoryView() {
                         setQuery(label);
                         setCategory('all');
                       }}
-                      className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-[var(--ground)]/90 hover:bg-cyan-500/15 text-[var(--ink-2)] hover:text-cyan-400 border border-[var(--rule)] hover:border-cyan-500/40 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                      className="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-[var(--rule)]/35 hover:bg-cyan-500/15 text-[var(--ink-2)] hover:text-[#0369a1] dark:hover:text-cyan-300 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                     >
                       {label}
                     </button>
@@ -353,7 +288,7 @@ export function DameDirectoryView() {
           </div>
 
           {/* Barra conteggio + 2 toggle rapidi */}
-          <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2 text-xs font-mono text-[var(--ink-2)]">
               <span>{d('resultsCount', { shown: filtered.length, total: DAME_SERVICES.length })}</span>
               {hasActiveFilter && (
@@ -400,13 +335,49 @@ export function DameDirectoryView() {
             </div>
           </div>
 
-          {/* Griglia unica pulita di card */}
+          {/* Griglia risultati con stacco visivo tra "I più cercati" e il resto su Tutti */}
           {filtered.length > 0 ? (
-            <section aria-label={d('listAria')} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {filtered.map((svc) => (
-                <DameServiceCard key={svc.id} service={svc} isEn={isEn} d={d} />
-              ))}
-            </section>
+            splitFeatured && featuredServices.length > 0 ? (
+              <div className="flex flex-col gap-5">
+                <section aria-label={d('featuredTitle')} className="flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[var(--ink-2)]">
+                      <Star className="w-3.5 h-3.5 text-cyan-500 fill-current" aria-hidden />
+                      <span>{d('featuredTitle')}</span>
+                      <span className="text-[var(--ink-3)] font-normal normal-case tracking-normal">
+                        · {d('featuredHint')}
+                      </span>
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    {featuredServices.map((svc) => (
+                      <DameServiceCard key={svc.id} service={svc} isEn={isEn} d={d} />
+                    ))}
+                  </div>
+                </section>
+
+                {otherServices.length > 0 && (
+                  <section aria-label={d('listAria')} className="flex flex-col gap-2.5 pt-2 border-t border-[var(--rule)]">
+                    <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--ink-3)]">
+                      {isEn
+                        ? `All other services (${otherServices.length})`
+                        : `Tutti gli altri servizi (${otherServices.length})`}
+                    </h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      {otherServices.map((svc) => (
+                        <DameServiceCard key={svc.id} service={svc} isEn={isEn} d={d} />
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </div>
+            ) : (
+              <section aria-label={d('listAria')} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {filtered.map((svc) => (
+                  <DameServiceCard key={svc.id} service={svc} isEn={isEn} d={d} />
+                ))}
+              </section>
+            )
           ) : (
             <section className="p-10 rounded-2xl bg-[var(--ground)] border border-[var(--rule)] text-center flex flex-col items-center gap-3">
               <p className="text-base font-semibold text-[var(--ink)]">{d('emptyTitle')}</p>
