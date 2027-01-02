@@ -54,6 +54,7 @@ import { INSTAGRAM_URL, SITE_URL, SOURCE_CODE_URL } from '@/lib/site';
 import { SITE_UPDATED_DATE } from '@/lib/seo';
 import { GUIDE_PATHS, placePath } from '@/lib/guides/paths';
 import { DAME_SERVICES } from '@/lib/dameServices';
+import { DomandimeWordmark } from '@/components/dame/DomandimeWordmark';
 import { usePreference, writePreference } from '@/lib/localPreference';
 import type { TideResponse } from '@/lib/contracts/tide';
 import type { AnprResidentsPayload } from '@/lib/anprResidents';
@@ -770,12 +771,7 @@ export function LandingPage({
 
               <div className="flex flex-col gap-2 min-w-0">
                 <div className="flex items-center gap-3 flex-wrap">
-                  <span
-                    className="text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-white leading-none"
-                    style={{ fontFamily: "'Titillium Web', 'Segoe UI', var(--font-display), sans-serif" }}
-                  >
-                    Doman<span className="text-[#67e8f9] font-semibold">dime</span>
-                  </span>
+                  <DomandimeWordmark variant="banner" />
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-white/12 border border-white/25 text-[#e0f2fe]">
                     <Compass className="w-3 h-3 text-[#67e8f9]" aria-hidden />
                     <span>{l('dameBannerBadge')}</span>

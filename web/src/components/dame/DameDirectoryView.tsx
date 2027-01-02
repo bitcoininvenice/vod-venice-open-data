@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { SiteFooter, SiteHeader } from '@/components/site/SiteChrome';
+import { DomandimeWordmark } from './DomandimeWordmark';
 import { useTranslation } from '@/lib/i18n';
 import {
   DAME_CATEGORIES,
@@ -169,12 +170,7 @@ export function DameDirectoryView() {
       <section className="w-full bg-gradient-to-r from-[#06182c] via-[#0a2a4a] to-[#0c3b5e] text-white border-b border-cyan-400/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3.5 sm:gap-3">
           <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-3.5">
-            <span
-              className="text-5xl sm:text-4xl font-bold tracking-[-0.03em] text-white leading-none select-none shrink-0"
-              style={{ fontFamily: "'Titillium Web', 'Segoe UI', var(--font-display), sans-serif" }}
-            >
-              Doman<span className="text-[#67e8f9] font-semibold">dime</span>
-            </span>
+            <DomandimeWordmark variant="page" />
 
             <div className="h-7 w-px bg-white/25 hidden sm:block" aria-hidden />
 
