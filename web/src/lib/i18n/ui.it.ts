@@ -3159,7 +3159,7 @@ export const itUi = {
     mapSearchSubmit: "Cerca",
     dameBannerCountLabel: "servizi",
     dameBannerBadge: "DiMe · Veritas · AVM · ULSS 3",
-    dameBannerTitle: "Al servizio di residenti e visitatori a Venezia",
+    dameBannerTitle: "Al servizio di cittadini e visitatori",
     dameBannerDesc: "Tutti i {n} servizi pubblici di Venezia in un'unica guida chiara: cerca in italiano semplice e apri subito lo sportello ufficiale giusto.",
     dameBannerTag1: "Anagrafe & CIE",
     dameBannerTag2: "Veritas & Dove lo butto",

@@ -21,7 +21,6 @@ import {
   ShieldAlert,
   Ship,
   Star,
-  Tag,
   Trophy,
   X,
 } from 'lucide-react';
@@ -84,37 +83,31 @@ export function DameDirectoryView() {
 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
-  const [hideCalls, setHideCalls] = useState(false);
-  const [noSpidOnly, setNoSpidOnly] = useState(false);
 
-  const hasActiveFilter = query.trim().length > 0 || category !== 'all' || hideCalls || noSpidOnly;
+  const hasActiveFilter = query.trim().length > 0 || category !== 'all';
 
   const filtered = useMemo(() => {
-    const list = filterDameServices({ query, category, hideCalls, noSpidOnly });
+    const list = filterDameServices({ query, category });
     // Su "Tutti i servizi" senza ricerca, porta in cima i servizi più usati
     if (category === 'all' && !query.trim()) {
       return [...list].sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
     }
     return list;
-  }, [query, category, hideCalls, noSpidOnly]);
+  }, [query, category]);
 
   const categoryCounts = useMemo(() => {
-    const base = filterDameServices({ query, category: 'all', hideCalls, noSpidOnly });
+    const base = filterDameServices({ query, category: 'all' });
     const counts: Record<string, number> = { all: base.length };
     for (const c of DAME_CATEGORIES) counts[c.id] = 0;
     for (const s of base) counts[s.category] = (counts[s.category] ?? 0) + 1;
     return counts;
-  }, [query, hideCalls, noSpidOnly]);
-
-  const totalCalls = useMemo(() => DAME_SERVICES.filter((s) => s.kind === 'call').length, []);
+  }, [query]);
 
   const activeVisual = category === 'all' ? ALL_VISUAL : CATEGORY_VISUALS[category];
 
   const resetFilters = () => {
     setQuery('');
     setCategory('all');
-    setHideCalls(false);
-    setNoSpidOnly(false);
   };
 
   const renderCategoryTab = (id: CategoryFilter) => {
@@ -174,10 +167,10 @@ export function DameDirectoryView() {
 
       {/* Fascia brand Domandime + titolo principale compatti */}
       <section className="w-full bg-gradient-to-r from-[#06182c] via-[#0a2a4a] to-[#0c3b5e] text-white border-b border-cyan-400/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3.5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3.5 sm:gap-3">
+          <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-1.5 sm:gap-3.5">
             <span
-              className="text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-white leading-none select-none shrink-0"
+              className="text-5xl sm:text-4xl font-bold tracking-[-0.03em] text-white leading-none select-none shrink-0"
               style={{ fontFamily: "'Titillium Web', 'Segoe UI', var(--font-display), sans-serif" }}
             >
               Doman<span className="text-[#67e8f9] font-semibold">dime</span>
@@ -185,12 +178,12 @@ export function DameDirectoryView() {
 
             <div className="h-7 w-px bg-white/25 hidden sm:block" aria-hidden />
 
-            <h1 className="text-base sm:text-xl font-bold tracking-tight text-white leading-snug">
-              {isEn ? 'Serving residents and visitors' : 'Al servizio di residenti e visitatori'}
+            <h1 className="text-sm sm:text-xl font-semibold sm:font-bold tracking-tight text-white/90 sm:text-white leading-snug">
+              {isEn ? 'Serving citizens and visitors' : 'Al servizio di cittadini e visitatori'}
             </h1>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="hidden sm:flex items-center justify-end gap-2 flex-wrap">
             <a
               href="tel:+39041041"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/12 hover:bg-white/20 border border-white/25 text-xs font-mono text-white transition-colors"
@@ -214,7 +207,7 @@ export function DameDirectoryView() {
 
       {/* Barra categorie */}
       <section className="w-full bg-[var(--ground)]">
-        <div className="max-w-[1400px] mx-auto px-3 sm:px-6 py-0 flex flex-col items-center">
+        <div className="max-w-[1400px] mx-auto px-0 sm:px-6 py-0 flex flex-col items-center">
           {/* Desktop (lg+): tutte le 13 categorie visibili insieme in un'unica fila; Mobile/Tablet: scorrevole orizzontalmente */}
           <div
             className="w-full flex items-stretch justify-start gap-0 overflow-x-auto no-scrollbar scroll-smooth snap-x lg:grid lg:grid-cols-[repeat(13,minmax(0,1fr))] lg:overflow-visible"
@@ -287,8 +280,17 @@ export function DameDirectoryView() {
             </div>
           </div>
 
-          {/* Barra conteggio + 2 toggle rapidi */}
-          <div className="flex items-center justify-between gap-3 flex-wrap">
+          {/* Riga unica: "I più cercati" (su Tutti) + conteggio servizi */}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            {splitFeatured && featuredServices.length > 0 ? (
+              <h2 className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[var(--ink-2)] whitespace-nowrap">
+                <Star className="w-3.5 h-3.5 text-cyan-500 fill-current shrink-0" aria-hidden />
+                <span>{d('featuredTitle')}</span>
+              </h2>
+            ) : (
+              <span />
+            )}
+
             <div className="flex items-center gap-2 text-xs font-mono text-[var(--ink-2)]">
               <span>{d('resultsCount', { shown: filtered.length, total: DAME_SERVICES.length })}</span>
               {hasActiveFilter && (
@@ -301,54 +303,13 @@ export function DameDirectoryView() {
                 </button>
               )}
             </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={hideCalls}
-                onClick={() => setHideCalls((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer ${
-                  hideCalls
-                    ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/45 font-semibold'
-                    : 'bg-[var(--ground)] text-[var(--ink-2)] hover:text-[var(--ink)] border-[var(--rule)]'
-                }`}
-              >
-                <Tag className="w-3.5 h-3.5" aria-hidden />
-                <span>{d('hideCalls', { n: totalCalls })}</span>
-              </button>
-
-              <button
-                type="button"
-                role="switch"
-                aria-checked={noSpidOnly}
-                onClick={() => setNoSpidOnly((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors cursor-pointer ${
-                  noSpidOnly
-                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40 font-semibold'
-                    : 'bg-[var(--ground)] text-[var(--ink-2)] hover:text-[var(--ink)] border-[var(--rule)]'
-                }`}
-              >
-                <KeyRound className="w-3.5 h-3.5" aria-hidden />
-                <span>{d('noSpidOnly')}</span>
-              </button>
-            </div>
           </div>
 
           {/* Griglia risultati con stacco visivo tra "I più cercati" e il resto su Tutti */}
           {filtered.length > 0 ? (
             splitFeatured && featuredServices.length > 0 ? (
               <div className="flex flex-col gap-5">
-                <section aria-label={d('featuredTitle')} className="flex flex-col gap-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[var(--ink-2)]">
-                      <Star className="w-3.5 h-3.5 text-cyan-500 fill-current" aria-hidden />
-                      <span>{d('featuredTitle')}</span>
-                      <span className="text-[var(--ink-3)] font-normal normal-case tracking-normal">
-                        · {d('featuredHint')}
-                      </span>
-                    </h2>
-                  </div>
+                <section aria-label={d('featuredTitle')}>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     {featuredServices.map((svc) => (
                       <DameServiceCard key={svc.id} service={svc} isEn={isEn} d={d} />
@@ -461,67 +422,64 @@ function DameServiceCard({
   return (
     <article className="group relative overflow-hidden rounded-xl bg-[var(--ground)] border border-[var(--rule)] hover:border-cyan-500/45 shadow-sm hover:shadow-md hover:shadow-cyan-500/5 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
       <div className="p-3.5 pb-2.5 flex flex-col gap-2 flex-1">
-        {/* Intestazione compatta: icona categoria + ente + badge */}
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <div
-              className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${visual.badgeCls}`}
-            >
-              <Icon className="w-3.5 h-3.5 stroke-[2]" aria-hidden />
-            </div>
-            <div className="flex flex-col min-w-0 leading-tight">
-              <span className="text-[10.5px] font-mono font-semibold text-[var(--ink-2)] truncate">
-                {isEn ? catMeta?.labelEn : catMeta?.labelIt}
-              </span>
-              <span className="inline-flex items-center gap-1 text-[9.5px] font-mono text-[var(--ink-3)] truncate">
-                <Building2 className="w-2.5 h-2.5 shrink-0 opacity-75" aria-hidden />
-                <span className="truncate">{service.provider}</span>
-              </span>
-            </div>
+        {/* Intestazione: categoria (icona a sinistra + testo a destra) + ente e badge */}
+        <div className="flex items-start justify-between gap-2.5">
+          <div
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border shrink-0 transition-transform duration-200 group-hover:scale-[1.03] ${visual.badgeCls}`}
+          >
+            <Icon className="w-3.5 h-3.5 stroke-[1.9] shrink-0" aria-hidden />
+            <span className="text-[10.5px] font-bold leading-none whitespace-nowrap">
+              {isEn ? catMeta?.labelEn : catMeta?.labelIt}
+            </span>
           </div>
 
-          <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
-            {service.featured && (
-              <span
-                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9.5px] font-mono bg-cyan-500/12 text-cyan-400 border border-cyan-500/30 font-semibold"
-                title={isEn ? 'Most used service' : 'Servizio più cercato'}
-              >
-                <Star className="w-2.5 h-2.5 fill-current" aria-hidden />
-                <span>Top</span>
-              </span>
-            )}
-            {service.kind === 'call' && (
-              <span className="px-1.5 py-0.5 rounded-full text-[9.5px] font-mono bg-amber-500/12 text-amber-400 border border-amber-500/30">
-                {d('badgeCall')}
-              </span>
+          <div className="flex flex-col items-end gap-1 min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1 text-[9.5px] font-mono text-[var(--ink-3)] max-w-full">
+              <Building2 className="w-2.5 h-2.5 shrink-0 opacity-75" aria-hidden />
+              <span className="truncate">{service.provider}</span>
+            </span>
+
+            {(service.featured || service.kind === 'call' || service.spid || service.phone) && (
+              <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+                {service.featured && (
+                  <span
+                    className="inline-flex items-center gap-0.5 px-1.5 py-[2px] rounded-full text-[9px] leading-none font-mono bg-cyan-500/12 text-cyan-400 border border-cyan-500/30 font-semibold whitespace-nowrap"
+                    title={isEn ? 'Most used service' : 'Servizio più cercato'}
+                  >
+                    <Star className="w-2 h-2 fill-current shrink-0" aria-hidden />
+                    <span>Top</span>
+                  </span>
+                )}
+                {service.kind === 'call' && (
+                  <span className="px-1.5 py-[2px] rounded-full text-[9px] leading-none font-mono bg-amber-500/12 text-amber-400 border border-amber-500/30 whitespace-nowrap">
+                    {d('badgeCall')}
+                  </span>
+                )}
+                {service.spid && (
+                  <span className="inline-flex items-center gap-0.5 px-1.5 py-[2px] rounded-full text-[9px] leading-none font-mono bg-[var(--rule)]/25 text-[var(--ink-2)] border border-[var(--rule)] whitespace-nowrap">
+                    <KeyRound className="w-2 h-2 shrink-0" aria-hidden />
+                    <span>{d('badgeSpid')}</span>
+                  </span>
+                )}
+                {service.phone && (
+                  <a
+                    href={`tel:${service.phone.replace(/\s+/g, '')}`}
+                    className="inline-flex items-center gap-0.5 px-1.5 py-[2px] rounded-full text-[9px] leading-none font-mono bg-[var(--rule)]/25 border border-[var(--rule)] text-[var(--ink-2)] hover:text-cyan-400 hover:border-cyan-500/40 transition-colors whitespace-nowrap"
+                  >
+                    <Phone className="w-2 h-2 text-cyan-400 shrink-0" aria-hidden />
+                    <span>{service.phone}</span>
+                  </a>
+                )}
+              </div>
             )}
           </div>
         </div>
 
-        {/* Titolo, badge SPID/telefono e descrizione compatta */}
+        {/* Titolo e descrizione compatta */}
         <div className="flex flex-col gap-1">
           <h3 className="text-sm font-bold text-[var(--ink)] group-hover:text-cyan-300 [[data-theme=carta]_&]:group-hover:text-[#0369a1] transition-colors leading-snug">
             {title}
           </h3>
-          {(service.spid || service.phone) && (
-            <div className="flex items-center gap-1.5 flex-wrap text-[9.5px] font-mono">
-              {service.spid && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border bg-[var(--rule)]/25 text-[var(--ink-2)] border-[var(--rule)]">
-                  <KeyRound className="w-2.5 h-2.5" aria-hidden />
-                  <span>{d('badgeSpid')}</span>
-                </span>
-              )}
-              {service.phone && (
-                <a
-                  href={`tel:${service.phone.replace(/\s+/g, '')}`}
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border bg-[var(--rule)]/25 border-[var(--rule)] text-[var(--ink-2)] hover:text-cyan-400 hover:border-cyan-500/40 transition-colors"
-                >
-                  <Phone className="w-2.5 h-2.5 text-cyan-400" aria-hidden />
-                  <span>{service.phone}</span>
-                </a>
-              )}
-            </div>
-          )}
           <p className="text-[11.5px] text-[var(--ink-2)] leading-snug line-clamp-2">
             {summary}
           </p>

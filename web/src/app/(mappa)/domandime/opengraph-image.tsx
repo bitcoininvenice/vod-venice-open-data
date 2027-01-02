@@ -69,7 +69,7 @@ export default function DameOpengraphImage() {
             <span style={{ color: '#67e8f9' }}>dime</span>
           </div>
           <div style={{ display: 'flex', fontSize: 40, fontWeight: 700, color: '#d8eef4', letterSpacing: -0.5 }}>
-            Al servizio di residenti e visitatori a Venezia
+            Al servizio di cittadini e visitatori
           </div>
           <div style={{ display: 'flex', fontSize: 24, color: '#9ad8ea', marginTop: 4 }}>
             Tutti gli sportelli DiMe, Veritas (Dove lo butto e ingombranti), AVM/ACTV, ANPR e ULSS 3.

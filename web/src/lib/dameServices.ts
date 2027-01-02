@@ -70,7 +70,7 @@ export const DAME_CATEGORIES: DameCategoryMeta[] = [
 
 export const DAME_QUICK_CHIPS: { queryIt: string; queryEn: string }[] = [
   { queryIt: 'carta identità', queryEn: 'id card' },
-  { queryIt: 'buttare divano', queryEn: 'bulky waste' },
+  { queryIt: 'rifiuto ingombrante', queryEn: 'bulky waste' },
   { queryIt: 'contributo accesso', queryEn: 'access fee' },
   { queryIt: 'lampione rotto', queryEn: 'broken streetlight' },
   { queryIt: 'multa', queryEn: 'fine' },

@@ -3161,7 +3161,7 @@ export const enUi: UiTranslations = {
     mapSearchSubmit: "Search",
     dameBannerCountLabel: "services",
     dameBannerBadge: "DiMe · Veritas · AVM · ULSS 3",
-    dameBannerTitle: "Serving residents and visitors in Venice",
+    dameBannerTitle: "Serving citizens and visitors",
     dameBannerDesc: "All {n} Venice public services in one plain-language guide: search by everyday need and jump straight to the official desk.",
     dameBannerTag1: "ID & Civil Registry",
     dameBannerTag2: "Veritas Waste & Sorting",
