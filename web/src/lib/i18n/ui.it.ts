@@ -3160,7 +3160,7 @@ export const itUi = {
     dameBannerCountLabel: "servizi",
     dameBannerBadge: "DiMe · Veritas · AVM · ULSS 3",
     dameBannerTitle: "Al servizio di cittadini e visitatori",
-    dameBannerDesc: "Tutti i {n} servizi pubblici di Venezia in un'unica guida chiara: cerca in italiano semplice e apri subito lo sportello ufficiale giusto.",
+    dameBannerDesc: "Tutti i {n} servizi pubblici di Venezia in un'unica guida: cerca e apri subito lo sportello ufficiale giusto.",
     dameBannerTag1: "Anagrafe & CIE",
     dameBannerTag2: "Veritas & Dove lo butto",
     dameBannerTag3: "Multe & PagoPA",
